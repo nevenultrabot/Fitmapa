@@ -1939,10 +1939,10 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   border-radius: 22px; background: rgba(28, 31, 37, 0.92); border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
   opacity: 0; transform: translateY(26px) scale(0.95);
-  animation: hs-pop 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) forwards;
 }
-.hs-card:nth-child(1) { animation-delay: 0.3s; }
-.hs-card:nth-child(2) { animation-delay: 0.48s; }
+.hs-welcome.go .hs-card { animation: hs-pop 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) forwards; }
+.hs-welcome.go .hs-card:nth-child(1) { animation-delay: 0.85s; }
+.hs-welcome.go .hs-card:nth-child(2) { animation-delay: 1s; }
 @keyframes hs-pop {
   0% { opacity: 0; transform: translateY(26px) scale(0.95); }
   60% { opacity: 1; border-color: rgba(200, 240, 60, 0.7); box-shadow: 0 0 0 1px rgba(200, 240, 60, 0.6), 0 0 36px rgba(200, 240, 60, 0.22); }
@@ -1962,12 +1962,13 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 }
 .hs-welcome-cta {
   display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px;
-  opacity: 0; animation: onb-up 0.6s ease 0.7s forwards;
+  opacity: 0;
 }
+.hs-welcome.go .hs-welcome-cta { animation: onb-up 0.6s ease 1.2s forwards; }
 .hs-welcome-cta .onb-cta-btn { text-decoration: none; }
 .hs-welcome-login { font-size: 0.92rem; color: rgba(255, 255, 255, 0.7); }
 .hs-welcome-login a { color: var(--accent); font-weight: 700; }
-.hs-welcome.instant .hs-card, .hs-welcome.instant .hs-welcome-cta, .hs-welcome.instant .hs-intro { animation: none; opacity: 1; transform: none; }
+.hs-welcome.instant .hs-card, .hs-welcome.instant .hs-welcome-cta, .hs-welcome.instant .hs-intro-title, .hs-welcome.instant .hs-intro-text { animation: none; opacity: 1; transform: none; }
 
 
 /* 3. animacije: ista sekcija kao ranije uvod, samo sada ispod */
@@ -1980,7 +1981,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   .hs-hero-content { padding: 26px 16px 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hs-card, .hs-welcome-cta, .hs-intro { animation: none; opacity: 1; transform: none; }
+  .hs-card, .hs-welcome-cta, .hs-intro-title, .hs-intro-text { animation: none !important; opacity: 1; transform: none; }
 }
 
 /* =====================================================================
@@ -2035,7 +2036,10 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 }
 
 /* uvod „o nama” iznad kartica (pojavi se prvi, kartice odmah za njim) */
-.hs-intro { max-width: 820px; margin: 0 auto 30px; opacity: 0; animation: onb-up 0.55s ease 0.05s forwards; }
+.hs-intro { max-width: 820px; margin: 0 auto 30px; }
+.hs-intro-title, .hs-intro-text { opacity: 0; }
+.hs-welcome.go .hs-intro-title { animation: onb-up 0.55s ease 0.55s forwards; }
+.hs-welcome.go .hs-intro-text { animation: onb-up 0.55s ease 0.7s forwards; }
 .hs-brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 18px; }
 .hs-brand-mark { filter: drop-shadow(0 0 30px rgba(200, 240, 60, 0.4)); }
 .hs-brand-word { font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #fff; }
@@ -2056,4 +2060,32 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .onb-cta-btn:hover, .gym-browse-all:hover, .nav-account .btn-accent:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .onb-cta-btn, .gym-browse-all, .nav-account .btn-accent, .about-cta { animation: none; }
+}
+
+/* Logo na početku: isti logo i natpis se zavrte na sredini ekrana, pa kliznu gore na svoje mesto */
+.hs-brand { position: relative; z-index: 2; transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1); will-change: transform; }
+.hs-brand.centered { transition: none; }
+.hs-brand.centered .hs-brand-mark { animation: onb-spin 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hs-brand.centered .hs-brand-word { animation: onb-up 0.6s ease 0.6s both; }
+.hs-brand-tag {
+  display: block; max-height: 3em; margin-top: 4px; overflow: hidden;
+  color: rgba(255, 255, 255, 0.65); font-weight: 600; font-size: 1rem;
+  transition: opacity 0.35s ease, max-height 0.7s ease, margin 0.7s ease;
+}
+.hs-brand.centered .hs-brand-tag { animation: onb-up 0.6s ease 0.95s both; }
+.hs-welcome.go .hs-brand-tag, .hs-welcome.instant .hs-brand-tag { opacity: 0; max-height: 0; margin-top: 0; }
+
+/* prelaz na sekciju sa animacijama: zeleni sjaj umesto tanke linije */
+.hs-anim {
+  border-top: 0;
+  background:
+    radial-gradient(1100px 420px at 50% 0%, rgba(200, 240, 60, 0.22), transparent 66%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--ink);
+}
+.hs-anim::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(200, 240, 60, 0.9) 30%, rgba(200, 240, 60, 0.9) 70%, transparent);
+  box-shadow: 0 0 22px 2px rgba(200, 240, 60, 0.45);
 }

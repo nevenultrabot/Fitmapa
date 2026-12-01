@@ -8,7 +8,6 @@ import {
   FiCheck,
   FiChevronDown,
   FiMapPin,
-  FiRotateCcw,
   FiUser,
 } from 'react-icons/fi';
 import { LogoMark } from './Logo';
@@ -29,7 +28,7 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
    --------------------------------------------------------------------- */
 
 const SEEN_KEY = 'fitmapa-intro';
-const LOGO_MS = 2800;
+const LOGO_MS = 2500; // logo se zavrti, pa brend klizne gore
 const MESSAGES = [
   { word: 'smršaš?', Stick: StickScale },
   { word: 'ojačaš?', Stick: StickFlex },
@@ -49,18 +48,15 @@ const STEPS_TOTAL_MS = 7800; // mora da se slaže sa CSS-om koraka
 
 export default function Intro() {
   const { user, profile } = useSession();
-  const [phase, setPhase] = useState(null); // hero: logo | welcome
+  const [phase, setPhase] = useState(null); // logo | welcome
   const [instant, setInstant] = useState(false); // već viđeno u ovoj sesiji → bez animacija
-  const [run, setRun] = useState(0);
-  // sekcija sa animacijama (3.): false = još nije na ekranu, true = animacije teku
+  // sekcija sa animacijama (2.): false = još nije na ekranu, true = animacije teku
   const [anim, setAnim] = useState(false);
-  const [animRun, setAnimRun] = useState(0); // dugme „Ponovi” → obe animacije iznova
   const [stepsDone, setStepsDone] = useState(false);
-  const [wishDone, setWishDone] = useState(false);
   const animRef = useRef(null);
   const mapRef = useRef(null);
 
-  // prvi ulazak u sesiji = animacija logoa; posle toga odmah kartice
+  // prvi ulazak u sesiji = animacija logoa; posle toga odmah završni prikaz
   useEffect(() => {
     let seen = false;
     try {
@@ -78,7 +74,7 @@ export default function Intro() {
 
   useEffect(() => {
     if (phase !== 'logo') return;
-    const t = setTimeout(() => setPhase((p) => (p === 'logo' ? 'welcome' : p)), LOGO_MS);
+    const t = setTimeout(() => setPhase('welcome'), LOGO_MS);
     return () => clearTimeout(t);
   }, [phase]);
 
@@ -123,7 +119,7 @@ export default function Intro() {
     return () => document.body.classList.remove('intro-running');
   }, [phase]);
 
-  // 3. sekcija: animacije kreću kad se do nje dođe
+  // 2. sekcija: animacije kreću kad se do nje dođe
   const ready = phase !== null;
   useEffect(() => {
     const el = animRef.current;
@@ -141,7 +137,7 @@ export default function Intro() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [ready, anim, instant, run]);
+  }, [ready, anim]);
 
   const scrollToEl = (el) => {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
@@ -149,40 +145,18 @@ export default function Intro() {
   const goAnim = useCallback(() => scrollToEl(animRef.current), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
 
-  const replayAnim = useCallback(() => {
-    setStepsDone(false);
-    setWishDone(false);
-    setAnimRun((r) => r + 1);
-  }, []);
-
-  const replay = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setInstant(false);
-    setAnim(false);
-    setStepsDone(false);
-    setWishDone(false);
-    setRun((r) => r + 1);
-    setPhase('logo');
-  }, []);
-
   if (!phase) return <div className="home" />;
 
   return (
     <div className={`home home4 ${instant ? 'instant' : ''}`}>
-      {/* 1. UVOD: logo (bez skrolovanja dok traje) → o nama + kartice za vežbače i trenere + Registruj se */}
+      {/* 1. UVOD: logo + „FitMapa” se zavrte na sredini (bez skrolovanja), pa kliznu gore na svoje mesto;
+             zatim naslov, tekst, kartice za vežbače i trenere i „Registruj se” */}
       <section className="hs-hero" aria-label="FitMapa">
-        <div key={`hero${run}${phase}`} className="hs-hero-content">
-          {phase === 'logo' ? (
-            <LogoStage />
-          ) : (
-            <Welcome instant={instant} user={user} profile={profile} onFind={goMap} />
-          )}
+        <div className={`hs-hero-content ${phase === 'logo' ? 'is-logo' : 'is-welcome'}`}>
+          <Welcome phase={phase} instant={instant} user={user} profile={profile} onFind={goMap} />
         </div>
         {phase === 'welcome' && (
           <div className="home-intro-foot">
-            <button className="home-replay" onClick={replay}>
-              <FiRotateCcw aria-hidden="true" /> Pusti uvod ponovo
-            </button>
             <button className="home-arrow" onClick={goAnim} aria-label="Nastavi dole">
               <FiChevronDown aria-hidden="true" />
             </button>
@@ -190,7 +164,7 @@ export default function Intro() {
         )}
       </section>
 
-      {/* 2. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima, u isto vreme;
+      {/* 2. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima u krug;
              telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}
       <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
         <div className="hs-anim-inner">
@@ -208,23 +182,18 @@ export default function Intro() {
           {!anim ? (
             <div className="hs-anim-placeholder" aria-hidden="true" />
           ) : (
-            <div key={`a${run}-${animRun}`} className={`hs-anim-cols ${instant && animRun === 0 ? 'static' : ''}`}>
+            <div className={`hs-anim-cols ${instant ? 'static' : ''}`}>
               <div className="hs-anim-steps">
-                <Steps instant={instant && animRun === 0} onDone={() => setStepsDone(true)} />
+                <Steps instant={instant} onDone={() => setStepsDone(true)} />
               </div>
               <div className="hs-anim-wish">
-                <WishOnce instant={instant && animRun === 0} onDone={() => setWishDone(true)} />
-                {wishDone && (
-                  <button className="hs-anim-replay" onClick={replayAnim} aria-label="Ponovi animaciju">
-                    <FiRotateCcw aria-hidden="true" /> Ponovi
-                  </button>
-                )}
+                <WishLoop />
               </div>
             </div>
           )}
 
-          <div className={`onb-cta hs-anim-cta ${stepsDone && wishDone ? 'show' : ''}`}>
-            <button className="onb-cta-btn" onClick={goMap} tabIndex={stepsDone && wishDone ? 0 : -1}>
+          <div className={`onb-cta hs-anim-cta ${stepsDone ? 'show' : ''}`}>
+            <button className="onb-cta-btn" onClick={goMap} tabIndex={stepsDone ? 0 : -1}>
               Zakažite svoj prvi trening <FiArrowRight aria-hidden="true" />
             </button>
           </div>
@@ -255,16 +224,43 @@ const FOR_TRAINERS = [
   'Spisak vežbača i istorija treninga uvek pri ruci',
 ];
 
-function Welcome({ instant, user, profile, onFind }) {
+function Welcome({ phase, instant, user, profile, onFind }) {
   const isTrainer = profile?.role === 'trainer';
+  const logo = phase === 'logo';
+  const brandRef = useRef(null);
+  const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
+
+  // logo faza: izmeri gde je brend u završnom rasporedu i spusti ga na sredinu vidljivog dela ekrana
+  useLayoutEffect(() => {
+    if (!logo) return;
+    const el = brandRef.current;
+    const hero = el?.closest('.hs-hero');
+    if (!el || !hero) return;
+    const hr = hero.getBoundingClientRect();
+    const br = el.getBoundingClientRect();
+    const visible = Math.min(hr.height, window.innerHeight - Math.max(hr.top, 0));
+    setDy(visible / 2 - (br.top - hr.top + br.height / 2));
+  }, [logo]);
+
   return (
-    <div className={`hs-welcome ${instant ? 'instant' : ''}`}>
+    <div className={`hs-welcome ${instant ? 'instant' : ''} ${logo ? '' : 'go'}`}>
       <header className="hs-intro">
-        <div className="hs-brand" aria-label="FitMapa">
+        {/* isti logo i natpis: na sredini se zavrte, pa kliznu gore (ne nestaju) */}
+        <div
+          ref={brandRef}
+          className={`hs-brand ${logo ? 'centered' : ''}`}
+          style={
+            logo
+              ? { transform: dy === null ? undefined : `translateY(${dy}px) scale(1.25)`, opacity: dy === null ? 0 : 1 }
+              : undefined
+          }
+          aria-label="FitMapa"
+        >
           <LogoMark size={92} className="hs-brand-mark" />
           <span className="hs-brand-word">
             Fit<span className="logo-word-accent">Mapa</span>
           </span>
+          <span className="hs-brand-tag">Teretane i treneri Novog Sada na jednoj mapi</span>
         </div>
         <h1 className="hs-intro-title">
           Spajamo vežbače i personalne trenere <span className="onb-accent">na jednoj mapi.</span>
@@ -342,40 +338,18 @@ function Welcome({ instant, user, profile, onFind }) {
   );
 }
 
-/* Logo */
-function LogoStage() {
-  return (
-    <div className="onb-logo">
-      <LogoMark size={120} className="onb-mark" />
-      <span className="onb-word">
-        Fit<span className="logo-word-accent">Mapa</span>
-      </span>
-      <span className="onb-tag">Teretane i treneri Novog Sada na jednoj mapi</span>
-    </div>
-  );
-}
-
-/* „Želiš da smršaš? / ojačaš? / konačno kreneš?” — jedan krug kucanja sa stickmanima,
-   pa ostaje „konačno kreneš?” (stickman i dalje hoda) i javlja onDone */
-function WishOnce({ instant, onDone }) {
-  const last = MESSAGES.length - 1;
-  const [msg, setMsg] = useState(instant ? last : 0);
-  const [word, setWord] = useState(instant ? MESSAGES[last].word : '');
-  const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+/* „Želiš da smršaš? / ojačaš? / konačno kreneš?” — kuca se u krug bez prestanka, stickman prati poruku */
+function WishLoop() {
+  const [msg, setMsg] = useState(0);
+  const [word, setWord] = useState('');
 
   useEffect(() => {
-    if (instant) {
-      doneRef.current();
-      return;
-    }
     let cancelled = false;
     const timers = [];
     const wait = (ms) => new Promise((r) => timers.push(setTimeout(r, ms)));
     (async () => {
       await wait(500);
-      for (let m = 0; m < MESSAGES.length; m++) {
-        if (cancelled) return;
+      for (let m = 0; !cancelled; m = (m + 1) % MESSAGES.length) {
         setMsg(m);
         const text = MESSAGES[m].word;
         for (let i = 1; i <= text.length; i++) {
@@ -384,7 +358,6 @@ function WishOnce({ instant, onDone }) {
           await wait(TYPE_MS);
         }
         await wait(HOLD_MS);
-        if (m === last) break; // poslednja poruka ostaje
         for (let i = text.length - 1; i >= 0; i--) {
           if (cancelled) return;
           setWord(text.slice(0, i));
@@ -392,13 +365,12 @@ function WishOnce({ instant, onDone }) {
         }
         await wait(300);
       }
-      if (!cancelled) doneRef.current();
     })();
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [instant, last]);
+  }, []);
 
   return (
     <div className="hs-wish">
