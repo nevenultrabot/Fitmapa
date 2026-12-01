@@ -1830,3 +1830,31 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 @media (max-width: 899px) and (pointer: coarse) {
   .home-map { height: min(68svh, 560px); margin: 0 0 8px; border-radius: 0 0 18px 18px; }
 }
+
+/* =====================================================================
+   Telefon: traka uz desnu ivicu mape za skrolovanje stranice
+   (prevlačenje po traci pomera stranicu, prevlačenje po mapi pomera mapu)
+   ===================================================================== */
+.map-scroll-strip { display: none; }
+@media (pointer: coarse) {
+  .map-scroll-strip {
+    position: absolute; right: 6px; top: 12px; bottom: 12px; z-index: 12; width: 34px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 4px 0; border-radius: 999px; touch-action: pan-y;
+    background: rgba(20, 22, 26, 0.55); border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .map-scroll-strip button {
+    width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--ink); font-size: 1.15rem; touch-action: manipulation;
+  }
+  .map-scroll-grip { flex: 1; width: 4px; margin: 8px 0; border-radius: 999px; background: rgba(255, 255, 255, 0.35); }
+  /* zum dugmići mape (+/−) ne trebaju na telefonu — zumira se sa dva prsta — i bili bi ispod trake */
+  .map-explorer .maplibregl-ctrl-top-right { display: none; }
+}
+@media (pointer: coarse) and (max-width: 899px) {
+  /* otvoren donji panel prekriva donju polovinu, traka ide iznad njega */
+  .map-explorer:has(.drawer.open) .map-scroll-strip { bottom: calc(50% + 12px); }
+  .map-explorer:has(.drawer.expanded) .map-scroll-strip { display: none; }
+}
