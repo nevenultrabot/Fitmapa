@@ -6,7 +6,7 @@ import MapView from '@/components/MapView';
 import GymCover from '@/components/GymCover';
 import GymDetails from '@/components/GymDetails';
 import { getSupabase } from '@/lib/supabase';
-import { withGymFields } from '@/lib/data';
+import { FOCUS_GYM_EVENT, withGymFields } from '@/lib/data';
 
 function distanceKm(a, b) {
   const R = 6371;
@@ -36,6 +36,7 @@ export default function MapExplorer({ embedded = false }) {
   const [expanded, setExpanded] = useState(false); // telefon: panel preko celog ekrana
   const [isPhone, setIsPhone] = useState(false);
   const touchY = useRef(null);
+  const rootRef = useRef(null);
   const swiped = useRef(false);
 
   useEffect(() => {
@@ -87,6 +88,35 @@ export default function MapExplorer({ embedded = false }) {
     setDrawer(true);
   }
 
+  // dodir na teretanu u slajderu ispod mape: vrati stranicu na mapu i priđi njenom pinu (pin postaje crven)
+  useEffect(() => {
+    const onFocus = (e) => {
+      const id = e.detail;
+      const el = rootRef.current;
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 56 - 10, behavior: 'smooth' });
+      setDrawer(false);
+      // ista teretana dva puta zaredom → mapa ipak ponovo priđe pinu
+      setSelectedId(null);
+      requestAnimationFrame(() => setSelectedId(id));
+    };
+    window.addEventListener(FOCUS_GYM_EVENT, onFocus);
+    return () => window.removeEventListener(FOCUS_GYM_EVENT, onFocus);
+  }, []);
+
+  // dugme „Teretane”: uvek SVE teretane (ne poslednja otvorena).
+  // Telefon: spušta na deo ispod mape (pretraga, slajder, sve teretane); računar: lista u panelu levo.
+  function openGymList() {
+    setSelectedId(null);
+    setQuery('');
+    const below = document.getElementById('teretane-lista');
+    if (isPhone && below) {
+      setDrawer(false);
+      window.scrollTo({ top: below.getBoundingClientRect().top + window.scrollY - 56 - 8, behavior: 'smooth' });
+    } else {
+      setDrawer(true);
+    }
+  }
+
   // "Teretane oko mene": pokaži listu najbližih teretana
   function located(point, { manual } = {}) {
     setUserPoint(point);
@@ -120,7 +150,7 @@ export default function MapExplorer({ embedded = false }) {
   }
 
   return (
-    <div className={`map-explorer ${embedded ? 'embedded' : ''}`}>
+    <div className={`map-explorer ${embedded ? 'embedded' : ''}`} ref={rootRef}>
       <MapView
         gyms={gyms}
         selectedId={selectedId}
@@ -197,7 +227,7 @@ export default function MapExplorer({ embedded = false }) {
         </div>
       </aside>
 
-      <button className="drawer-open" onClick={() => setDrawer(true)} aria-label="Otvori listu teretana">
+      <button className="drawer-open" onClick={openGymList} aria-label="Otvori listu teretana">
         <FiList aria-hidden="true" />
         <span>Teretane</span>
         {gyms.length > 0 && <span className="drawer-open-count">{gyms.length}</span>}

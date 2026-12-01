@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fi';
 import { LogoMark } from './Logo';
 import MapExplorer from './MapExplorer';
+import GymBrowse from './GymBrowse';
 import { StickFlex, StickScale, StickWalk } from './Stickmen';
 
 /* ---------------------------------------------------------------------
@@ -182,6 +183,8 @@ export default function Intro() {
       <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
         <MapExplorer embedded />
       </section>
+      {/* telefon: pretraga, slajder i sve teretane ispod mape */}
+      <GymBrowse />
     </div>
   );
 }

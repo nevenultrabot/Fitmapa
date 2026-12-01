@@ -1843,3 +1843,72 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
     height: calc(100dvh - var(--header) - var(--appbar) - 76px);
   }
 }
+
+/* =====================================================================
+   Telefon: teretane ispod mape — pretraga + slajder, pa sve teretane u 2 kolone
+   (na računaru se ne prikazuje; tamo je lista u panelu levo od mape)
+   ===================================================================== */
+.gym-browse { display: none; }
+@media (max-width: 899px) {
+  .gym-browse { display: block; background: var(--bg); color: var(--ink); padding: 26px 0 34px; scroll-margin-top: calc(var(--header) + 8px); }
+  .gym-browse-block { padding: 0 16px; }
+  .gym-browse-block + .gym-browse-block { margin-top: 22px; }
+  .gym-browse-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .gym-browse-search { position: relative; display: block; margin-bottom: 16px; }
+  .gym-browse-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; pointer-events: none; }
+  .gym-browse-search .input { padding-left: 42px; border-radius: 999px; height: 48px; background: #fff; }
+
+  /* slajder: prevlačenje prstom + samo se vrti; susedna kartica malo viri */
+  .gym-slider { margin: 0 -16px; }
+  .gym-slider-track {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 8px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .gym-slider-track::-webkit-scrollbar { display: none; }
+  .gym-slide {
+    flex: 0 0 82%; scroll-snap-align: center; display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    text-decoration: none; color: var(--ink); box-shadow: 0 8px 22px rgba(20, 22, 26, 0.08);
+  }
+  .gym-slide-cover { position: relative; display: block; height: 150px; background: var(--ink); }
+  .gym-slide-cover > * { width: 100%; height: 100%; }
+  .gym-slide-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
+  .gym-slide-cover .gym-cover-empty span { display: none; }
+  .gym-slide-pill {
+    position: absolute; left: 10px; bottom: 10px; width: auto !important; height: auto !important;
+    padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 0.75rem; font-weight: 800;
+  }
+  .gym-slide-body { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 14px; }
+  .gym-slide-body strong { font-size: 1.05rem; }
+  .gym-slide-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-size: 0.85rem; font-weight: 800; color: #4f6b12; }
+  .gym-slider-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
+  .gym-slider-nav button {
+    width: 40px; height: 40px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ink); color: var(--accent); font-size: 1.3rem;
+  }
+  .gym-slider-dots { display: flex; gap: 6px; max-width: 60%; overflow: hidden; }
+  .gym-slider-dots span { flex: none; width: 7px; height: 7px; border-radius: 999px; background: #cfd1ca; transition: width 0.25s, background 0.25s; }
+  .gym-slider-dots span.on { width: 20px; background: var(--ink); }
+
+  .gym-slide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .gym-slide:active { border-color: var(--ink); }
+  .gym-slide-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
+  .gym-slide-actions .gym-slide-cta { margin-top: 0; padding-top: 0; }
+  .gym-slide-page {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 0.8rem; font-weight: 700; text-decoration: none; color: var(--ink);
+  }
+  .gym-browse-all {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding: 14px 18px;
+    border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; text-decoration: none;
+  }
+  .gym-browse-all svg { color: var(--accent); }
+}
+
+/* izabrana teretana na mapi: pin postaje crven (ostali su zeleni) */
+.gym-pin.selected .gym-pin-dot { background: var(--danger); border-color: #fff; box-shadow: 0 0 0 3px rgba(217, 58, 43, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35); }
+.gym-pin.selected::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--danger);
+  animation: gym-pin-ping 1.6s ease-out infinite; pointer-events: none;
+}
+@keyframes gym-pin-ping { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
