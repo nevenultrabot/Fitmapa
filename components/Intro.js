@@ -126,6 +126,7 @@ export default function Intro() {
   if (!phase) return <div className="home" />;
 
   const split = phase !== 'logo' || replayed;
+  const mobile = window.innerWidth < 900; // render posle učitavanja (phase je postavljen), pa window postoji
   const compact = phase === 'steps' || phase === 'done';
   const done = phase === 'done';
 
@@ -175,7 +176,9 @@ export default function Intro() {
         </section>
 
         <aside className="home-about" ref={aboutRef} aria-label="O FitMapi">
-          {split && <About instant={instant || replayed} onStart={goToMap} />}
+          {/* telefon: „Tvoj prvi trening” je ispod uvoda od prvog trenutka (i dok se logo vrti),
+              da onaj ko odmah skroluje ne naleti direktno na mapu; tu se ne animira */}
+          {(split || mobile) && <About instant={instant || replayed || mobile} onStart={goToMap} />}
         </aside>
       </div>
 

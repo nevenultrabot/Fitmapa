@@ -729,7 +729,7 @@ img.gym-details-cover { display: block; }
   .home-hero { flex-direction: column; }
   .home-intro { flex-basis: auto; }
   .home-about { flex-basis: auto; box-shadow: inset 0 1px 0 rgba(200, 240, 60, 0.6); }
-  .home:not(.split) .home-about { display: none; }
+  /* „Tvoj prvi trening” je ispod uvoda i dok se logo vrti (ranije sakriven do podele) */
   .about { min-width: 0; padding: 44px 20px 52px; }
   .about-title { font-size: 2rem; }
 }
