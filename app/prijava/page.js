@@ -22,8 +22,12 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
 
   useEffect(() => {
-    const n = new URLSearchParams(window.location.search).get('next');
+    const params = new URLSearchParams(window.location.search);
+    const n = params.get('next');
     if (n && n.startsWith('/')) setNext(n);
+    // /prijava?registracija=1 (dugme „Registruj se” na početnoj) → odmah kartica Registracija
+    if (params.get('registracija')) setMode('signup');
+    if (params.get('uloga') === 'trener') setRole('trainer');
     setRemember(getRememberMe());
   }, []);
 

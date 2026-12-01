@@ -1912,3 +1912,77 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   animation: gym-pin-ping 1.6s ease-out infinite; pointer-events: none;
 }
 @keyframes gym-pin-ping { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+
+/* =====================================================================
+   Početna (v4): 1. uvod (logo → kartice za vežbače i trenere + Registruj se)
+                 2. Tvoj prvi trening  3. animacije (stickmani, koraci)  4. mapa
+   ===================================================================== */
+.hs-hero {
+  position: relative; min-height: var(--screen);
+  display: flex; flex-direction: column; container-type: inline-size; color: #fff;
+  background:
+    radial-gradient(900px 520px at 50% -8%, rgba(200, 240, 60, 0.16), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--ink);
+}
+.hs-hero-content {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 36px 20px 112px; text-align: center;
+}
+
+/* kartice iskaču jedna za drugom */
+.hs-welcome { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; }
+.hs-cards { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+.hs-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 24px;
+  border-radius: 22px; background: rgba(28, 31, 37, 0.92); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  opacity: 0; transform: translateY(26px) scale(0.95);
+  animation: hs-pop 0.75s cubic-bezier(0.2, 1.25, 0.35, 1) forwards;
+}
+.hs-card:nth-child(1) { animation-delay: 0.15s; }
+.hs-card:nth-child(2) { animation-delay: 0.38s; }
+@keyframes hs-pop {
+  0% { opacity: 0; transform: translateY(26px) scale(0.95); }
+  60% { opacity: 1; border-color: rgba(200, 240, 60, 0.7); box-shadow: 0 0 0 1px rgba(200, 240, 60, 0.6), 0 0 36px rgba(200, 240, 60, 0.22); }
+  100% { opacity: 1; transform: none; }
+}
+.hs-card-eyebrow {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+  background: var(--accent); color: var(--ink); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.hs-card h2 { margin: 6px 0 0; font-size: clamp(1.35rem, 2.4vw, 1.75rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: #fff; }
+.hs-card p { margin: 0; font-size: 0.98rem; line-height: 1.55; color: rgba(255, 255, 255, 0.72); }
+.hs-card ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 9px; }
+.hs-card li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.93rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
+.hs-card li svg {
+  flex: none; width: 22px; height: 22px; padding: 4px; margin-top: -1px; border-radius: 50%;
+  background: rgba(200, 240, 60, 0.15); color: var(--accent);
+}
+.hs-welcome-cta {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px;
+  opacity: 0; animation: onb-up 0.7s ease 0.75s forwards;
+}
+.hs-welcome-cta .onb-cta-btn { text-decoration: none; }
+.hs-welcome-login { font-size: 0.92rem; color: rgba(255, 255, 255, 0.7); }
+.hs-welcome-login a { color: var(--accent); font-weight: 700; }
+.hs-welcome.instant .hs-card, .hs-welcome.instant .hs-welcome-cta { animation: none; opacity: 1; transform: none; }
+
+/* 2. Tvoj prvi trening — svetla sekcija preko cele širine */
+.hs-about { background: var(--bg); color: var(--ink); border-top: 1px solid rgba(200, 240, 60, 0.6); }
+.hs-about .about { max-width: 760px; margin: 0 auto; min-width: 0; padding: 64px 24px; }
+
+/* 3. animacije: ista sekcija kao ranije uvod, samo sada ispod */
+.hs-anim { border-top: 1px solid rgba(200, 240, 60, 0.35); }
+.hs-anim-placeholder { height: 60vh; }
+
+@media (max-width: 899px) {
+  .hs-cards { grid-template-columns: 1fr; gap: 14px; }
+  .hs-card { padding: 20px 18px; border-radius: 18px; }
+  .hs-hero-content { padding: 26px 16px 100px; }
+  .hs-about .about { padding: 44px 20px 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-card, .hs-welcome-cta { animation: none; opacity: 1; transform: none; }
+}

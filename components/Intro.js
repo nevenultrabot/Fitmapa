@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   FiArrowRight,
   FiCalendar,
+  FiCheck,
   FiChevronDown,
   FiCreditCard,
   FiMapPin,
@@ -14,15 +15,18 @@ import {
 import { LogoMark } from './Logo';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
+import { useSession } from '@/lib/useSession';
 import { StickFlex, StickScale, StickWalk } from './Stickmen';
 
 /* ---------------------------------------------------------------------
    Početna stranica
-   1. logo preko celog ekrana
-   2. zoom-out i podela: uvod ide levo (2/3), desno se otvara "O nama" + CTA (1/3)
-   3. levo se nastavlja: poruke sa stickmanom → 4. poruka → koraci
-   4. kad se uvod završi: dugme za ponovno puštanje + strelica ka mapi
-   Ispod je puna mapa (učitava se odmah). Na telefonu "O nama" ide ispod uvoda.
+   1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → dve kartice
+      (za vežbače i za trenere, sa stavkama šta im FitMapa olakšava) + „Registruj se”
+   2. TVOJ PRVI TRENING
+   3. ANIMACIJE: „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima →
+      „Put ka preokretu…” → 3 koraka (kreću kad se dođe do sekcije)
+   4. MAPA (+ na telefonu pretraga i slajder teretana)
+   Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
    --------------------------------------------------------------------- */
 
 const SEEN_KEY = 'fitmapa-intro';
@@ -50,15 +54,17 @@ const STEPS = [
 const STEPS_TOTAL_MS = 7800; // mora da se slaže sa CSS-om koraka
 
 export default function Intro() {
-  const [phase, setPhase] = useState(null); // logo | type | steps | done
-  const [instant, setInstant] = useState(false);
+  const { user, profile } = useSession();
+  const [phase, setPhase] = useState(null); // hero: logo | welcome
+  const [instant, setInstant] = useState(false); // već viđeno u ovoj sesiji → bez animacija
   const [run, setRun] = useState(0);
-  // posle "Pusti uvod ponovo" desna strana ("O nama") ostaje na mestu — ponavlja se samo levi deo
-  const [replayed, setReplayed] = useState(false);
-  const mapRef = useRef(null);
+  // sekcija sa animacijama (3.): null = još nije na ekranu | type | steps | done
+  const [anim, setAnim] = useState(null);
   const aboutRef = useRef(null);
+  const animRef = useRef(null);
+  const mapRef = useRef(null);
 
-  // prvi ulazak u sesiji = animacija; posle toga odmah završni prikaz
+  // prvi ulazak u sesiji = animacija logoa; posle toga odmah kartice
   useEffect(() => {
     let seen = false;
     try {
@@ -68,7 +74,7 @@ export default function Intro() {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (seen || reduced) {
       setInstant(true);
-      setPhase('done');
+      setPhase('welcome');
     } else {
       setPhase('logo');
     }
@@ -76,8 +82,31 @@ export default function Intro() {
 
   useEffect(() => {
     if (phase !== 'logo') return;
-    const t = setTimeout(() => setPhase((p) => (p === 'logo' ? 'type' : p)), LOGO_MS);
+    const t = setTimeout(() => setPhase((p) => (p === 'logo' ? 'welcome' : p)), LOGO_MS);
     return () => clearTimeout(t);
+  }, [phase]);
+
+  // dok se logo vrti, stranica ne može da se skroluje (prst, točkić, tastatura)
+  useEffect(() => {
+    if (phase !== 'logo') return;
+    window.scrollTo(0, 0);
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = [html.style.overflow, body.style.overflow, html.style.overscrollBehavior];
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    const stop = (e) => e.preventDefault();
+    const keys = (e) => ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key) && e.preventDefault();
+    window.addEventListener('touchmove', stop, { passive: false });
+    window.addEventListener('wheel', stop, { passive: false });
+    window.addEventListener('keydown', keys);
+    return () => {
+      [html.style.overflow, body.style.overflow, html.style.overscrollBehavior] = prev;
+      window.removeEventListener('touchmove', stop);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('keydown', keys);
+    };
   }, [phase]);
 
   // tamna pozadina iza stranice (na iPhone-u se ispod Safari trake ne vidi bela traka)
@@ -98,96 +127,189 @@ export default function Intro() {
     return () => document.body.classList.remove('intro-running');
   }, [phase]);
 
+  // 3. sekcija: animacije kreću kad se do nje dođe
+  const ready = phase !== null;
+  useEffect(() => {
+    const el = animRef.current;
+    if (!ready || !el || anim !== null) return;
+    const start = () => setAnim(instant ? 'done' : 'type');
+    if (!('IntersectionObserver' in window)) return start();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          start();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ready, anim, instant, run]);
+
   const scrollToEl = (el) => {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
   };
-  const goToMap = useCallback(() => scrollToEl(mapRef.current), []);
-  // strelica: na računaru glatko spusti stranicu tako da se otkrije 15% mape (nagoveštaj),
-  // na telefonu vodi do sekcije "O nama" ispod uvoda
-  const goNext = useCallback(() => {
-    if (window.innerWidth >= 900) {
-      const map = mapRef.current;
-      if (!map) return;
-      const r = map.getBoundingClientRect();
-      window.scrollTo({ top: window.scrollY + r.top + r.height * 0.15 - window.innerHeight, behavior: 'smooth' });
-    } else {
-      scrollToEl(aboutRef.current);
-    }
-  }, []);
+  const goAbout = useCallback(() => scrollToEl(aboutRef.current), []);
+  const goMap = useCallback(() => scrollToEl(mapRef.current), []);
 
   const replay = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setInstant(false);
-    setReplayed(true);
+    setAnim(null);
     setRun((r) => r + 1);
     setPhase('logo');
   }, []);
 
   if (!phase) return <div className="home" />;
 
-  const split = phase !== 'logo' || replayed;
-  const mobile = window.innerWidth < 900; // render posle učitavanja (phase je postavljen), pa window postoji
-  const compact = phase === 'steps' || phase === 'done';
-  const done = phase === 'done';
+  const compact = anim === 'steps' || anim === 'done';
 
   return (
-    <div className={`home ${split ? 'split' : ''} ${instant ? 'instant' : ''}`}>
-      <div className="home-hero">
-        <section className="home-intro">
-          <div key={`c${run}${split}${phase === 'logo'}`} className={`home-intro-content ${compact ? 'is-compact' : ''} ${split ? 'zoomed' : ''}`}>
-            {phase === 'logo' ? (
-              <LogoStage />
-            ) : (
-              <>
-                <Headline
-                  key={`h${run}`}
-                  instant={instant}
-                  compact={compact}
-                  onDone={() => setPhase((p) => (p === 'type' ? 'steps' : p))}
-                />
-                {compact && (
-                  <Steps key={`s${run}`} instant={instant} onDone={() => setPhase((p) => (p === 'steps' ? 'done' : p))} />
-                )}
-                {done && (
-                  <div className="onb-cta">
-                    <p className="onb-cta-text">Spreman? Prvi korak je najteži — ostalo je na nama.</p>
-                    <button className="onb-cta-btn" onClick={goToMap}>
-                      Zakaži svoj prvi trening <FiArrowRight aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {split && (
-            <div className="home-intro-foot">
-              {done && (
-                <button className="home-replay" onClick={replay}>
-                  <FiRotateCcw aria-hidden="true" /> Pusti uvod ponovo
-                </button>
-              )}
-              {/* na telefonu strelica pulsira od početka uvoda — ispod je "O nama" */}
-              <button className="home-arrow" onClick={goNext} aria-label="Nastavi dole">
-                <FiChevronDown aria-hidden="true" />
-              </button>
-            </div>
+    <div className={`home home4 ${instant ? 'instant' : ''}`}>
+      {/* 1. UVOD: logo (bez skrolovanja dok traje) → kartice za vežbače i trenere + Registruj se */}
+      <section className="hs-hero" aria-label="FitMapa">
+        <div key={`hero${run}${phase}`} className="hs-hero-content">
+          {phase === 'logo' ? (
+            <LogoStage />
+          ) : (
+            <Welcome instant={instant} user={user} profile={profile} onFind={goMap} />
           )}
-        </section>
+        </div>
+        {phase === 'welcome' && (
+          <div className="home-intro-foot">
+            <button className="home-replay" onClick={replay}>
+              <FiRotateCcw aria-hidden="true" /> Pusti uvod ponovo
+            </button>
+            <button className="home-arrow" onClick={goAbout} aria-label="Nastavi dole">
+              <FiChevronDown aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
 
-        <aside className="home-about" ref={aboutRef} aria-label="O FitMapi">
-          {/* telefon: „Tvoj prvi trening” je ispod uvoda od prvog trenutka (i dok se logo vrti),
-              da onaj ko odmah skroluje ne naleti direktno na mapu; tu se ne animira */}
-          {(split || mobile) && <About instant={instant || replayed || mobile} onStart={goToMap} />}
-        </aside>
-      </div>
+      {/* 2. TVOJ PRVI TRENING */}
+      <section className="hs-about" ref={aboutRef} aria-label="Tvoj prvi trening">
+        <About instant onStart={goMap} />
+      </section>
 
-      {/* mapa se učitava odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 3. ANIMACIJE: „Želiš da …” sa stickmanima → „Put ka preokretu…” → 3 koraka */}
+      <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
+        <div key={`a${run}`} className={`home-intro-content ${compact ? 'is-compact' : ''}`}>
+          {anim === null ? (
+            <div className="hs-anim-placeholder" aria-hidden="true" />
+          ) : (
+            <>
+              <Headline
+                key={`h${run}`}
+                instant={instant}
+                compact={compact}
+                onDone={() => setAnim((p) => (p === 'type' ? 'steps' : p))}
+              />
+              {compact && <Steps key={`s${run}`} instant={instant} onDone={() => setAnim((p) => (p === 'steps' ? 'done' : p))} />}
+              {anim === 'done' && (
+                <div className="onb-cta">
+                  <p className="onb-cta-text">Spreman? Prvi korak je najteži — ostalo je na nama.</p>
+                  <button className="onb-cta-btn" onClick={goMap}>
+                    Pronađi teretanu na mapi <FiArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
         <MapExplorer embedded />
       </section>
-      {/* telefon: pretraga, slajder i sve teretane ispod mape */}
+      {/* telefon: pretraga i slajder teretana ispod mape */}
       <GymBrowse />
+    </div>
+  );
+}
+
+/* Uvod posle logoa: dve kartice (vežbači i treneri) + Registruj se */
+const FOR_CLIENTS = [
+  'Profili trenera sa iskustvom, specijalnostima i cenom',
+  'Slobodni termini uživo — zakazuješ bez poziva i čekanja',
+  'Obaveštenje odmah ako trener otkaže trening',
+  'Plaćaš na licu mesta, ništa unapred',
+];
+const FOR_TRAINERS = [
+  'Raspored za celu nedelju na jedan klik',
+  'Klijenti sami zakazuju — bez poruka i dogovaranja',
+  'Obaveštenje za svaki novi ili otkazan trening',
+  'Spisak vežbača i istorija treninga uvek pri ruci',
+];
+
+function Welcome({ instant, user, profile, onFind }) {
+  const isTrainer = profile?.role === 'trainer';
+  return (
+    <div className={`hs-welcome ${instant ? 'instant' : ''}`}>
+      <div className="hs-cards">
+        <article className="hs-card">
+          <span className="hs-card-eyebrow">
+            <FiUser aria-hidden="true" /> Za vežbače
+          </span>
+          <h2>
+            Tvoj trener je <span className="onb-accent">bliže nego što misliš</span>
+          </h2>
+          <p>
+            Pogledaj personalne trenere u najbližoj ili omiljenoj teretani, uporedi ih i zakaži prvi trening u par
+            klikova.
+          </p>
+          <ul>
+            {FOR_CLIENTS.map((t) => (
+              <li key={t}>
+                <FiCheck aria-hidden="true" /> {t}
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="hs-card">
+          <span className="hs-card-eyebrow">
+            <FiCalendar aria-hidden="true" /> Za trenere
+          </span>
+          <h2>
+            Manje dogovaranja, <span className="onb-accent">više treninga</span>
+          </h2>
+          <p>
+            Prebaci sve svoje klijente na FitMapu i uštedi sate dogovaranja — raspored napraviš jednom, a klijenti sami
+            biraju slobodan termin.
+          </p>
+          <ul>
+            {FOR_TRAINERS.map((t) => (
+              <li key={t}>
+                <FiCheck aria-hidden="true" /> {t}
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
+
+      <div className="hs-welcome-cta">
+        {!user ? (
+          <>
+            <Link href="/prijava?registracija=1" className="onb-cta-btn">
+              Registruj se besplatno <FiArrowRight aria-hidden="true" />
+            </Link>
+            <span className="hs-welcome-login">
+              Već imaš nalog? <Link href="/prijava">Prijavi se</Link>
+            </span>
+          </>
+        ) : isTrainer ? (
+          <Link href="/panel" className="onb-cta-btn">
+            Otvori moj panel <FiArrowRight aria-hidden="true" />
+          </Link>
+        ) : (
+          <button className="onb-cta-btn" onClick={onFind}>
+            Pronađi svog trenera <FiArrowRight aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
