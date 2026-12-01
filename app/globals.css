@@ -1939,10 +1939,10 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   border-radius: 22px; background: rgba(28, 31, 37, 0.92); border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
   opacity: 0; transform: translateY(26px) scale(0.95);
-  animation: hs-pop 0.75s cubic-bezier(0.2, 1.25, 0.35, 1) forwards;
+  animation: hs-pop 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) forwards;
 }
-.hs-card:nth-child(1) { animation-delay: 0.15s; }
-.hs-card:nth-child(2) { animation-delay: 0.38s; }
+.hs-card:nth-child(1) { animation-delay: 0.3s; }
+.hs-card:nth-child(2) { animation-delay: 0.48s; }
 @keyframes hs-pop {
   0% { opacity: 0; transform: translateY(26px) scale(0.95); }
   60% { opacity: 1; border-color: rgba(200, 240, 60, 0.7); box-shadow: 0 0 0 1px rgba(200, 240, 60, 0.6), 0 0 36px rgba(200, 240, 60, 0.22); }
@@ -1962,16 +1962,13 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 }
 .hs-welcome-cta {
   display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30px;
-  opacity: 0; animation: onb-up 0.7s ease 0.75s forwards;
+  opacity: 0; animation: onb-up 0.6s ease 0.7s forwards;
 }
 .hs-welcome-cta .onb-cta-btn { text-decoration: none; }
 .hs-welcome-login { font-size: 0.92rem; color: rgba(255, 255, 255, 0.7); }
 .hs-welcome-login a { color: var(--accent); font-weight: 700; }
-.hs-welcome.instant .hs-card, .hs-welcome.instant .hs-welcome-cta { animation: none; opacity: 1; transform: none; }
+.hs-welcome.instant .hs-card, .hs-welcome.instant .hs-welcome-cta, .hs-welcome.instant .hs-intro { animation: none; opacity: 1; transform: none; }
 
-/* 2. Tvoj prvi trening — svetla sekcija preko cele širine */
-.hs-about { background: var(--bg); color: var(--ink); border-top: 1px solid rgba(200, 240, 60, 0.6); }
-.hs-about .about { max-width: 760px; margin: 0 auto; min-width: 0; padding: 64px 24px; }
 
 /* 3. animacije: ista sekcija kao ranije uvod, samo sada ispod */
 .hs-anim { border-top: 1px solid rgba(200, 240, 60, 0.35); }
@@ -1981,10 +1978,9 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   .hs-cards { grid-template-columns: 1fr; gap: 14px; }
   .hs-card { padding: 20px 18px; border-radius: 18px; }
   .hs-hero-content { padding: 26px 16px 100px; }
-  .hs-about .about { padding: 44px 20px 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hs-card, .hs-welcome-cta { animation: none; opacity: 1; transform: none; }
+  .hs-card, .hs-welcome-cta, .hs-intro { animation: none; opacity: 1; transform: none; }
 }
 
 /* =====================================================================
@@ -2036,4 +2032,28 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   /* telefon: „Ponovi” u donjem desnom uglu kartice, da ne pada preko naslova */
   .hs-anim-wish { padding-bottom: 54px; }
   .hs-anim-replay { top: auto; bottom: 12px; right: 12px; padding: 6px 12px; font-size: 0.8rem; }
+}
+
+/* uvod „o nama” iznad kartica (pojavi se prvi, kartice odmah za njim) */
+.hs-intro { max-width: 820px; margin: 0 auto 30px; opacity: 0; animation: onb-up 0.55s ease 0.05s forwards; }
+.hs-brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 18px; }
+.hs-brand-mark { filter: drop-shadow(0 0 30px rgba(200, 240, 60, 0.4)); }
+.hs-brand-word { font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: #fff; }
+.hs-intro-title { margin: 14px 0 0; font-size: clamp(1.7rem, 3.6vw, 2.9rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: #fff; }
+.hs-intro-text { margin: 14px auto 0; max-width: 700px; font-size: clamp(0.98rem, 1.4vw, 1.08rem); line-height: 1.6; color: rgba(255, 255, 255, 0.72); }
+@media (max-width: 899px) {
+  .hs-intro { margin-bottom: 22px; }
+  .hs-brand-mark { width: 72px; height: 72px; }
+}
+
+/* =====================================================================
+   CTA dugmad: blago „disanje” — vidi se da su živa i mame na klik
+   (koristi se svojstvo scale, pa se ne bije sa transform-om na hover)
+   ===================================================================== */
+@keyframes cta-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
+.onb-cta-btn { animation: onb-glow 2.2s ease-in-out 0.9s infinite, cta-breathe 2.2s ease-in-out 0.9s infinite; }
+.gym-browse-all, .nav-account .btn-accent, .about-cta { animation: cta-breathe 2.4s ease-in-out 1s infinite; }
+.onb-cta-btn:hover, .gym-browse-all:hover, .nav-account .btn-accent:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .onb-cta-btn, .gym-browse-all, .nav-account .btn-accent, .about-cta { animation: none; }
 }

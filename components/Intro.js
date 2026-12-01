@@ -7,7 +7,6 @@ import {
   FiCalendar,
   FiCheck,
   FiChevronDown,
-  FiCreditCard,
   FiMapPin,
   FiRotateCcw,
   FiUser,
@@ -20,13 +19,12 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
 
 /* ---------------------------------------------------------------------
    Početna stranica
-   1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → dve kartice
-      (za vežbače i za trenere, sa stavkama šta im FitMapa olakšava) + „Registruj se”
-   2. TVOJ PRVI TRENING
-   3. ANIMACIJE: „Put ka preokretu…”, pa u 2 kolone (računar) u isto vreme: levo 3 koraka,
+   1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → veliki logo i kratak uvod, pa brzo
+      jedna za drugom dve kartice (za vežbače i za trenere) + „Registruj se”
+   2. ANIMACIJE: „Put ka preokretu…”, pa u 2 kolone (računar) u isto vreme: levo 3 koraka,
       desno „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima; posle: „Ponovi” i
       „Zakažite svoj prvi trening” (kreću kad se dođe do sekcije)
-   4. MAPA (+ na telefonu pretraga i slajder teretana)
+   3. MAPA (+ na telefonu pretraga i slajder teretana)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
    --------------------------------------------------------------------- */
 
@@ -59,7 +57,6 @@ export default function Intro() {
   const [animRun, setAnimRun] = useState(0); // dugme „Ponovi” → obe animacije iznova
   const [stepsDone, setStepsDone] = useState(false);
   const [wishDone, setWishDone] = useState(false);
-  const aboutRef = useRef(null);
   const animRef = useRef(null);
   const mapRef = useRef(null);
 
@@ -149,7 +146,7 @@ export default function Intro() {
   const scrollToEl = (el) => {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
   };
-  const goAbout = useCallback(() => scrollToEl(aboutRef.current), []);
+  const goAnim = useCallback(() => scrollToEl(animRef.current), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
 
   const replayAnim = useCallback(() => {
@@ -172,7 +169,7 @@ export default function Intro() {
 
   return (
     <div className={`home home4 ${instant ? 'instant' : ''}`}>
-      {/* 1. UVOD: logo (bez skrolovanja dok traje) → kartice za vežbače i trenere + Registruj se */}
+      {/* 1. UVOD: logo (bez skrolovanja dok traje) → o nama + kartice za vežbače i trenere + Registruj se */}
       <section className="hs-hero" aria-label="FitMapa">
         <div key={`hero${run}${phase}`} className="hs-hero-content">
           {phase === 'logo' ? (
@@ -186,19 +183,14 @@ export default function Intro() {
             <button className="home-replay" onClick={replay}>
               <FiRotateCcw aria-hidden="true" /> Pusti uvod ponovo
             </button>
-            <button className="home-arrow" onClick={goAbout} aria-label="Nastavi dole">
+            <button className="home-arrow" onClick={goAnim} aria-label="Nastavi dole">
               <FiChevronDown aria-hidden="true" />
             </button>
           </div>
         )}
       </section>
 
-      {/* 2. TVOJ PRVI TRENING */}
-      <section className="hs-about" ref={aboutRef} aria-label="Tvoj prvi trening">
-        <About instant onStart={goMap} />
-      </section>
-
-      {/* 3. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima, u isto vreme;
+      {/* 2. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima, u isto vreme;
              telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}
       <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
         <div className="hs-anim-inner">
@@ -239,7 +231,7 @@ export default function Intro() {
         </div>
       </section>
 
-      {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 3. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
         <MapExplorer embedded />
       </section>
@@ -267,6 +259,23 @@ function Welcome({ instant, user, profile, onFind }) {
   const isTrainer = profile?.role === 'trainer';
   return (
     <div className={`hs-welcome ${instant ? 'instant' : ''}`}>
+      <header className="hs-intro">
+        <div className="hs-brand" aria-label="FitMapa">
+          <LogoMark size={92} className="hs-brand-mark" />
+          <span className="hs-brand-word">
+            Fit<span className="logo-word-accent">Mapa</span>
+          </span>
+        </div>
+        <h1 className="hs-intro-title">
+          Spajamo vežbače i personalne trenere <span className="onb-accent">na jednoj mapi.</span>
+        </h1>
+        <p className="hs-intro-text">
+          FitMapa je platforma iz Novog Sada koja na jednom mestu okuplja teretane i personalne trenere. Vežbačima
+          pomažemo da brzo pronađu trenera po svojoj meri i zakažu trening bez poziva i dopisivanja, a trenerima
+          dajemo jednostavan alat za raspored i klijente — da manje vremena troše na dogovaranje, a više na treninge.
+        </p>
+      </header>
+
       <div className="hs-cards">
         <article className="hs-card">
           <span className="hs-card-eyebrow">
@@ -328,43 +337,6 @@ function Welcome({ instant, user, profile, onFind }) {
             Pronađi svog trenera <FiArrowRight aria-hidden="true" />
           </button>
         )}
-      </div>
-    </div>
-  );
-}
-
-/* Desna strana: O nama + CTA — fokus na zakazivanju prvog treninga */
-function About({ instant, onStart }) {
-  return (
-    <div className={`about ${instant ? 'instant' : ''}`}>
-      <span className="about-eyebrow">Tvoj prvi trening</span>
-      <h2 className="about-title">
-        Od odluke do prvog treninga — <span className="about-mark">za 5 minuta.</span>
-      </h2>
-      <p className="about-text">
-        Najteži deo je početak. Zato smo ga skratili: izaberi personalnog trenera u teretani blizu tebe, pogledaj
-        njegove slobodne termine i zakaži prvi trening odmah — bez poziva, dopisivanja i čekanja na odgovor.
-      </p>
-      <ul className="about-list">
-        <li>
-          <FiUser aria-hidden="true" /> Profil, iskustvo i cena svakog trenera
-        </li>
-        <li>
-          <FiCalendar aria-hidden="true" /> Slobodni termini za ovu nedelju, uživo
-        </li>
-        <li>
-          <FiCreditCard aria-hidden="true" /> Bez plaćanja unapred — plaćaš na licu mesta
-        </li>
-      </ul>
-      <button className="about-cta" onClick={onStart}>
-        Zakaži prvi trening
-        <span className="about-cta-icon">
-          <FiArrowRight aria-hidden="true" />
-        </span>
-      </button>
-      <div className="about-links">
-        <Link href="/treneri">ili izaberi direktno među trenerima →</Link>
-        <span className="about-note">Razgledanje je besplatno — nalog ti treba tek za zakazivanje.</span>
       </div>
     </div>
   );
