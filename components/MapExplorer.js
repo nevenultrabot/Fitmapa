@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FiChevronDown, FiChevronLeft, FiChevronUp, FiList } from 'react-icons/fi';
+import { FiChevronLeft, FiList } from 'react-icons/fi';
 import MapView from '@/components/MapView';
 import GymCover from '@/components/GymCover';
 import GymDetails from '@/components/GymDetails';
@@ -86,8 +86,6 @@ export default function MapExplorer({ embedded = false }) {
     setSelectedId(id);
     setDrawer(true);
   }
-
-  const scrollPage = (dir) => window.scrollBy({ top: dir * window.innerHeight * 0.6, behavior: 'smooth' });
 
   // "Teretane oko mene": pokaži listu najbližih teretana
   function located(point, { manual } = {}) {
@@ -198,17 +196,6 @@ export default function MapExplorer({ embedded = false }) {
           )}
         </div>
       </aside>
-
-      {/* telefon: traka uz desnu ivicu — prevlačenje po njoj skroluje stranicu (ne mapu), strelice skroluju za pola ekrana */}
-      <div className="map-scroll-strip">
-        <button type="button" onClick={() => scrollPage(-1)} aria-label="Skroluj stranicu gore">
-          <FiChevronUp aria-hidden="true" />
-        </button>
-        <span className="map-scroll-grip" aria-hidden="true" />
-        <button type="button" onClick={() => scrollPage(1)} aria-label="Skroluj stranicu dole">
-          <FiChevronDown aria-hidden="true" />
-        </button>
-      </div>
 
       <button className="drawer-open" onClick={() => setDrawer(true)} aria-label="Otvori listu teretana">
         <FiList aria-hidden="true" />
