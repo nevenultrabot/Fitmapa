@@ -6,7 +6,7 @@ import MapView from '@/components/MapView';
 import GymCover from '@/components/GymCover';
 import GymDetails from '@/components/GymDetails';
 import { getSupabase } from '@/lib/supabase';
-import { GYM_FIELDS } from '@/lib/data';
+import { withGymFields } from '@/lib/data';
 
 function distanceKm(a, b) {
   const R = 6371;
@@ -51,10 +51,7 @@ export default function MapExplorer({ embedded = false }) {
   }, [drawer]);
 
   useEffect(() => {
-    getSupabase()
-      .from('gyms')
-      .select(`${GYM_FIELDS}, trainer_gyms(trainers(id))`)
-      .order('name')
+    withGymFields((f) => getSupabase().from('gyms').select(`${f}, trainer_gyms(trainers(id))`).order('name'))
       .then(({ data, error }) => {
         if (error) setError(error.message);
         else

@@ -7,7 +7,7 @@ import GymCover from '@/components/GymCover';
 import GymForm from '@/components/GymForm';
 import { useSession } from '@/lib/useSession';
 import { getSupabase } from '@/lib/supabase';
-import { GYM_FIELDS } from '@/lib/data';
+import { withGymFields } from '@/lib/data';
 
 export default function GymsPage() {
   const [gyms, setGyms] = useState(null);
@@ -18,10 +18,7 @@ export default function GymsPage() {
   const isAdmin = Boolean(profile?.is_admin);
 
   useEffect(() => {
-    getSupabase()
-      .from('gyms')
-      .select(`${GYM_FIELDS}, trainer_gyms(trainers(id))`)
-      .order('name')
+    withGymFields((f) => getSupabase().from('gyms').select(`${f}, trainer_gyms(trainers(id))`).order('name'))
       .then(({ data }) =>
         setGyms(
           (data || []).map((g) => ({ ...g, trainerCount: (g.trainer_gyms || []).filter((tg) => tg.trainers).length }))

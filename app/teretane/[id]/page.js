@@ -6,11 +6,12 @@ import { useParams } from 'next/navigation';
 import { FiEdit2 } from 'react-icons/fi';
 import GymDetails from '@/components/GymDetails';
 import GymForm from '@/components/GymForm';
+import GymGallery from '@/components/GymGallery';
 import GymTrainers from '@/components/GymTrainers';
 import MapView from '@/components/MapView';
 import { getSupabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
-import { GYM_FIELDS } from '@/lib/data';
+import { withGymFields } from '@/lib/data';
 
 export default function GymPage() {
   const { id } = useParams();
@@ -19,12 +20,9 @@ export default function GymPage() {
   const [editing, setEditing] = useState(false);
 
   const load = useCallback(() => {
-    getSupabase()
-      .from('gyms')
-      .select(GYM_FIELDS)
-      .eq('id', id)
-      .maybeSingle()
-      .then(({ data }) => setGym(data || null));
+    withGymFields((f) => getSupabase().from('gyms').select(f).eq('id', id).maybeSingle()).then(({ data }) =>
+      setGym(data || null)
+    );
   }, [id]);
 
   useEffect(() => {
@@ -74,6 +72,21 @@ export default function GymPage() {
               />
             )}
           </div>
+
+          {!editing && (
+            <section className="card">
+              <h2 className="section-title section-title-lg">
+                Galerija {gym.photos?.length ? <span className="muted small">· {gym.photos.length}</span> : null}
+              </h2>
+              {gym.photos?.length ? (
+                <GymGallery photos={gym.photos} name={gym.name} />
+              ) : (
+                <p className="muted">
+                  {canEdit ? 'Galerija je prazna — dodaj slike preko „Uredi teretanu”.' : 'Teretana još nije dodala slike.'}
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="card">
             <h2 className="section-title section-title-lg">Treneri</h2>

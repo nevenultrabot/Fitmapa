@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiArrowUpRight, FiClock, FiCreditCard, FiFileText, FiMapPin } from 'react-icons/fi';
 import Lightbox from './Lightbox';
 import GymCover from './GymCover';
+import GymGallery from './GymGallery';
 import TrainerCard from './TrainerCard';
 import { loadTrainers } from '@/lib/data';
 
@@ -75,6 +76,9 @@ export default function GymDetails({ gym, showPageLink = false, showTrainers = t
           </li>
         )}
       </ul>
+
+      {/* u panelu na mapi: traka sa prve 4 slike galerije */}
+      {showPageLink && <GymGallery photos={gym.photos || []} name={gym.name} compact />}
 
       {(gym.price_list_url || actions || showPageLink) && (
         <div className="gym-actions">

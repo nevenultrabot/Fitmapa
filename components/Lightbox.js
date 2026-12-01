@@ -2,12 +2,17 @@
 
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { FiX } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
 
 // Slika preko celog ekrana (npr. cenovnik). Zatvara se klikom pored, na X ili tasterom Esc.
-export default function Lightbox({ src, title, onClose }) {
+// onPrev/onNext (opciono) = listanje galerije strelicama i tasterima ← →.
+export default function Lightbox({ src, title, onClose, onPrev = null, onNext = null }) {
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') onPrev?.();
+      else if (e.key === 'ArrowRight') onNext?.();
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -15,7 +20,7 @@ export default function Lightbox({ src, title, onClose }) {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
+  }, [onClose, onPrev, onNext]);
 
   return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
@@ -28,6 +33,16 @@ export default function Lightbox({ src, title, onClose }) {
         </div>
         <div className="lightbox-body">
           <img src={src} alt={title} />
+          {onPrev && (
+            <button className="lightbox-nav prev" onClick={onPrev} aria-label="Prethodna slika">
+              <FiChevronLeft aria-hidden="true" />
+            </button>
+          )}
+          {onNext && (
+            <button className="lightbox-nav next" onClick={onNext} aria-label="Sledeća slika">
+              <FiChevronRight aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </div>,

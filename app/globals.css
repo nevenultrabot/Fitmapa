@@ -1771,3 +1771,31 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .preview-bar .small { color: rgba(255, 255, 255, 0.7); }
 .preview-bar .btn { flex: none; }
 .preview-note { color: var(--warn); font-weight: 600; }
+
+/* =====================================================================
+   Galerija teretane
+   ===================================================================== */
+.gym-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.gym-gallery-item {
+  position: relative; padding: 0; border: 0; background: #e9eae4; aspect-ratio: 4 / 3;
+  border-radius: 12px; overflow: hidden; cursor: zoom-in;
+}
+.gym-gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.gym-gallery-item:hover img { transform: scale(1.05); }
+.gym-gallery.compact { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 14px; }
+.gym-gallery.compact .gym-gallery-item { aspect-ratio: 1; border-radius: 10px; }
+.gym-gallery-more {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 22, 26, 0.55); color: #fff; font-weight: 800; font-size: 1.1rem;
+}
+@media (max-width: 520px) { .gym-gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+.lightbox-body { position: relative; }
+.lightbox-nav {
+  position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; border: 0;
+  background: rgba(20, 22, 26, 0.7); color: #fff; font-size: 1.5rem;
+}
+.lightbox-nav.prev { left: 10px; }
+.lightbox-nav.next { right: 10px; }
+.lightbox-nav:hover { background: var(--ink); color: var(--accent); }
+

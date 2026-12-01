@@ -6,6 +6,8 @@ import MapView from '@/components/MapView';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { uploadPhoto } from '@/lib/upload';
 
+const MAX_PHOTOS = 10; // najviše slika u galeriji jedne teretane (isto pravilo je i u bazi, SQL 012)
+
 /**
  * Dodavanje nove ili izmena postojeće teretane (naziv, adresa, radno vreme,
  * članarina, slika, cenovnik, lokacija na mapi).
@@ -19,6 +21,7 @@ export default function GymForm({ userId, gym, onCancel, onSaved, linkTrainer = 
     membership: gym?.membership || '',
   });
   const [image, setImage] = useState(gym?.image_url || null);
+  const [photos, setPhotos] = useState(gym?.photos || []); // galerija (SQL 012)
   const [priceList, setPriceList] = useState(gym?.price_list_url || null);
   // kako se prikazuju cene: 'text' (kratak opis) ili 'image' (slika cenovnika); null = još nije izabrano
   const [priceMode, setPriceMode] = useState(
@@ -43,6 +46,23 @@ export default function GymForm({ userId, gym, onCancel, onSaved, linkTrainer = 
     e.target.value = '';
   }
 
+  // galerija: više slika odjednom, najviše MAX_PHOTOS
+  async function onGalleryFiles(e) {
+    const files = [...(e.target.files || [])].slice(0, MAX_PHOTOS - photos.length);
+    e.target.value = '';
+    if (!files.length) return;
+    setBusy(true);
+    setError('');
+    try {
+      const urls = [];
+      for (const file of files) urls.push(await uploadPhoto(userId, file));
+      setPhotos((p) => [...p, ...urls]);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    setBusy(false);
+  }
+
   async function submit(e) {
     e.preventDefault();
     setError('');
@@ -64,6 +84,8 @@ export default function GymForm({ userId, gym, onCancel, onSaved, linkTrainer = 
       membership: priceMode === 'text' ? f.membership.trim() : '',
       image_url: image,
       price_list_url: priceMode === 'image' ? priceList : null,
+      // galerija se šalje samo ako kolona postoji (stara teretana je ima) ili ima slika
+      ...(gym?.photos !== undefined || photos.length > 0 ? { photos } : {}),
       lat: point.lat,
       lng: point.lng,
     };
@@ -98,6 +120,34 @@ export default function GymForm({ userId, gym, onCancel, onSaved, linkTrainer = 
             <input type="file" accept="image/*" hidden onChange={(e) => onFile(e, setImage)} disabled={busy} />
           </label>
         </div>
+      </div>
+
+      <div className="field">
+        <span className="field-label">
+          Galerija ({photos.length}/{MAX_PHOTOS}) <span className="muted small">— prostor, sprave, svlačionice…</span>
+        </span>
+        <div className="gallery">
+          {photos.map((url) => (
+            <div key={url} className="gallery-item">
+              <img src={url} alt="" />
+              <button
+                type="button"
+                className="gallery-remove"
+                onClick={() => setPhotos((p) => p.filter((x) => x !== url))}
+                aria-label="Ukloni sliku"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          {photos.length < MAX_PHOTOS && (
+            <label className="gallery-add">
+              {busy ? 'Otpremam…' : '+ Dodaj slike'}
+              <input type="file" accept="image/*" multiple hidden onChange={onGalleryFiles} disabled={busy} />
+            </label>
+          )}
+        </div>
+        {photos.length > 0 && <span className="small muted">Promene galerije se čuvaju klikom na „Sačuvaj teretanu”.</span>}
       </div>
 
       <div className="row">
