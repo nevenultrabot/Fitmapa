@@ -1986,3 +1986,54 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 @media (prefers-reduced-motion: reduce) {
   .hs-card, .hs-welcome-cta { animation: none; opacity: 1; transform: none; }
 }
+
+/* =====================================================================
+   Početna, sekcija 3: računar 2 kolone (levo koraci, desno stickmani), u isto vreme
+   ===================================================================== */
+.hs-anim { min-height: 0; }
+.hs-anim-inner { width: 100%; max-width: 1180px; margin: 0 auto; padding: 56px 24px 64px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hs-anim-head .onb-title { white-space: normal; font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+.hs-anim-head .onb-sub { margin-top: 12px; font-size: 1rem; }
+.hs-anim-cols { width: 100%; display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; margin-top: 36px; }
+.hs-anim-steps .onb-steps { width: 100%; margin-top: 0; }
+.hs-anim-steps .onb-step { width: 80%; }
+.hs-anim-steps .onb-step-2 { margin-top: 34px; }
+.hs-anim-steps .onb-step-3 { margin-top: 34px; }
+.hs-anim-steps .onb-step p { display: block; }
+.hs-anim-wish {
+  position: relative; align-self: stretch; container-type: inline-size;
+  display: flex; align-items: center; justify-content: center; padding: 28px 16px;
+  border-radius: 24px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hs-wish { display: flex; flex-direction: column; align-items: center; }
+.hs-wish-title { font-size: clamp(1.3rem, 7.4cqi, 2.6rem); }
+.hs-anim-wish .onb-stage { width: 220px; height: 200px; margin-top: 18px; }
+.hs-anim-replay {
+  position: absolute; top: 14px; right: 14px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(200, 240, 60, 0.5); background: rgba(200, 240, 60, 0.1); color: var(--accent);
+  font-weight: 700; font-size: 0.85rem; animation: onb-up 0.5s ease both;
+}
+.hs-anim-replay svg { transition: transform 0.5s ease; }
+.hs-anim-replay:hover { background: rgba(200, 240, 60, 0.2); }
+.hs-anim-replay:hover svg { transform: rotate(-300deg); }
+.hs-anim-cta { margin-top: 36px; animation: none; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.7s ease, transform 0.7s ease; }
+.hs-anim-cta.show { opacity: 1; transform: none; pointer-events: auto; }
+.hs-anim-placeholder { height: 420px; }
+/* već viđeno u sesiji: odmah završno stanje (dugme „Ponovi” ponovo pušta animacije) */
+.hs-anim-cols.static *:not(.sm *):not(.onb-line) { animation: none !important; transition: none !important; }
+.hs-anim-cols.static .onb-step-card { opacity: 1; transform: none; }
+.hs-anim-cols.static .onb-draw { stroke-dashoffset: 0; }
+.hs-anim-cols.static .onb-dot { transform: scale(1); }
+@media (max-width: 899px) {
+  .hs-anim-inner { padding: 40px 16px 48px; }
+  .hs-anim-cols { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
+  .hs-anim-wish { order: -1; padding: 22px 12px; }
+  .hs-anim-wish .onb-stage { width: 160px; height: 148px; }
+  .hs-anim-steps .onb-step { width: 88%; }
+  .hs-anim-steps .onb-step-card { padding: 12px 14px; gap: 12px; align-items: flex-start; }
+  .hs-anim-steps .onb-step p { font-size: 0.84rem; }
+  /* telefon: „Ponovi” u donjem desnom uglu kartice, da ne pada preko naslova */
+  .hs-anim-wish { padding-bottom: 54px; }
+  .hs-anim-replay { top: auto; bottom: 12px; right: 12px; padding: 6px 12px; font-size: 0.8rem; }
+}

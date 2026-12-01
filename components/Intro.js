@@ -23,8 +23,9 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
    1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → dve kartice
       (za vežbače i za trenere, sa stavkama šta im FitMapa olakšava) + „Registruj se”
    2. TVOJ PRVI TRENING
-   3. ANIMACIJE: „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima →
-      „Put ka preokretu…” → 3 koraka (kreću kad se dođe do sekcije)
+   3. ANIMACIJE: „Put ka preokretu…”, pa u 2 kolone (računar) u isto vreme: levo 3 koraka,
+      desno „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima; posle: „Ponovi” i
+      „Zakažite svoj prvi trening” (kreću kad se dođe do sekcije)
    4. MAPA (+ na telefonu pretraga i slajder teretana)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
    --------------------------------------------------------------------- */
@@ -36,14 +37,9 @@ const MESSAGES = [
   { word: 'ojačaš?', Stick: StickFlex },
   { word: 'konačno kreneš?', Stick: StickWalk },
 ];
-const FINAL = 'Put ka preokretu nikad nije bio dostupniji.';
-const FINAL_ACCENT = 'preokretu';
 const TYPE_MS = 75;
-const FINAL_TYPE_MS = 45;
 const DELETE_MS = 40;
 const HOLD_MS = 1500;
-const SUB_HOLD_MS = 900;
-const MORPH_MS = 850;
 const HEADER_PX = 56;
 
 const STEPS = [
@@ -58,8 +54,11 @@ export default function Intro() {
   const [phase, setPhase] = useState(null); // hero: logo | welcome
   const [instant, setInstant] = useState(false); // već viđeno u ovoj sesiji → bez animacija
   const [run, setRun] = useState(0);
-  // sekcija sa animacijama (3.): null = još nije na ekranu | type | steps | done
-  const [anim, setAnim] = useState(null);
+  // sekcija sa animacijama (3.): false = još nije na ekranu, true = animacije teku
+  const [anim, setAnim] = useState(false);
+  const [animRun, setAnimRun] = useState(0); // dugme „Ponovi” → obe animacije iznova
+  const [stepsDone, setStepsDone] = useState(false);
+  const [wishDone, setWishDone] = useState(false);
   const aboutRef = useRef(null);
   const animRef = useRef(null);
   const mapRef = useRef(null);
@@ -131,8 +130,8 @@ export default function Intro() {
   const ready = phase !== null;
   useEffect(() => {
     const el = animRef.current;
-    if (!ready || !el || anim !== null) return;
-    const start = () => setAnim(instant ? 'done' : 'type');
+    if (!ready || !el || anim) return;
+    const start = () => setAnim(true);
     if (!('IntersectionObserver' in window)) return start();
     const io = new IntersectionObserver(
       ([e]) => {
@@ -153,17 +152,23 @@ export default function Intro() {
   const goAbout = useCallback(() => scrollToEl(aboutRef.current), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
 
+  const replayAnim = useCallback(() => {
+    setStepsDone(false);
+    setWishDone(false);
+    setAnimRun((r) => r + 1);
+  }, []);
+
   const replay = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setInstant(false);
-    setAnim(null);
+    setAnim(false);
+    setStepsDone(false);
+    setWishDone(false);
     setRun((r) => r + 1);
     setPhase('logo');
   }, []);
 
   if (!phase) return <div className="home" />;
-
-  const compact = anim === 'steps' || anim === 'done';
 
   return (
     <div className={`home home4 ${instant ? 'instant' : ''}`}>
@@ -193,30 +198,44 @@ export default function Intro() {
         <About instant onStart={goMap} />
       </section>
 
-      {/* 3. ANIMACIJE: „Želiš da …” sa stickmanima → „Put ka preokretu…” → 3 koraka */}
+      {/* 3. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima, u isto vreme;
+             telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}
       <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
-        <div key={`a${run}`} className={`home-intro-content ${compact ? 'is-compact' : ''}`}>
-          {anim === null ? (
+        <div className="hs-anim-inner">
+          <header className="hs-anim-head">
+            <h2 className="onb-title">
+              Put ka <span className="onb-accent">preokretu</span> nikad nije bio dostupniji.
+            </h2>
+            <p className="onb-sub show">
+              Spojili smo teretane i personalne trenere na jednoj mapi.
+              <br />
+              Ti samo izabereš — <strong>prvi trening zakazuješ za 5 minuta.</strong>
+            </p>
+          </header>
+
+          {!anim ? (
             <div className="hs-anim-placeholder" aria-hidden="true" />
           ) : (
-            <>
-              <Headline
-                key={`h${run}`}
-                instant={instant}
-                compact={compact}
-                onDone={() => setAnim((p) => (p === 'type' ? 'steps' : p))}
-              />
-              {compact && <Steps key={`s${run}`} instant={instant} onDone={() => setAnim((p) => (p === 'steps' ? 'done' : p))} />}
-              {anim === 'done' && (
-                <div className="onb-cta">
-                  <p className="onb-cta-text">Spreman? Prvi korak je najteži — ostalo je na nama.</p>
-                  <button className="onb-cta-btn" onClick={goMap}>
-                    Pronađi teretanu na mapi <FiArrowRight aria-hidden="true" />
+            <div key={`a${run}-${animRun}`} className={`hs-anim-cols ${instant && animRun === 0 ? 'static' : ''}`}>
+              <div className="hs-anim-steps">
+                <Steps instant={instant && animRun === 0} onDone={() => setStepsDone(true)} />
+              </div>
+              <div className="hs-anim-wish">
+                <WishOnce instant={instant && animRun === 0} onDone={() => setWishDone(true)} />
+                {wishDone && (
+                  <button className="hs-anim-replay" onClick={replayAnim} aria-label="Ponovi animaciju">
+                    <FiRotateCcw aria-hidden="true" /> Ponovi
                   </button>
-                </div>
-              )}
-            </>
+                )}
+              </div>
+            </div>
           )}
+
+          <div className={`onb-cta hs-anim-cta ${stepsDone && wishDone ? 'show' : ''}`}>
+            <button className="onb-cta-btn" onClick={goMap} tabIndex={stepsDone && wishDone ? 0 : -1}>
+              Zakažite svoj prvi trening <FiArrowRight aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </section>
 
@@ -364,142 +383,68 @@ function LogoStage() {
   );
 }
 
-/* Poruke: tekst u jednoj liniji, stickman odmah ispod */
-function Headline({ instant, compact, onDone }) {
-  const [msg, setMsg] = useState(0); // -1 = završna poruka
-  const [word, setWord] = useState('');
-  const [prefixVisible, setPrefixVisible] = useState(true);
-  const [finalText, setFinalText] = useState('');
-  const [showSub, setShowSub] = useState(false);
+/* „Želiš da smršaš? / ojačaš? / konačno kreneš?” — jedan krug kucanja sa stickmanima,
+   pa ostaje „konačno kreneš?” (stickman i dalje hoda) i javlja onDone */
+function WishOnce({ instant, onDone }) {
+  const last = MESSAGES.length - 1;
+  const [msg, setMsg] = useState(instant ? last : 0);
+  const [word, setWord] = useState(instant ? MESSAGES[last].word : '');
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
   useEffect(() => {
-    if (instant) return;
+    if (instant) {
+      doneRef.current();
+      return;
+    }
     let cancelled = false;
     const timers = [];
     const wait = (ms) => new Promise((r) => timers.push(setTimeout(r, ms)));
-    const alive = () => !cancelled;
-
     (async () => {
       await wait(500);
       for (let m = 0; m < MESSAGES.length; m++) {
-        if (!alive()) return;
+        if (cancelled) return;
         setMsg(m);
         const text = MESSAGES[m].word;
         for (let i = 1; i <= text.length; i++) {
-          if (!alive()) return;
+          if (cancelled) return;
           setWord(text.slice(0, i));
           await wait(TYPE_MS);
         }
         await wait(HOLD_MS);
+        if (m === last) break; // poslednja poruka ostaje
         for (let i = text.length - 1; i >= 0; i--) {
-          if (!alive()) return;
+          if (cancelled) return;
           setWord(text.slice(0, i));
           await wait(DELETE_MS);
         }
         await wait(300);
       }
-      if (!alive()) return;
-      setPrefixVisible(false); // "Želiš da" i stickman se povlače
-      await wait(550);
-      if (!alive()) return;
-      setMsg(-1);
-      await wait(250);
-      for (let i = 1; i <= FINAL.length; i++) {
-        if (!alive()) return;
-        setFinalText(FINAL.slice(0, i));
-        await wait(FINAL_TYPE_MS);
-      }
-      await wait(200);
-      if (!alive()) return;
-      setShowSub(true);
-      await wait(SUB_HOLD_MS);
-      if (alive()) doneRef.current();
+      if (!cancelled) doneRef.current();
     })();
-
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [instant]);
-
-  // preskočeno → odmah završno stanje
-  const isFinal = instant || msg === -1;
-  const leaving = instant || !prefixVisible;
-  const shownFinal = instant ? FINAL : finalText;
-  const subVisible = instant || showSub;
-
-  // FLIP: tekst se glatko smanji i klizne na novo mesto kad dođu koraci
-  const headRef = useRef(null);
-  const titleRef = useRef(null);
-  const last = useRef(null);
-  const wasCompact = useRef(compact);
-  useLayoutEffect(() => {
-    const el = headRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const font = parseFloat(getComputedStyle(titleRef.current).fontSize);
-    if (last.current && wasCompact.current !== compact && !instant && el.animate) {
-      const prev = last.current;
-      const dx = prev.left + prev.width / 2 - (rect.left + rect.width / 2);
-      const dy = prev.top - rect.top;
-      el.animate(
-        [{ transform: `translate(${dx}px, ${dy}px) scale(${prev.font / font})` }, { transform: 'translate(0, 0) scale(1)' }],
-        { duration: MORPH_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-      );
-    }
-    last.current = { left: rect.left, top: rect.top, width: rect.width, font };
-    wasCompact.current = compact;
-  });
+  }, [instant, last]);
 
   return (
-    <header ref={headRef} className={`onb-head ${compact ? 'compact' : ''} ${leaving ? 'leaving' : ''} ${isFinal ? 'final' : ''}`}>
-      <h1 className="onb-title" ref={titleRef}>
-        {!isFinal ? (
-          <>
-            <span className={`onb-prefix ${prefixVisible ? '' : 'out'}`}>Želiš da</span>{' '}
-            <span className="onb-typed">
-              {word}
-              <span className="onb-caret" aria-hidden="true" />
-            </span>
-          </>
-        ) : (
-          <span className="onb-final">
-            <FinalText text={shownFinal} />
-            {!subVisible && <span className="onb-caret" aria-hidden="true" />}
-          </span>
-        )}
-      </h1>
-
-      {!compact && (
-        <div className="onb-stage" aria-hidden="true">
-          {MESSAGES.map(({ Stick }, i) => (
-            <div key={i} className={`onb-stick ${!isFinal && i === msg ? 'on' : ''}`}>
-              {!isFinal && i === msg && <Stick />}
-            </div>
-          ))}
-        </div>
-      )}
-
-      <p className={`onb-sub ${subVisible ? 'show' : ''}`}>
-        Spojili smo teretane i personalne trenere na jednoj mapi.
-        <br />
-        Ti samo izabereš — <strong>prvi trening zakazuješ za 5 minuta.</strong>
+    <div className="hs-wish">
+      <p className="onb-title hs-wish-title">
+        <span className="onb-prefix">Želiš da</span>{' '}
+        <span className="onb-typed">
+          {word}
+          <span className="onb-caret" aria-hidden="true" />
+        </span>
       </p>
-    </header>
-  );
-}
-
-function FinalText({ text }) {
-  const a = FINAL.indexOf(FINAL_ACCENT);
-  const b = a + FINAL_ACCENT.length;
-  return (
-    <>
-      {text.slice(0, a)}
-      <span className="onb-accent">{text.slice(a, b)}</span>
-      {text.slice(b)}
-    </>
+      <div className="onb-stage" aria-hidden="true">
+        {MESSAGES.map(({ Stick }, i) => (
+          <div key={i} className={`onb-stick ${i === msg ? 'on' : ''}`}>
+            {i === msg && <Stick />}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
