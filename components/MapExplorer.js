@@ -129,6 +129,7 @@ export default function MapExplorer({ embedded = false }) {
         sheetFraction={isPhone && drawer === true ? 0.5 : 0}
         autoLocate={!embedded}
         ctrlZoom={embedded}
+        hoverCards
       />
 
       <aside

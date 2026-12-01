@@ -1799,3 +1799,34 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .lightbox-nav.next { right: 10px; }
 .lightbox-nav:hover { background: var(--ink); color: var(--accent); }
 
+
+/* =====================================================================
+   Mini profil teretane na prelaz mišem preko pina (računar)
+   ===================================================================== */
+.has-hover-cards .gym-pin:hover:not(.selected) .gym-pin-label { opacity: 0; } /* umesto natpisa ide kartica */
+.gym-hover-popup { z-index: 6; animation: gym-hover-in 0.16s ease both; }
+@keyframes gym-hover-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.gym-hover-popup .maplibregl-popup-content {
+  padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer;
+  box-shadow: 0 16px 36px rgba(20, 22, 26, 0.28), 0 0 0 1px rgba(20, 22, 26, 0.06);
+}
+.gym-hover-popup .maplibregl-popup-tip { border-top-color: #fff; border-bottom-color: #fff; }
+.gym-hover-card { width: 260px; font-family: inherit; color: var(--ink); }
+.gym-hover-cover { position: relative; height: 120px; background: var(--ink); }
+.gym-hover-cover img { width: 100%; height: 100%; object-fit: cover; }
+.gym-hover-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.gym-hover-pill {
+  position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--ink); font-size: 0.74rem; font-weight: 800;
+}
+.gym-hover-body { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
+.gym-hover-body strong { font-size: 0.98rem; line-height: 1.25; }
+.gym-hover-line { font-size: 0.8rem; color: #3d4148; }
+.gym-hover-line.muted { color: var(--muted); }
+.gym-hover-cta { margin-top: 6px; font-size: 0.78rem; font-weight: 800; color: #4f6b12; }
+
+/* Početna na telefonu: mapa niža od ekrana — jedan prst pomera mapu,
+   a stranica se skroluje prevlačenjem iznad ili ispod nje */
+@media (max-width: 899px) and (pointer: coarse) {
+  .home-map { height: min(68svh, 560px); margin: 0 0 8px; border-radius: 0 0 18px 18px; }
+}

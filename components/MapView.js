@@ -13,7 +13,28 @@ const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
  * - onMapClick({lng, lat}) + pickedPoint: za biranje lokacije nove teretane
  * - onLocated({lng, lat}, { manual }): kad se pronađe lokacija korisnika (manual = klik na dugme)
  * - sheetFraction: deo visine mape koji pokriva donji panel na telefonu (0–1), centar mape se pomera iznad njega
+ * - hoverCards: na računaru prelaz mišem preko pina otvara mini profil teretane (klik otvara panel)
  */
+
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const PIN_SVG =
+  '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C20.4 4 11 13.2 11 24.6 11 39.5 32 60 32 60s21-20.5 21-35.4C53 13.2 43.6 4 32 4z" fill="var(--accent)"/><rect x="20" y="22.5" width="24" height="4" rx="2" fill="var(--ink)"/><rect x="18" y="17" width="5" height="15" rx="2" fill="var(--ink)"/><rect x="41" y="17" width="5" height="15" rx="2" fill="var(--ink)"/></svg>';
+
+// mini profil teretane (HTML za popup na mapi)
+function gymCardHTML(gym) {
+  const img = gym.image_url || gym.photos?.[0];
+  const n = gym.trainerCount;
+  return `<div class="gym-hover-card">
+    <div class="gym-hover-cover">${img ? `<img src="${esc(img)}" alt="" />` : `<span class="gym-hover-empty">${PIN_SVG}</span>`}
+      ${typeof n === 'number' ? `<span class="gym-hover-pill">${n} ${n === 1 ? 'trener' : 'trenera'}</span>` : ''}</div>
+    <div class="gym-hover-body">
+      <strong>${esc(gym.name)}</strong>
+      ${gym.address ? `<span class="gym-hover-line">${esc(gym.address)}</span>` : ''}
+      ${gym.opening_hours ? `<span class="gym-hover-line muted">${esc(gym.opening_hours)}</span>` : ''}
+      <span class="gym-hover-cta">Klikni za detalje i trenere →</span>
+    </div>
+  </div>`;
+}
 export default function MapView({
   gyms = [],
   selectedId = null,
@@ -27,6 +48,7 @@ export default function MapView({
   showLocate = true,
   autoLocate = false,
   ctrlZoom = false,
+  hoverCards = false,
   className = '',
 }) {
   const containerRef = useRef(null);
@@ -37,6 +59,8 @@ export default function MapView({
   const pickMarkerRef = useRef(null);
   const callbacks = useRef({});
   callbacks.current = { onSelect, onMapClick, onLocated };
+  const popupRef = useRef(null);
+  const hideTimer = useRef(null);
 
   const [ready, setReady] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -59,9 +83,10 @@ export default function MapView({
         attributionControl: false,
         dragRotate: false,   // bez rotiranja mape
         pitchWithRotate: false,
-        // na Početnoj: točkić / jedan prst skroluju stranicu;
-        // mapa se zumira uz Ctrl + točkić (računar), a pomera i zumira sa dva prsta (telefon)
-        cooperativeGestures: ctrlZoom,
+        // na Početnoj (računar): točkić skroluje stranicu, mapa se zumira uz Ctrl + točkić.
+        // Na telefonu svuda: jedan prst pomera mapu, dva prsta zumiraju (mapa na Početnoj je niža
+        // od ekrana, pa se stranica skroluje prevlačenjem iznad ili ispod nje).
+        cooperativeGestures: ctrlZoom && !touch,
         locale: {
           'CooperativeGesturesHandler.WindowsHelpText': 'Drži Ctrl i skroluj da zumiraš mapu',
           'CooperativeGesturesHandler.MacHelpText': 'Drži ⌘ i skroluj da zumiraš mapu',
@@ -106,6 +131,36 @@ export default function MapView({
 
     markersRef.current.forEach(({ marker }) => marker.remove());
     markersRef.current.clear();
+    popupRef.current?.remove();
+
+    // mini profil samo na uređajima sa mišem
+    const canHover = hoverCards && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    function showCard(gym) {
+      clearTimeout(hideTimer.current);
+      popupRef.current?.remove();
+      const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 22, maxWidth: '280px', className: 'gym-hover-popup' })
+        .setLngLat([gym.lng, gym.lat])
+        .setHTML(gymCardHTML(gym))
+        .addTo(map);
+      // mini profil ostaje otvoren dok je miš na njemu; klik na njega = isto kao klik na pin
+      const node = popup.getElement();
+      node.addEventListener('mouseenter', () => clearTimeout(hideTimer.current));
+      node.addEventListener('mouseleave', () => hideCard());
+      node.addEventListener('click', () => {
+        hideCard(true);
+        callbacks.current.onSelect?.(gym.id);
+      });
+      popupRef.current = popup;
+    }
+    function hideCard(now = false) {
+      clearTimeout(hideTimer.current);
+      const close = () => {
+        popupRef.current?.remove();
+        popupRef.current = null;
+      };
+      if (now) close();
+      else hideTimer.current = setTimeout(close, 160);
+    }
 
     for (const gym of gyms) {
       const el = document.createElement('button');
@@ -116,12 +171,21 @@ export default function MapView({
       el.querySelector('.gym-pin-label').textContent = gym.name;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
+        hideCard(true);
         callbacks.current.onSelect?.(gym.id);
       });
+      if (canHover) {
+        el.addEventListener('mouseenter', () => showCard(gym));
+        el.addEventListener('mouseleave', () => hideCard());
+      }
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([gym.lng, gym.lat]).addTo(map);
       markersRef.current.set(gym.id, { marker, el });
     }
-  }, [ready, gyms]);
+    return () => {
+      clearTimeout(hideTimer.current);
+      popupRef.current?.remove();
+    };
+  }, [ready, gyms, hoverCards]);
 
   // 3) Označena teretana
   useEffect(() => {
@@ -207,7 +271,7 @@ export default function MapView({
   }
 
   return (
-    <div className={`map-wrap ${className}`}>
+    <div className={`map-wrap ${hoverCards ? 'has-hover-cards' : ''} ${className}`}>
       <div ref={containerRef} className="map" />
       {showLocate && (
         <button type="button" className="locate-btn" onClick={() => locate(true)} disabled={locating}>
