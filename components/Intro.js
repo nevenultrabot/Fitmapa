@@ -23,7 +23,7 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
    2. ANIMACIJE: „Put ka preokretu…”, pa u 2 kolone (računar) u isto vreme: levo 3 koraka,
       desno „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima; posle: „Ponovi” i
       „Zakažite svoj prvi trening” (kreću kad se dođe do sekcije)
-   3. TERETANE: svetla sekcija sa mapom (+ na telefonu pretraga i slajder teretana)
+   3. MAPA (+ na telefonu pretraga i slajder teretana)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
    --------------------------------------------------------------------- */
 
@@ -200,19 +200,12 @@ export default function Intro() {
         </div>
       </section>
 
-      {/* 3. TERETANE: svetla sekcija — naslov, mapa (učitava se odmah, u pozadini) i na telefonu
-             pretraga + slajder teretana ispod mape */}
-      <section className="hs-places" ref={mapRef} aria-label="Teretane">
-        <header className="hs-places-head">
-          <span className="hs-places-eyebrow">Teretane</span>
-          <h2>Pronađi teretanu na mapi</h2>
-          <p>Klikni na teretanu da vidiš njene personalne trenere i slobodne termine.</p>
-        </header>
-        <div className="home-map">
-          <MapExplorer embedded />
-        </div>
-        <GymBrowse />
+      {/* 3. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
+        <MapExplorer embedded />
       </section>
+      {/* telefon: pretraga i slajder teretana ispod mape */}
+      <GymBrowse />
     </div>
   );
 }
@@ -236,7 +229,6 @@ function Welcome({ phase, instant, user, profile, onFind }) {
   const logo = phase === 'logo';
   const brandRef = useRef(null);
   const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
-  const [scale, setScale] = useState(1.25);
 
   // logo faza: izmeri gde je brend u završnom rasporedu i spusti ga na sredinu vidljivog dela ekrana
   useLayoutEffect(() => {
@@ -247,8 +239,6 @@ function Welcome({ phase, instant, user, profile, onFind }) {
     const hr = hero.getBoundingClientRect();
     const br = el.getBoundingClientRect();
     const visible = Math.min(hr.height, window.innerHeight - Math.max(hr.top, 0));
-    // na uskom ekranu logo se uvećava manje, da natpis i slogan stanu u širinu
-    setScale(Math.min(1.25, (window.innerWidth - 32) / br.width));
     setDy(visible / 2 - (br.top - hr.top + br.height / 2));
   }, [logo]);
 
@@ -261,7 +251,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
           className={`hs-brand ${logo ? 'centered' : ''}`}
           style={
             logo
-              ? { transform: dy === null ? undefined : `translateY(${dy}px) scale(${scale})`, opacity: dy === null ? 0 : 1 }
+              ? { transform: dy === null ? undefined : `translateY(${dy}px) scale(1.25)`, opacity: dy === null ? 0 : 1 }
               : undefined
           }
           aria-label="FitMapa"

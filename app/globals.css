@@ -2089,31 +2089,3 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   background: linear-gradient(90deg, transparent, rgba(200, 240, 60, 0.9) 30%, rgba(200, 240, 60, 0.9) 70%, transparent);
   box-shadow: 0 0 22px 2px rgba(200, 240, 60, 0.45);
 }
-
-/* slogan ispod loga se prelama i ne izlazi van ekrana na telefonu */
-.hs-brand-tag { max-width: min(88vw, 520px); white-space: normal; text-align: center; line-height: 1.35; font-size: clamp(0.85rem, 3.6vw, 1rem); }
-
-/* =====================================================================
-   Teretane: svetla sekcija — naslov, mapa kao kartica, (telefon) pretraga + slajder
-   ===================================================================== */
-.hs-places { background: var(--bg); color: var(--ink); padding: 56px 0 56px; }
-.hs-places-head { max-width: 720px; margin: 0 auto; padding: 0 20px; text-align: center; }
-.hs-places-eyebrow {
-  display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--ink); color: var(--accent);
-  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
-}
-.hs-places-head h2 { margin: 12px 0 0; font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; }
-.hs-places-head p { margin: 8px 0 0; color: var(--muted); }
-.hs-places .home-map {
-  max-width: 1280px; height: min(calc(var(--screen) - 120px), 720px); margin: 26px auto 0;
-  border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 20px;
-  box-shadow: 0 14px 40px rgba(20, 22, 26, 0.12);
-}
-@media (min-width: 900px) { .hs-places .home-map { margin-left: 24px; margin-right: 24px; } }
-@media (min-width: 1328px) { .hs-places .home-map { margin-left: auto; margin-right: auto; } }
-@media (max-width: 899px) {
-  .hs-places { padding: 36px 0 0; }
-  .hs-places .home-map { margin: 18px 16px 0; height: min(64svh, 540px); border-radius: 18px; box-shadow: 0 10px 28px rgba(20, 22, 26, 0.12); }
-  .hs-places .gym-browse { padding-top: 22px; }
-}
-.hs-places .gym-browse-block:first-child .gym-browse-title { display: none; } /* sekcija već ima naslov „Teretane” */
