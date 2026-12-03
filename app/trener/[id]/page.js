@@ -336,7 +336,12 @@ export default function TrainerProfilePage() {
         </aside>
       </div>
 
-      {showClients && <ClientsModal name={name} list={clients.list} onClose={() => setShowClients(false)} />}
+      {showClients && <ClientsModal
+          name={name}
+          list={clients.list}
+          canSeeNames={isOwn || Boolean(profile?.is_admin)}
+          onClose={() => setShowClients(false)}
+        />}
 
       {picked && (
         <BookingDialog slot={picked} gyms={gyms} trainerName={name} onClose={() => setPicked(null)} onBooked={() => loadSlots()} />

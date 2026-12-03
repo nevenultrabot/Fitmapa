@@ -72,7 +72,7 @@ export function AddTrainerButton({ trainerId, relation, onChange, onNeedLogin })
 }
 
 // Prozor sa imenima vežbača
-export function ClientsModal({ name, list, onClose }) {
+export function ClientsModal({ name, list, onClose, canSeeNames = false }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -90,6 +90,11 @@ export function ClientsModal({ name, list, onClose }) {
         </div>
         {list.length === 0 ? (
           <p className="muted">Još nema vežbača.</p>
+        ) : !canSeeNames ? (
+          <p className="muted">
+            {list.length === 1 ? 'Ovaj trener ima 1 vežbača.' : `Ovaj trener ima ${list.length} vežbača.`} Zbog
+            privatnosti, imena vežbača vidi samo trener.
+          </p>
         ) : (
           <ul className="clients-list">
             {list.map((c) => (
