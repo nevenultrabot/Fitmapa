@@ -2,13 +2,64 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FiChevronDown, FiX } from 'react-icons/fi';
+import { FiChevronDown, FiX, FiCheck, FiAlertCircle } from 'react-icons/fi';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { formatDate, formatDateTime, formatDayShort, formatTime, monthKey, monthLabel, whatsappLink } from '@/lib/format';
 
 // Panel → Vežbači.
 // Levo: zahtevi + vežbači (klik na vežbača otvara njegove prethodne treninge).
 // Desno: istorija svih odrađenih treninga. Na telefonu jedno ispod drugog.
+// Klik na trening (levo ili desno) → oznaka Plaćeno (zeleno) / Duguje (crveno).
+// Oznake vidi samo trener (tabela booking_payments).
+
+const PAY_LABEL = { paid: 'Plaćeno', unpaid: 'Duguje' };
+
+function PayBadge({ status }) {
+  if (!status) return <span className="pay-badge pay-empty">Označi</span>;
+  return (
+    <span className={`pay-badge pay-${status}`}>
+      {status === 'paid' ? <FiCheck aria-hidden="true" /> : <FiAlertCircle aria-hidden="true" />}
+      {PAY_LABEL[status]}
+    </span>
+  );
+}
+
+function PayPicker({ status, onPick }) {
+  return (
+    <div className="pay-pick" onClick={(e) => e.stopPropagation()}>
+      <button type="button" className={`pay-opt pay-paid${status === 'paid' ? ' on' : ''}`} onClick={() => onPick('paid')}>
+        <FiCheck aria-hidden="true" /> Plaćeno
+      </button>
+      <button type="button" className={`pay-opt pay-unpaid${status === 'unpaid' ? ' on' : ''}`} onClick={() => onPick('unpaid')}>
+        <FiAlertCircle aria-hidden="true" /> Duguje
+      </button>
+      {status && (
+        <button type="button" className="pay-opt pay-clear" onClick={() => onPick(null)}>
+          Bez oznake
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Red treninga na koji može da se klikne (Enter/Space sa tastature)
+function rowProps(id, selected, setSelected) {
+  const toggle = () => setSelected(selected ? null : id);
+  return {
+    role: 'button',
+    tabIndex: 0,
+    'aria-expanded': selected,
+    onClick: toggle,
+    onKeyDown: (e) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    },
+  };
+}
+
 export default function Clients({ userId, onCountChange }) {
   const [requests, setRequests] = useState(null);
   const [list, setList] = useState([]);
@@ -17,10 +68,12 @@ export default function Clients({ userId, onCountChange }) {
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
+  const [payments, setPayments] = useState({});
+  const [selected, setSelected] = useState(null); // 'h:<id>' desno ili 'c:<id>' levo
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
-    const [r, l, t] = await Promise.all([
+    const [r, l, t, p] = await Promise.all([
       supabase.rpc('my_client_requests'),
       supabase.rpc('trainer_client_list', { p_trainer_id: userId }),
       supabase
@@ -29,7 +82,10 @@ export default function Clients({ userId, onCountChange }) {
         .eq('trainer_id', userId)
         .eq('status', 'confirmed')
         .lt('slots.ends_at', new Date().toISOString()),
+      supabase.from('booking_payments').select('booking_id, status'),
     ]);
+    // Ako tabela još ne postoji (SQL 014 nije pokrenut), samo nema oznaka
+    setPayments(Object.fromEntries((p.data || []).map((x) => [x.booking_id, x.status])));
     setRequests(r.data || []);
     setList(l.data || []);
     setTrainings(
@@ -71,6 +127,29 @@ export default function Clients({ userId, onCountChange }) {
     }
     return [...map.entries()];
   }, [trainings, showAll]);
+
+  const owesTotal = trainings.filter((t) => payments[t.id] === 'unpaid').length;
+
+  async function setPay(id, status) {
+    const prev = payments[id];
+    setPayments((m) => {
+      const next = { ...m };
+      if (status) next[id] = status;
+      else delete next[id];
+      return next;
+    });
+    setSelected(null);
+    const { error } = await getSupabase().rpc('set_booking_payment', { p_booking_id: id, p_status: status });
+    if (error) {
+      setPayments((m) => {
+        const next = { ...m };
+        if (prev) next[id] = prev;
+        else delete next[id];
+        return next;
+      });
+      setMessage({ type: 'error', text: errorMessage(error) });
+    }
+  }
 
   async function run(id, fn, ok) {
     setBusy(id);
@@ -138,6 +217,7 @@ export default function Clients({ userId, onCountChange }) {
                 {list.map((c) => {
                   const done = byClient.get(c.client_id) || [];
                   const isOpen = openId === c.client_id;
+                  const owes = done.filter((t) => payments[t.id] === 'unpaid').length;
                   return (
                     <li key={c.client_id} className={isOpen ? 'open' : ''}>
                       <div className="client-acc-row">
@@ -154,6 +234,9 @@ export default function Clients({ userId, onCountChange }) {
                               {done.length === 0
                                 ? 'još nema odrađenih treninga'
                                 : `${done.length} ${done.length === 1 ? 'trening' : 'treninga'} · poslednji ${formatDate(done[0].start)}`}
+                              {owes > 0 && (
+                                <span className="pay-owes">duguje {owes === 1 ? '1 trening' : `${owes} treninga`}</span>
+                              )}
                             </span>
                           </span>
                           <FiChevronDown className="client-acc-chev" aria-hidden="true" />
@@ -168,15 +251,20 @@ export default function Clients({ userId, onCountChange }) {
                             <p className="small muted">Ovde će se pojaviti treninzi čim ih odradite.</p>
                           ) : (
                             <ol className="client-trainings">
-                              {done.map((t, i) => (
-                                <li key={t.id}>
-                                  <span className="client-trainings-n">{done.length - i}.</span>
-                                  <span className="client-trainings-date">{formatDayShort(t.start)}</span>
-                                  <span className="small muted">
-                                    {formatTime(t.start)}–{formatTime(t.end)} · {t.gym}
-                                  </span>
-                                </li>
-                              ))}
+                              {done.map((t, i) => {
+                                const sel = selected === `c:${t.id}`;
+                                return (
+                                  <li key={t.id} className={`pay-row${sel ? ' sel' : ''}`} {...rowProps(`c:${t.id}`, sel, setSelected)}>
+                                    <span className="client-trainings-n">{done.length - i}.</span>
+                                    <span className="client-trainings-date">{formatDayShort(t.start)}</span>
+                                    <span className="small muted client-trainings-meta">
+                                      {formatTime(t.start)}–{formatTime(t.end)} · {t.gym}
+                                    </span>
+                                    <PayBadge status={payments[t.id]} />
+                                    {sel && <PayPicker status={payments[t.id]} onPick={(st) => setPay(t.id, st)} />}
+                                  </li>
+                                );
+                              })}
                             </ol>
                           )}
                           {c.since && <p className="small muted client-since">Tvoj vežbač od {formatDate(c.since)}</p>}
@@ -193,7 +281,10 @@ export default function Clients({ userId, onCountChange }) {
         {/* DESNO: istorija svih treninga */}
         <section className="card clients-col clients-history">
           <div className="clients-history-head">
-            <h2 className="section-title">Istorija treninga · {trainings.length}</h2>
+            <h2 className="section-title">
+              Istorija treninga · {trainings.length}
+              {owesTotal > 0 && <span className="pay-owes pay-owes-head">duguje {owesTotal}</span>}
+            </h2>
             <Link href="/istorija" className="small">Filteri i tabela →</Link>
           </div>
           {trainings.length === 0 ? (
@@ -204,8 +295,10 @@ export default function Clients({ userId, onCountChange }) {
                 <div key={m} className="clients-history-month">
                   <h3>{monthLabel(m)}</h3>
                   <ul className="history-rows">
-                    {items.map((t) => (
-                      <li key={t.id}>
+                    {items.map((t) => {
+                      const sel = selected === `h:${t.id}`;
+                      return (
+                      <li key={t.id} className={`pay-row${sel ? ' sel' : ''}`} {...rowProps(`h:${t.id}`, sel, setSelected)}>
                         <span className="history-date">
                           <strong>{formatDayShort(t.start)}</strong>
                           <span className="small muted">{formatTime(t.start)}–{formatTime(t.end)}</span>
@@ -217,8 +310,11 @@ export default function Clients({ userId, onCountChange }) {
                             <span className="small muted">{t.gym}</span>
                           </span>
                         </span>
+                        <PayBadge status={payments[t.id]} />
+                        {sel && <PayPicker status={payments[t.id]} onPick={(st) => setPay(t.id, st)} />}
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 </div>
               ))}
