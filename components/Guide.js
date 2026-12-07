@@ -348,7 +348,10 @@ export default function Guide({ id = 'uputstvo' }) {
                           tabIndex={isCur ? 0 : -1}
                         >
                           <span className="guide-step-mark" aria-hidden="true" />
-                          <span className="guide-step-n">{String(i + 1).padStart(2, '0')}</span>
+                          <span className="guide-step-n">
+                            {String(i + 1).padStart(2, '0')}
+                            <span className="guide-step-of">/{String(list.length).padStart(2, '0')}</span>
+                          </span>
                           <span className="guide-step-title">{s.title}</span>
                           <span className="guide-step-text">{s.text}</span>
                           <span className="guide-step-line">

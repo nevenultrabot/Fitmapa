@@ -2459,18 +2459,19 @@ html.theme-guest .logo-word-accent { color: #c8f03c; transition: color 0.5s ease
 html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
 /* uputstvo: strelice i ruka-nagoveštaj (samo telefon) */
+.guide-step-of { display: none; }
 .guide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; position: relative; }
 .guide-arrow, .guide-swipe-hint { display: none; }
 
 /* ═══ Uputstvo na telefonu: sve na jednom ekranu — telefon levo, trenutni korak desno, ispod tačkice ═══ */
 @media (max-width: 899px) {
-  .guide { padding: 24px 16px 28px; }
+  .guide { padding: 24px 16px 64px; }
   .guide-eyebrow { display: none; }
   .guide-head h2 { margin: 0 0 14px; font-size: 1.5rem; }
   .guide-switch { width: min(280px, 100%); padding: 4px; }
   .guide-switch-side { height: 40px; font-size: 0.95rem; }
   .guide-switch-knob { top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); }
-  .guide-viewport { margin: 0 -16px -28px; padding: 22px 0 28px; }
+  .guide-viewport { margin: 0 -16px; padding: 34px 0 6px; }
 
   /* jedno ispod drugog: telefon, tačkice, trenutni korak */
   .guide-panel-in {
@@ -2478,9 +2479,9 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
     justify-items: center; align-items: start; gap: 10px;
   }
   .guide-phone-wrap { display: contents; }
-  .guide-phone { grid-area: phone; zoom: 0.5; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.03), 0 0 46px -6px var(--p); }
+  .guide-phone { grid-area: phone; zoom: 0.5; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.03), 0 0 34px -8px var(--p); }
   .guide-nav { grid-area: nav; justify-self: center; }
-  .guide-steps { grid-area: text; border-top: 0; width: 100%; max-width: 420px; text-align: center; }
+  .guide-steps { grid-area: text; border-top: 0; width: 100%; max-width: 310px; text-align: center; }
 
   .guide-arrow {
     display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
@@ -2496,8 +2497,20 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
   /* pored telefona samo trenutni korak */
   .guide-steps > li:has(.guide-step:not(.on)) { display: none; }
-  .guide-step { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 12px; text-align: center; animation: gp-in 0.3s ease both; }
-  .guide-step-n { display: none; } /* broj koraka pokazuju tačkice */
+  /* broj koraka (npr. 03/04) pored naslova, ispod tekst; bez linije */
+  .guide-step {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px;
+    padding: 2px 0 0; text-align: center; animation: gp-in 0.3s ease both;
+  }
+  .guide-step-n {
+    padding: 3px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+    color: var(--p); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .guide-step.on .guide-step-n { color: var(--p); }
+  .guide-step-of { display: inline; opacity: 0.55; }
+  .guide-step-text { flex-basis: 100%; color: rgba(255, 255, 255, 0.72); }
+  .guide-step.on .guide-step-text { color: rgba(255, 255, 255, 0.72); }
+  .guide-step-line { display: none; }
   .guide-step-title { font-size: 1.12rem; line-height: 1.2; }
   .guide-step-text { font-size: 0.86rem; line-height: 1.5; margin-top: 2px; }
   .guide-step-mark { display: none; }
