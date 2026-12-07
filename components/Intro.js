@@ -24,6 +24,7 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
    2. ANIMACIJE: „Put ka preokretu…”, pa u 2 kolone (računar) u isto vreme: levo 3 koraka,
       desno „Želiš da smršaš? / ojačaš? / konačno kreneš?” sa stickmanima; posle: „Ponovi” i
       „Zakažite svoj prvi trening” (kreću kad se dođe do sekcije)
+   2b. UPUTSTVO (components/Guide.js) odmah ispod uvoda — pre animacija
    3. MAPA (+ na telefonu pretraga i slajder teretana)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
    --------------------------------------------------------------------- */
@@ -143,7 +144,8 @@ export default function Intro() {
   const scrollToEl = (el) => {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
   };
-  const goAnim = useCallback(() => scrollToEl(animRef.current), []);
+  // strelica dole vodi na sledeću sekciju — Uputstvo
+  const goAnim = useCallback(() => scrollToEl(document.getElementById('uputstvo') || animRef.current), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
 
   if (!phase) return <div className="home" />;
@@ -165,7 +167,10 @@ export default function Intro() {
         )}
       </section>
 
-      {/* 2. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima u krug;
+      {/* 2. UPUTSTVO odmah ispod uvoda: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
+      <Guide />
+
+      {/* 3. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima u krug;
              telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}
       <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
         <div className="hs-anim-inner">
@@ -201,15 +206,13 @@ export default function Intro() {
         </div>
       </section>
 
-      {/* 3. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
         <MapExplorer embedded />
       </section>
       {/* telefon: pretraga i slajder teretana ispod mape */}
       <GymBrowse />
 
-      {/* 4. UPUTSTVO: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
-      <Guide />
     </div>
   );
 }

@@ -35,8 +35,8 @@ export const GUIDES = {
     label: 'Vežbači',
     steps: [
       {
-        title: 'Pronađite teretanu',
-        text: 'Ako ste potpuno novi, kliknite „Teretane oko mene” na mapi. Videćete koliko je svaka teretana udaljena i put do nje preko Google mapa.',
+        title: 'Izaberite svoju teretanu',
+        text: 'Ako ste potpuno novi, kliknite „Teretane oko mene” na mapi. Videćete koliko je svaka teretana udaljena i put do nje preko Google mapa. Ako već imate personalnog trenera, samo ga pronađite po imenu na stranici Treneri.',
         screen: 'map',
       },
       {
@@ -241,7 +241,9 @@ export default function Guide({ id = 'uputstvo' }) {
       <div className="guide-inner">
         <header className="guide-head">
           <span className="guide-eyebrow">Uputstvo</span>
-          <h2>Kako se koristi FitMapa</h2>
+          <h2>
+            Kako se koristi Fit<span className="guide-brand">Mapa</span>
+          </h2>
           {locked ? (
             <p className="guide-sub">
               {locked === 'trainer' ? 'Uputstvo za trenere' : 'Uputstvo za vežbače'} — četiri koraka.

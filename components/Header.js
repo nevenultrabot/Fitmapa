@@ -16,6 +16,17 @@ export default function Header() {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
 
+  // Treneri: ceo interfejs u plavoj boji. Pamti se na uređaju da ne bljesne zelena pri učitavanju (vidi app/layout.js).
+  useEffect(() => {
+    if (loading) return;
+    const trainer = profile?.role === 'trainer';
+    document.documentElement.classList.toggle('theme-trainer', trainer);
+    try {
+      if (trainer) localStorage.setItem('fitmapa-tema', 'trener');
+      else localStorage.removeItem('fitmapa-tema');
+    } catch {}
+  }, [loading, profile?.role]);
+
   const navRef = useRef(null);
   const toggleRef = useRef(null);
 

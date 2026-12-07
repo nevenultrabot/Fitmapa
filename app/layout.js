@@ -25,7 +25,15 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="sr">
+    <html lang="sr" suppressHydrationWarning>
+      <head>
+        {/* trener: plava tema pre prvog iscrtavanja (Header je posle potvrdi ili skine) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('fitmapa-tema')==='trener')document.documentElement.classList.add('theme-trainer')}catch(e){}",
+          }}
+        />
+      </head>
       <body className={manrope.className}>
         <Header />
         <main className="main">{children}</main>
