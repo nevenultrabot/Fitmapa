@@ -2578,3 +2578,21 @@ html.theme-guest .hs-hero::after {
 html.theme-guest[data-brand] .hs-hero::before { opacity: 0; }
 html.theme-guest[data-brand] .hs-hero::after { opacity: 1; }
 
+
+/* uputstvo na računaru: strelice levo i desno (u visini tačkica) za prebacivanje koraka */
+.guide-side-nav { position: absolute; inset: auto 0 64px; z-index: 2; pointer-events: none; display: flex; justify-content: space-between; padding: 0 clamp(16px, 4vw, 56px); }
+.guide-side-arrow {
+  pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 1.5rem;
+  cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s, opacity 0.25s, transform 0.2s;
+}
+.guide-side-arrow:hover:not(:disabled) {
+  border-color: var(--g-accent); color: var(--g-accent); background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 22px -4px var(--g-accent);
+}
+.guide-side-arrow.prev:hover:not(:disabled) { transform: translateX(-3px); }
+.guide-side-arrow.next:hover:not(:disabled) { transform: translateX(3px); }
+.guide-side-arrow:disabled { opacity: 0.25; cursor: default; }
+.guide-side-arrow:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 3px; }
+@media (max-width: 899px) { .guide-side-nav { display: none; } }
