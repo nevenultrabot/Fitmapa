@@ -2459,7 +2459,8 @@ html.theme-guest .logo-word-accent { color: #c8f03c; transition: color 0.5s ease
 html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
 /* uputstvo: strelice i ruka-nagoveštaj (samo telefon) */
-.guide-step-of { display: none; }
+.guide-step-count { display: none; }
+.guide-step-body { display: contents; }
 .guide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; position: relative; }
 .guide-arrow, .guide-swipe-hint { display: none; }
 
@@ -2479,9 +2480,9 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
     justify-items: center; align-items: start; gap: 10px;
   }
   .guide-phone-wrap { display: contents; }
-  .guide-phone { grid-area: phone; zoom: 0.5; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.03), 0 0 34px -8px var(--p); }
+  .guide-phone { grid-area: phone; zoom: 0.58; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.03), 0 0 34px -8px var(--p); }
   .guide-nav { grid-area: nav; justify-self: center; }
-  .guide-steps { grid-area: text; border-top: 0; width: 100%; max-width: 310px; text-align: center; }
+  .guide-steps { grid-area: text; border-top: 0; width: 100%; max-width: 340px; text-align: center; }
 
   .guide-arrow {
     display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
@@ -2497,28 +2498,30 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
   /* pored telefona samo trenutni korak */
   .guide-steps > li:has(.guide-step:not(.on)) { display: none; }
-  /* broj koraka (npr. 03/04) pored naslova, ispod tekst; bez linije */
+  /* ispod tačkica „2/4”, pa naslov i tekst sa uspravnom linijom (vežbači levo, treneri desno); sve centrirano */
   .guide-step {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px;
-    padding: 2px 0 0; text-align: center; animation: gp-in 0.3s ease both;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 0; text-align: center; animation: gp-in 0.3s ease both;
   }
-  .guide-step-n {
-    padding: 3px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
+  .guide-step-n, .guide-step-line, .guide-step-mark { display: none; }
+  .guide-step-count {
+    display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em;
     color: var(--p); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .guide-step.on .guide-step-n { color: var(--p); }
-  .guide-step-of { display: inline; opacity: 0.55; }
-  .guide-step-text { flex-basis: 100%; color: rgba(255, 255, 255, 0.72); }
-  .guide-step.on .guide-step-text { color: rgba(255, 255, 255, 0.72); }
-  .guide-step-line { display: none; }
-  .guide-step-title { font-size: 1.12rem; line-height: 1.2; }
-  .guide-step-text { font-size: 0.86rem; line-height: 1.5; margin-top: 2px; }
-  .guide-step-mark { display: none; }
+  .guide-step-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 20px; }
+  .guide-step-body::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; border-radius: 99px;
+    background: var(--p); box-shadow: 0 0 12px var(--p);
+  }
+  .panel-trainer .guide-step-body::before { left: auto; right: 0; }
+  .guide-step-title { font-size: 1.25rem; }
+  .guide-step-text, .guide-step.on .guide-step-text { font-size: 1rem; line-height: 1.55; color: rgba(255, 255, 255, 0.88); }
+
 }
-@media (max-width: 899px) and (max-height: 600px) { .guide-phone { zoom: 0.44; } }
-@media (max-width: 899px) and (min-height: 740px) { .guide-phone { zoom: 0.58; } }
-@media (max-width: 899px) and (min-height: 840px) { .guide-phone { zoom: 0.66; } }
-@media (max-width: 360px) { .guide-step-text { font-size: 0.82rem; } }
+@media (max-width: 899px) and (max-height: 600px) { .guide-phone { zoom: 0.5; } }
+@media (max-width: 899px) and (min-height: 740px) { .guide-phone { zoom: 0.66; } }
+@media (max-width: 899px) and (min-height: 840px) { .guide-phone { zoom: 0.74; } }
+@media (max-width: 360px) { .guide-step-text, .guide-step.on .guide-step-text { font-size: 0.94rem; } }
 /* tablet: ima mesta, telefon veći */
 @media (min-width: 600px) and (max-width: 899px) { .guide-phone { zoom: 0.85; } .guide-step-title { font-size: 1.4rem; } .guide-step-text { font-size: 1rem; } }
 @keyframes guide-swipe {

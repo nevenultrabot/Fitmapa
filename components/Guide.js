@@ -348,12 +348,16 @@ export default function Guide({ id = 'uputstvo' }) {
                           tabIndex={isCur ? 0 : -1}
                         >
                           <span className="guide-step-mark" aria-hidden="true" />
-                          <span className="guide-step-n">
-                            {String(i + 1).padStart(2, '0')}
-                            <span className="guide-step-of">/{String(list.length).padStart(2, '0')}</span>
+                          <span className="guide-step-n">{String(i + 1).padStart(2, '0')}</span>
+                          {/* telefon: „2/4” ispod tačkica */}
+                          <span className="guide-step-count">
+                            {i + 1}/{list.length}
                           </span>
-                          <span className="guide-step-title">{s.title}</span>
-                          <span className="guide-step-text">{s.text}</span>
+                          {/* na računaru „display: contents” (kolone ostaju), na telefonu blok sa uspravnom linijom */}
+                          <span className="guide-step-body">
+                            <span className="guide-step-title">{s.title}</span>
+                            <span className="guide-step-text">{s.text}</span>
+                          </span>
                           <span className="guide-step-line">
                             {i === active && isCur && running && (
                               <span key={`${a}-${i}-${step}`} className="guide-step-bar" style={{ animationDuration: `${stepMs}ms` }} />
