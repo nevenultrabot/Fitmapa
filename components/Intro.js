@@ -13,6 +13,7 @@ import {
 import { LogoMark } from './Logo';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
+import Guide from './Guide';
 import { useSession } from '@/lib/useSession';
 import { StickFlex, StickScale, StickWalk } from './Stickmen';
 
@@ -206,6 +207,9 @@ export default function Intro() {
       </section>
       {/* telefon: pretraga i slajder teretana ispod mape */}
       <GymBrowse />
+
+      {/* 4. UPUTSTVO: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
+      <Guide />
     </div>
   );
 }

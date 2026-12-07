@@ -2142,3 +2142,257 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   .client-trainings .pay-row .pay-badge { order: 2; }
   .client-trainings .pay-row .pay-pick { order: 4; }
 }
+
+/* ═══════════════ UPUTSTVO (components/Guide.js) ═══════════════
+   Vežbači = zelena (brend), Treneri = plava. */
+.guide {
+  --g-client: #c8f03c; --g-trainer: #6ea8ff; --g-accent: var(--g-client);
+  position: relative; overflow: hidden; color: #fff; background: #121417;
+  padding: 72px 20px 84px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.guide.aud-trainer { --g-accent: var(--g-trainer); }
+.guide::before, .guide::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.6s ease;
+}
+.guide::before { background: radial-gradient(900px 420px at 18% 0%, rgba(200, 240, 60, 0.16), transparent 70%); }
+.guide::after { background: radial-gradient(900px 420px at 82% 0%, rgba(110, 168, 255, 0.2), transparent 70%); opacity: 0; }
+.guide.aud-trainer::before { opacity: 0; }
+.guide.aud-trainer::after { opacity: 1; }
+.guide-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+.guide-head { text-align: center; margin-bottom: 0; }
+.guide-eyebrow {
+  display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--g-accent); transition: color 0.4s ease;
+}
+.guide-head h2 { margin: 8px 0 22px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+.guide-sub { margin: -8px 0 0; color: rgba(255, 255, 255, 0.6); }
+
+/* prekidač Vežbači | Treneri — dugme se prevlači */
+.guide-switch {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; width: min(320px, 100%);
+  padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+  user-select: none; -webkit-user-select: none; touch-action: pan-y;
+}
+.guide-switch-side {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; border: 0; background: none; color: rgba(255, 255, 255, 0.55); font: inherit; font-weight: 700; cursor: pointer;
+}
+.guide-switch-arrow { animation: guide-nudge 1.4s ease-in-out infinite; }
+.side-client .guide-switch-arrow { animation-name: guide-nudge-l; }
+@keyframes guide-nudge { 0%, 100% { transform: translateX(0); opacity: 0.5; } 50% { transform: translateX(4px); opacity: 1; } }
+@keyframes guide-nudge-l { 0%, 100% { transform: translateX(0); opacity: 0.5; } 50% { transform: translateX(-4px); opacity: 1; } }
+.guide-switch-knob {
+  position: absolute; z-index: 2; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px;
+  background: var(--g-accent); color: #121417; font-weight: 800; cursor: grab; touch-action: none;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(255, 255, 255, 0.04);
+  transform: translateX(calc(var(--kx, 0px))); transition: transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1), background 0.4s ease;
+}
+.guide-switch.on-trainer .guide-switch-knob { transform: translateX(calc(100% + var(--kx, 0px))); }
+.guide-switch-knob.dragging { transition: background 0.4s ease; cursor: grabbing; }
+.guide-hint { margin: 12px 0 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.45); }
+
+/* klizač sa dve strane */
+.guide-viewport { position: relative; z-index: 1; overflow: hidden; touch-action: pan-y; margin: 0 -20px -60px; padding: 50px 0 60px; }
+.guide-viewport.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+.guide-track { display: flex; width: 200%; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.guide-viewport.dragging .guide-track { transition: none; }
+.guide-track.single { width: 100%; }
+.guide-panel { width: 50%; flex: none; box-sizing: border-box; padding: 0 20px; }
+.guide-panel-in { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: center; }
+.guide-track.single .guide-panel { width: 100%; }
+.panel-client { --p: var(--g-client); }
+.panel-trainer { --p: var(--g-trainer); }
+
+/* koraci levo */
+.guide-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.guide-step {
+  position: relative; width: 100%; display: grid; grid-template-columns: 44px 210px minmax(0, 1fr); gap: 0 18px; align-items: baseline;
+  padding: 24px 0 26px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.guide-step-n { font-size: 0.8rem; font-weight: 800; color: rgba(255, 255, 255, 0.3); transition: color 0.3s; }
+.guide-step-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.4); transition: color 0.3s; }
+.guide-step-text { color: rgba(255, 255, 255, 0.45); line-height: 1.55; transition: color 0.3s; }
+.guide-step-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.guide-step:hover .guide-step-title { color: rgba(255, 255, 255, 0.7); }
+.guide-step.on .guide-step-n { color: var(--p); }
+.guide-step.on .guide-step-title { color: #fff; }
+.guide-step.on .guide-step-text { color: rgba(255, 255, 255, 0.82); }
+.guide-step.on .guide-step-line { height: 2px; background: rgba(255, 255, 255, 0.85); }
+.guide-step-bar { position: absolute; inset: 0; background: var(--p); transform-origin: left; animation: guide-bar linear both; }
+@keyframes guide-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.guide-step:focus-visible { outline: 2px solid var(--p); outline-offset: 4px; border-radius: 8px; }
+
+/* telefon desno */
+.guide-phone-wrap { display: flex; justify-content: center; }
+.guide-phone {
+  position: relative; width: 300px; height: 610px; box-sizing: border-box; border-radius: 48px; padding: 12px;
+  background: #0b0c0e; border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(255, 255, 255, 0.03), 0 0 60px -10px var(--p);
+  display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
+}
+.guide-phone > * { position: relative; }
+.guide-phone::before { content: ''; position: absolute; inset: 12px; border-radius: 38px; background: #f4f4ef; z-index: -1; }
+.gp-status { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 22px 0 26px; color: #14161a; font-size: 0.78rem; font-weight: 800; }
+.gp-island { width: 92px; height: 26px; border-radius: 99px; background: #0b0c0e; }
+.gp-status-r { display: inline-flex; align-items: flex-end; gap: 2px; }
+.gp-status-r i { display: block; width: 3px; background: #14161a; border-radius: 1px; }
+.gp-status-r i:nth-child(1) { height: 5px; } .gp-status-r i:nth-child(2) { height: 8px; } .gp-status-r i:nth-child(3) { height: 11px; }
+.gp-appbar {
+  display: flex; align-items: center; justify-content: space-between; height: 42px; margin: 4px 0 0; padding: 0 12px;
+  background: #14161a; color: #fff;
+}
+.gp-logo { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 0.86rem; }
+.gp-logo b { color: var(--accent); }
+.gp-appbar-r { display: inline-flex; gap: 6px; }
+.gp-ico {
+  position: relative; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.8rem;
+}
+.gp-ico em { position: absolute; top: -4px; right: -4px; min-width: 13px; height: 13px; border-radius: 99px; background: var(--danger); font-size: 0.55rem; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.gp-ico.hot { border-color: var(--p); color: var(--p); animation: gp-hot 1.2s ease 0.3s both; }
+@keyframes gp-hot { 0% { box-shadow: 0 0 0 0 var(--p); } 40% { box-shadow: 0 0 0 6px transparent; transform: scale(1.18); } 100% { transform: scale(1); } }
+.gp-screens { position: relative; flex: 1; overflow: hidden; border-radius: 0 0 36px 36px; color: #14161a; }
+.gp-screen { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+.gp-screen.on { opacity: 1; }
+.gp-home { position: absolute; bottom: 20px; left: 50%; width: 100px; height: 4px; margin-left: -50px; border-radius: 9px; background: rgba(20, 22, 26, 0.75); z-index: 3; }
+
+/* zajedničko u ekranima */
+.gp-in { animation: gp-in 0.4s ease both; }
+.gp-in.d1 { animation-delay: 0.12s; }
+.gp-in.d2 { animation-delay: 0.24s; }
+@keyframes gp-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.gp-tap { position: relative; }
+.gp-tap::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: rgba(20, 22, 26, 0.25); border: 2px solid rgba(20, 22, 26, 0.5); pointer-events: none;
+  animation: gp-tap 0.7s ease 0.55s both;
+}
+@keyframes gp-tap { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.gp-page { position: absolute; inset: 0; padding: 14px 14px 40px; display: flex; flex-direction: column; gap: 10px; font-size: 0.78rem; }
+.gp-h { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+.gp-h2 { font-size: 0.86rem; font-weight: 800; margin-top: 4px; }
+.gp-row-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.gp-row-t b { font-size: 0.8rem; }
+.gp-row-t small, .gp-page small { color: var(--muted); font-size: 0.68rem; }
+.gp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 10px;
+  background: #14161a; color: #fff; font-weight: 800; font-size: 0.78rem;
+}
+.gp-card, .gp-field, .gp-list > span, .gp-sheet { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+
+/* 1 · mapa */
+.gp-map { position: absolute; inset: 0; background: #ebe8df; }
+.gp-streets { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gp-pin { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--accent); border: 2px solid #14161a; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); animation: gp-pin 0.35s ease both; }
+.gp-pin:nth-of-type(2) { animation-delay: 0.08s; } .gp-pin:nth-of-type(3) { animation-delay: 0.16s; } .gp-pin:nth-of-type(4) { animation-delay: 0.24s; }
+.gp-pin.sel { background: var(--danger); border-color: #fff; width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+@keyframes gp-pin { from { opacity: 0; transform: translateY(-10px) scale(0.6); } to { opacity: 1; transform: none; } }
+.gp-me { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #2f7bff; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(47, 123, 255, 0.5); animation: gp-me 1.6s ease-out infinite; }
+@keyframes gp-me { 0% { box-shadow: 0 0 0 0 rgba(47, 123, 255, 0.5); } 100% { box-shadow: 0 0 0 16px rgba(47, 123, 255, 0); } }
+.gp-chip {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px;
+  background: #14161a; color: #fff; font-size: 0.74rem; font-weight: 800; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.gp-chip svg { color: var(--accent); }
+.gp-sheet { position: absolute; left: 8px; right: 8px; bottom: 30px; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12); }
+.gp-sheet-handle { align-self: center; width: 32px; height: 4px; border-radius: 9px; background: var(--line); }
+.gp-row { display: flex; align-items: center; gap: 8px; }
+.gp-gym { width: 28px; height: 28px; flex: none; border-radius: 8px; background: #14161a; color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; }
+.gp-gym.alt { background: #e9e9e2; color: #14161a; }
+.gp-dir { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 99px; background: var(--accent); font-size: 0.68rem; font-weight: 800; animation: gp-in 0.4s ease 0.9s both; }
+
+/* 2 · profil trenera */
+.gp-prof { display: flex; align-items: center; gap: 10px; }
+.gp-avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #14161a; background: linear-gradient(135deg, var(--accent), #8fd14f); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--accent); }
+.gp-avatar.t { background: #e9e9e2; box-shadow: 0 0 0 2px #cfd0c8; font-size: 1.1rem; }
+.gp-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.gp-stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; }
+.gp-stats span + span { border-left: 1px solid var(--line); }
+.gp-stats b { font-size: 0.82rem; }
+.gp-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.gp-gallery i { aspect-ratio: 1; border-radius: 8px; background: linear-gradient(135deg, #2a2d33, #4a4f58); }
+.gp-gallery i:nth-child(2) { background: linear-gradient(135deg, #c8f03c, #6fae2c); }
+.gp-gallery i:nth-child(4) { background: linear-gradient(135deg, #5b6170, #2a2d33); }
+.gp-gallery i:nth-child(6) { background: linear-gradient(135deg, #9fb8c9, #4a6578); }
+
+/* 3 · zakazivanje */
+.gp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.gp-days span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 0.55rem; font-weight: 800; color: var(--muted); }
+.gp-days span b { font-size: 0.82rem; color: #14161a; }
+.gp-days span.off { opacity: 0.4; }
+.gp-days span.on { background: #14161a; border-color: #14161a; color: var(--accent); }
+.gp-days span.on b { color: #fff; }
+.gp-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.gp-slots span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; background: var(--accent); font-weight: 800; font-size: 0.8rem; border: 1px solid #b6db32; }
+.gp-slots span.taken { background: #ecece6; border-color: var(--line); color: var(--muted); font-size: 0.66rem; }
+.gp-slots span.pick { animation: gp-pick 0.3s ease 0.75s both; }
+@keyframes gp-pick { to { background: #14161a; color: #fff; border-color: #14161a; } }
+.gp-toast { margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 12px; background: #e3f4ea; color: var(--ok); font-weight: 800; animation: gp-in 0.35s ease 1.1s both; }
+
+/* 4 · moji termini */
+.gp-card { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-left: 4px solid var(--accent); }
+.gp-card b { font-size: 0.9rem; }
+.gp-list { display: flex; flex-direction: column; gap: 6px; }
+.gp-list > span { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 10px; }
+.gp-list > span b { font-size: 0.78rem; }
+.gp-list > span small { grid-column: 1; }
+.gp-list > span > svg, .gp-list > span > em { grid-column: 2; grid-row: 1 / span 2; }
+.gp-list > span > svg { color: var(--ok); }
+
+/* treneri */
+.gp-field { display: flex; flex-direction: column; padding: 7px 10px; }
+.gp-field b { font-size: 0.82rem; }
+.gp-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.gp-chips span { padding: 5px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 0.68rem; color: var(--muted); }
+.gp-chips span.on { background: #14161a; border-color: #14161a; color: #fff; }
+.gp-chips.days span { width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.panel-trainer .gp-chips span.on { color: var(--g-trainer); }
+.gp-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.gp-week i { height: 13px; border-radius: 3px; background: #ecece6; }
+.gp-week i.f { background: var(--g-trainer); opacity: 0.85; }
+.gp-week i.b { background: #14161a; }
+.gp-lock { background: linear-gradient(160deg, #1d2a44, #121417 70%); color: #fff; align-items: stretch; padding-top: 26px; }
+.gp-clock { text-align: center; font-size: 3rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 10px; }
+.gp-push { display: flex; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.gp-lock .gp-row-t small { color: rgba(255, 255, 255, 0.75); }
+.gp-push-ico { width: 26px; height: 26px; flex: none; border-radius: 7px; background: #14161a; display: flex; align-items: center; justify-content: center; }
+.gp-owes { font-style: normal; padding: 1px 7px; border-radius: 99px; background: #fde7e4; color: var(--danger); font-size: 0.6rem; font-weight: 800; }
+.gp-pay { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 99px; font-style: normal; font-size: 0.62rem; font-weight: 800; }
+.gp-pay.paid { background: #e3f4ea; color: var(--ok); }
+.gp-pay.unpaid { background: #fde7e4; color: var(--danger); }
+.gp-note { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.68rem; }
+.panel-trainer .gp-btn { background: var(--g-trainer); color: #0e1a2e; }
+.panel-trainer .gp-ico.hot { color: var(--g-trainer); border-color: var(--g-trainer); }
+
+/* telefon i tablet: telefon iznad koraka */
+@media (max-width: 899px) {
+  .guide { padding: 52px 16px 64px; }
+  .guide-viewport { margin: 0 -16px -40px; padding: 30px 0 40px; }
+  .guide-panel { padding: 0 16px; }
+  .guide-panel-in { grid-template-columns: 1fr; gap: 24px; }
+  .guide-phone-wrap { order: -1; }
+  .guide-phone { width: 260px; height: 528px; border-radius: 42px; padding: 10px; }
+  .guide-phone::before { inset: 10px; border-radius: 33px; }
+  .guide-step { grid-template-columns: 34px minmax(0, 1fr); padding: 16px 0 18px; }
+  .guide-step-title { font-size: 1.2rem; }
+  .guide-step-text { grid-column: 2; margin-top: 4px; font-size: 0.92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-track, .guide-switch-knob { transition: none; }
+  .guide *, .guide *::after { animation: none !important; }
+}
+
+/* zaglavlje: kalendar „Moji termini” pored zvonceta (vežbači) */
+.hdr-cal { margin-left: 8px; text-decoration: none; }
+.hdr-cal.active { border-color: var(--accent); color: var(--accent); }
+.hdr-cal + .bell { margin-left: 8px; }
+@media (max-width: 720px) {
+  .hdr-cal { margin-left: auto; width: 40px; height: 40px; }
+  .hdr-cal + .bell { margin-left: 8px; }
+}
+
+/* stranica /uputstvo */
+.guide-page { margin: -1px 0 0; }

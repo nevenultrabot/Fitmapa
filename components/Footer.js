@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/mapa', label: 'Mapa' },
   { href: '/treneri', label: 'Treneri' },
   { href: '/teretane', label: 'Teretane' },
+  { href: '/uputstvo', label: 'Uputstvo' },
 ];
 
 const SOCIAL = [

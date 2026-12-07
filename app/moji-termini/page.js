@@ -93,7 +93,7 @@ export default function MyBookingsPage() {
         </ul>
       )}
 
-      <h2 className="section-title">Prošli i otkazani</h2>
+      <h2 className="section-title">Istorija treninga</h2>
       {past.length === 0 ? (
         <p className="muted">Ništa još.</p>
       ) : (

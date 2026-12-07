@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { FiMenu, FiX } from 'react-icons/fi';
+import { FiCalendar, FiMenu, FiX } from 'react-icons/fi';
 import Logo from './Logo';
 import UserMenu from './UserMenu';
 import NotificationsBell from './NotificationsBell';
@@ -79,6 +79,18 @@ export default function Header() {
         </div>
       </nav>
 
+      {/* vežbač: „Moji termini” jednim klikom, pored obaveštenja */}
+      {!loading && user && profile && profile.role !== 'trainer' && (
+        <Link
+          href="/moji-termini"
+          className={`bell-btn hdr-cal ${isActive('/moji-termini') ? 'active' : ''}`}
+          aria-label="Moji termini"
+          title="Moji termini"
+          onClick={() => setOpen(false)}
+        >
+          <FiCalendar aria-hidden="true" />
+        </Link>
+      )}
       {!loading && user && profile && <NotificationsBell userId={user.id} role={profile.role} />}
       {!loading && user && (
         <UserMenu user={user} profile={profile} onLogout={logout} onNavigate={() => setOpen(false)} />
