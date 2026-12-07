@@ -2455,8 +2455,10 @@ html.theme-guest :is(.header, .footer, .hs-hero, .hs-anim, .appbar-dark, .chat-l
   .guide-phone-wrap { gap: 16px; }
 }
 
-/* gost: logo je brend — „Fit” i pin beli, „Mapa” zelena (plava kad uputstvo pokazuje trenere ili je miš na kartici „Za trenere”) */
-html.theme-guest .logo-word-accent { color: #c8f03c; transition: color 0.5s ease; }
+/* gost: neutralan, ceo logo beo. „Mapa” se oboji samo dok je miš na kartici ili dok se vidi uputstvo
+   (zelena = vežbači, plava = treneri), pa se vrati na belo. */
+html.theme-guest .logo-word-accent { color: #f2f2ec; transition: color 0.5s ease; }
+html.theme-guest[data-brand="client"] .logo-word-accent { color: #c8f03c; }
 html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
 /* uputstvo: strelice i ruka-nagoveštaj (samo telefon) */
