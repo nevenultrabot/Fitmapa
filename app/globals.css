@@ -2229,7 +2229,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .guide-step:focus-visible { outline: 2px solid var(--p); outline-offset: 4px; border-radius: 8px; }
 
 /* telefon desno */
-.guide-phone-wrap { display: flex; justify-content: center; }
+.guide-phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .guide-phone {
   position: relative; width: 300px; height: 610px; box-sizing: border-box; border-radius: 48px; padding: 12px;
   background: #0b0c0e; border: 1px solid rgba(255, 255, 255, 0.14);
@@ -2427,3 +2427,33 @@ html.theme-guest :is(.header, .footer, .hs-hero, .hs-anim, .appbar-dark, .chat-l
   --accent-rgb: 242, 242, 236;
   --on-accent: #14161a;
 }
+
+/* uputstvo: uspravni indikator pored aktivnog koraka */
+.guide-step-mark {
+  position: absolute; left: -18px; top: 26px; width: 5px; height: 26px; border-radius: 99px;
+  background: var(--p); box-shadow: 0 0 14px var(--p);
+  opacity: 0; transform: scaleY(0.3); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.guide-step.on .guide-step-mark { opacity: 1; transform: none; }
+
+/* uputstvo: 4 tačkice ispod telefona — aktivna se izduži i osvetli bojom strane */
+.guide-dots { display: flex; align-items: center; gap: 8px; }
+.guide-dot {
+  position: relative; overflow: hidden; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22); cursor: pointer; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+}
+.guide-dot:hover { background: rgba(255, 255, 255, 0.45); }
+.guide-dot.done { background: rgba(255, 255, 255, 0.4); }
+.guide-dot.on { width: 30px; background: rgba(255, 255, 255, 0.28); box-shadow: 0 0 12px rgba(0, 0, 0, 0.2); }
+.guide-dot.on:not(:has(.guide-dot-fill)) { background: var(--p); box-shadow: 0 0 12px var(--p); }
+.guide-dot-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--p); box-shadow: 0 0 10px var(--p); transform-origin: left; animation: guide-bar linear both; }
+.guide-dot:focus-visible { outline: 2px solid var(--p); outline-offset: 3px; }
+
+@media (max-width: 899px) {
+  .guide-step-mark { left: -12px; top: 18px; height: 22px; width: 4px; }
+  .guide-phone-wrap { gap: 16px; }
+}
+
+/* gost: logo je brend — „Fit” i pin beli, „Mapa” zelena (plava kad uputstvo pokazuje trenere) */
+html.theme-guest .logo-word-accent { color: #c8f03c; transition: color 0.5s ease; }
+html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }

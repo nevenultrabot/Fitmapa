@@ -136,6 +136,16 @@ export default function Guide({ id = 'uputstvo' }) {
 
   useEffect(() => () => clearTimeout(resumeRef.current), []);
 
+  // gost: „Mapa” u logou prati stranu uputstva (zelena = vežbači, plava = treneri)
+  useEffect(() => {
+    const html = document.documentElement;
+    if (locked) delete html.dataset.brand;
+    else html.dataset.brand = aud;
+    return () => {
+      delete html.dataset.brand;
+    };
+  }, [aud, locked]);
+
   // koraci idu jedan za drugim; posle poslednjeg (neprijavljeni) — druga strana
   useEffect(() => {
     if (!running) return undefined;
@@ -311,6 +321,7 @@ export default function Guide({ id = 'uputstvo' }) {
                           onClick={() => pickStep(i)}
                           tabIndex={isCur ? 0 : -1}
                         >
+                          <span className="guide-step-mark" aria-hidden="true" />
                           <span className="guide-step-n">{String(i + 1).padStart(2, '0')}</span>
                           <span className="guide-step-title">{s.title}</span>
                           <span className="guide-step-text">{s.text}</span>
@@ -357,6 +368,24 @@ export default function Guide({ id = 'uputstvo' }) {
                         ))}
                       </div>
                       <span className="gp-home" />
+                    </div>
+                    <div className="guide-dots" role="tablist" aria-label="Koraci uputstva">
+                      {list.map((s, i) => (
+                        <button
+                          key={s.title}
+                          type="button"
+                          role="tab"
+                          aria-selected={i === active}
+                          aria-label={`Korak ${i + 1}: ${s.title}`}
+                          tabIndex={isCur ? 0 : -1}
+                          className={`guide-dot${i === active ? ' on' : ''}${i < active ? ' done' : ''}`}
+                          onClick={() => pickStep(i)}
+                        >
+                          {i === active && isCur && running && (
+                            <span key={`${a}-${i}-${step}`} className="guide-dot-fill" style={{ animationDuration: `${stepMs}ms` }} />
+                          )}
+                        </button>
+                      ))}
                     </div>
                   </div>
                   </div>
