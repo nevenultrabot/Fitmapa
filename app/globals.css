@@ -2540,3 +2540,10 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
   70% { transform: translateX(-6px) scale(1); opacity: 0.55; }
   100% { transform: translateX(-6px) scale(1); opacity: 0.55; }
 }
+
+/* računar: kod trenera telefon levo, uputstvo desno (ogledalo strane za vežbače) */
+@media (min-width: 900px) {
+  .panel-trainer .guide-panel-in { grid-template-columns: 320px minmax(0, 1fr); }
+  .panel-trainer .guide-phone-wrap { order: -1; }
+  .panel-trainer .guide-step-mark { left: auto; right: -18px; } /* indikator koraka sa desne strane */
+}
