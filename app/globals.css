@@ -2072,6 +2072,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .hs-brand.centered .hs-brand-word { animation: onb-up 0.6s ease 0.6s both; }
 .hs-brand-tag {
   display: block; max-height: 3em; margin-top: 4px; overflow: hidden;
+  max-width: min(340px, calc(100vw - 48px)); text-align: center; line-height: 1.4; /* na telefonu se prelomi u dva reda */
   color: rgba(255, 255, 255, 0.65); font-weight: 600; font-size: 1rem;
   transition: opacity 0.35s ease, max-height 0.7s ease, margin 0.7s ease;
 }

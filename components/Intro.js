@@ -236,6 +236,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
   const logo = phase === 'logo';
   const brandRef = useRef(null);
   const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
+  const [zoom, setZoom] = useState(1.25); // uvećanje loga na sredini — na uskom ekranu manje, da slogan ne izađe van
 
   // logo faza: izmeri gde je brend u završnom rasporedu i spusti ga na sredinu vidljivog dela ekrana
   useLayoutEffect(() => {
@@ -247,6 +248,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
     const br = el.getBoundingClientRect();
     const visible = Math.min(hr.height, window.innerHeight - Math.max(hr.top, 0));
     setDy(visible / 2 - (br.top - hr.top + br.height / 2));
+    setZoom(Math.max(0.8, Math.min(1.25, (window.innerWidth - 32) / br.width)));
   }, [logo]);
 
   return (
@@ -258,7 +260,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
           className={`hs-brand ${logo ? 'centered' : ''}`}
           style={
             logo
-              ? { transform: dy === null ? undefined : `translateY(${dy}px) scale(1.25)`, opacity: dy === null ? 0 : 1 }
+              ? { transform: dy === null ? undefined : `translateY(${dy}px) scale(${zoom})`, opacity: dy === null ? 0 : 1 }
               : undefined
           }
           aria-label="FitMapa"
