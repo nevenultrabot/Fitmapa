@@ -2579,20 +2579,29 @@ html.theme-guest[data-brand] .hs-hero::before { opacity: 0; }
 html.theme-guest[data-brand] .hs-hero::after { opacity: 1; }
 
 
-/* uputstvo na računaru: strelice levo i desno (u visini tačkica) za prebacivanje koraka */
-.guide-side-nav { position: absolute; inset: auto 0 64px; z-index: 2; pointer-events: none; display: flex; justify-content: space-between; padding: 0 clamp(16px, 4vw, 56px); }
-.guide-side-arrow {
-  pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 0;
-  border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 1.5rem;
-  cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: background 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s, opacity 0.25s, transform 0.2s;
+/* uputstvo na računaru: strelice odmah pored tačkica ispod telefona (kao na telefonu) */
+.guide-arrow {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.07);
+  color: #fff; font-size: 1.15rem; cursor: pointer; transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
-.guide-side-arrow:hover:not(:disabled) {
-  border-color: var(--g-accent); color: var(--g-accent); background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 22px -4px var(--g-accent);
+.guide-arrow:hover:not(:disabled) { border-color: var(--p); color: var(--p); box-shadow: 0 0 16px -4px var(--p); }
+.guide-arrow:disabled { opacity: 0.3; cursor: default; }
+.guide-arrow:focus-visible { outline: 2px solid var(--p); outline-offset: 3px; }
+
+/* ═══ Footer: levo logo, u sredini mreže i kontakt, desno meni jedan ispod drugog; ispod linije autorska prava na sredini ═══ */
+.footer-inner {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  max-width: 1080px; padding: 34px 20px 26px;
 }
-.guide-side-arrow.prev:hover:not(:disabled) { transform: translateX(-3px); }
-.guide-side-arrow.next:hover:not(:disabled) { transform: translateX(3px); }
-.guide-side-arrow:disabled { opacity: 0.25; cursor: default; }
-.guide-side-arrow:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 3px; }
-@media (max-width: 899px) { .guide-side-nav { display: none; } }
+.footer-brand { justify-self: start; max-width: none; }
+.footer-social { justify-self: center; gap: 12px; }
+.footer-nav { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; padding: 0; }
+.footer-nav a { font-size: 0.95rem; }
+.footer-bottom { text-align: center; padding: 16px 20px 22px; }
+@media (max-width: 720px) {
+  .footer-inner { grid-template-columns: 1fr; justify-items: center; gap: 22px; padding-top: 30px; }
+  .footer-brand, .footer-social, .footer-nav { justify-self: center; }
+  .footer-nav { align-items: center; }
+  .footer-bottom { padding-bottom: 96px; } /* da dugme za chat ne prekriva tekst */
+}

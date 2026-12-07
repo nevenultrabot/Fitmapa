@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { FaInstagram, FaTiktok } from 'react-icons/fa6';
+import { FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
+import { FiMail } from 'react-icons/fi';
 import Logo from './Logo';
 
-// Footer na svim stranicama. Na Mapi se ispod mape vidi traka footera, a ceo se otvara skrolovanjem.
-// Linkovi ka društvenim mrežama su za sada opšti — kad otvorimo naloge, ovde se upišu pravi.
+// Footer na svim stranicama: levo logo, u sredini društvene mreže i kontakt, desno meni jedan ispod drugog;
+// ispod linije, na sredini, autorska prava.
+// Linkovi su za sada opšti — kad otvorimo naloge i dobijemo broj i email, ovde se upišu pravi.
+const CONTACT_WHATSAPP = ''; // npr. '381601234567' (bez + i razmaka)
+const CONTACT_EMAIL = ''; // npr. 'kontakt@fitmapa.rs'
 const LINKS = [
   { href: '/', label: 'Početna' },
   { href: '/mapa', label: 'Mapa' },
@@ -17,6 +21,8 @@ const LINKS = [
 const SOCIAL = [
   { href: 'https://www.instagram.com/', label: 'FitMapa na Instagramu', icon: FaInstagram },
   { href: 'https://www.tiktok.com/', label: 'FitMapa na TikToku', icon: FaTiktok },
+  { href: `https://wa.me/${CONTACT_WHATSAPP}`, label: 'Pitajte nas na WhatsApp-u', icon: FaWhatsapp },
+  { href: `mailto:${CONTACT_EMAIL}`, label: 'Pišite nam na email', icon: FiMail },
 ];
 
 export default function Footer() {
@@ -27,7 +33,21 @@ export default function Footer() {
           <Link href="/" className="logo" aria-label="FitMapa — početna">
             <Logo size={28} />
           </Link>
-          <p>Personalni treneri u teretanama u tvojoj blizini.</p>
+        </div>
+
+        <div className="footer-social">
+          {SOCIAL.map(({ href, label, icon: Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target={href.startsWith('mailto:') ? undefined : '_blank'}
+              rel="noopener noreferrer"
+              aria-label={label}
+              title={label}
+            >
+              <Icon aria-hidden="true" />
+            </a>
+          ))}
         </div>
 
         <nav className="footer-nav" aria-label="Footer">
@@ -37,14 +57,6 @@ export default function Footer() {
             </Link>
           ))}
         </nav>
-
-        <div className="footer-social">
-          {SOCIAL.map(({ href, label, icon: Icon }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-              <Icon aria-hidden="true" />
-            </a>
-          ))}
-        </div>
       </div>
 
       <div className="footer-bottom">

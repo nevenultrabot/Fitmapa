@@ -451,21 +451,6 @@ export default function Guide({ id = 'uputstvo' }) {
           </div>
       </div>
 
-      {/* računar: velike strelice levo i desno za prebacivanje koraka */}
-      <div className="guide-side-nav" aria-label="Koraci uputstva">
-        <button type="button" className="guide-side-arrow prev" onClick={() => stepBy(-1)} disabled={step === 0} aria-label="Prethodni korak">
-          <FiChevronLeft aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="guide-side-arrow next"
-          onClick={() => stepBy(1)}
-          disabled={step === steps.length - 1}
-          aria-label="Sledeći korak"
-        >
-          <FiChevronRight aria-hidden="true" />
-        </button>
-      </div>
     </section>
   );
 }
