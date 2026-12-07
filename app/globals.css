@@ -1385,33 +1385,34 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 /* limeta tačka sa tankim tamnim obodom — vidi se i na svetloj i na tamnoj pozadini */
 .cursor-dot {
   width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1.5px rgba(20, 22, 26, 0.85), 0 0 10px rgba(var(--accent-rgb), 0.9), 0 0 22px rgba(var(--accent-rgb), 0.55);
+  background: var(--cur, var(--accent));
+  box-shadow: 0 0 0 1.5px var(--cur-edge, rgba(20, 22, 26, 0.85)), 0 0 10px rgba(var(--cur-rgb, var(--accent-rgb)), 0.9), 0 0 22px rgba(var(--cur-rgb, var(--accent-rgb)), 0.55);
+  transition: background 0.2s;
 }
 .cursor-ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 .cursor-ring span {
   position: absolute; inset: 0; border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.14), transparent 70%);
-  box-shadow: 0 0 0 1px rgba(20, 22, 26, 0.35), 0 0 16px rgba(var(--accent-rgb), 0.6), inset 0 0 14px rgba(var(--accent-rgb), 0.3);
+  border: 1.5px solid var(--cur, var(--accent));
+  background: radial-gradient(circle, rgba(var(--cur-rgb, var(--accent-rgb)), 0.14), transparent 70%);
+  box-shadow: 0 0 0 1px rgba(20, 22, 26, 0.35), 0 0 16px rgba(var(--cur-rgb, var(--accent-rgb)), 0.6), inset 0 0 14px rgba(var(--cur-rgb, var(--accent-rgb)), 0.3);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, border-color 0.3s;
 }
 .cursor-ring.is-hover span {
-  transform: scale(1.75); border-color: #e4ff7a;
-  background: radial-gradient(circle, rgba(228, 255, 122, 0.22), transparent 70%);
+  transform: scale(1.75); border-color: var(--cur, var(--accent-strong));
+  background: radial-gradient(circle, rgba(var(--cur-rgb, var(--accent-rgb)), 0.22), transparent 70%);
 }
 .cursor-ring.is-click span { animation: cursorBeat 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes cursorBeat {
   0% { transform: scale(1); }
-  25% { transform: scale(0.6); box-shadow: 0 0 0 1px rgba(20, 22, 26, 0.4), 0 0 30px var(--accent), inset 0 0 20px var(--accent); }
+  25% { transform: scale(0.6); box-shadow: 0 0 0 1px rgba(20, 22, 26, 0.4), 0 0 30px var(--cur, var(--accent)), inset 0 0 20px var(--cur, var(--accent)); }
   55% { transform: scale(1.45); }
   80% { transform: scale(0.9); }
   100% { transform: scale(1); }
 }
 .cursor-pulse {
   position: fixed; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.7), inset 0 0 12px rgba(var(--accent-rgb), 0.5);
+  border: 2px solid var(--cur, var(--accent));
+  box-shadow: 0 0 22px rgba(var(--cur-rgb, var(--accent-rgb)), 0.7), inset 0 0 12px rgba(var(--cur-rgb, var(--accent-rgb)), 0.5);
   pointer-events: none; z-index: 9999;
   animation: cursorRipple 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -2156,8 +2157,9 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .guide::before, .guide::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.6s ease;
 }
-.guide::before { background: radial-gradient(900px 420px at 18% 0%, rgba(200, 240, 60, 0.16), transparent 70%); }
-.guide::after { background: radial-gradient(900px 420px at 82% 0%, rgba(110, 168, 255, 0.2), transparent 70%); opacity: 0; }
+/* sjaj iza naslova, na sredini: zelen za vežbače, plav za trenere */
+.guide::before { background: radial-gradient(820px 380px at 50% 130px, rgba(200, 240, 60, 0.3), transparent 70%); }
+.guide::after { background: radial-gradient(820px 380px at 50% 130px, rgba(110, 168, 255, 0.34), transparent 70%); opacity: 0; }
 .guide.aud-trainer::before { opacity: 0; }
 .guide.aud-trainer::after { opacity: 1; }
 .guide-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
