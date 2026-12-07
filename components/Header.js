@@ -16,16 +16,19 @@ export default function Header() {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
 
-  // Treneri: ceo interfejs u plavoj boji. Pamti se na uređaju da ne bljesne zelena pri učitavanju (vidi app/layout.js).
+  // Boja sajta po ulozi: gost = neutralno (bez boje), vežbač = zelena, trener = plava.
+  // Pamti se na uređaju da ne bljesne pogrešna boja pri učitavanju (vidi app/layout.js).
   useEffect(() => {
-    if (loading) return;
-    const trainer = profile?.role === 'trainer';
-    document.documentElement.classList.toggle('theme-trainer', trainer);
+    if (loading || (user && !profile)) return;
+    const tema = !user ? 'gost' : profile.role === 'trainer' ? 'trener' : 'vezbac';
+    const html = document.documentElement;
+    html.classList.toggle('theme-trainer', tema === 'trener');
+    html.classList.toggle('theme-guest', tema === 'gost');
     try {
-      if (trainer) localStorage.setItem('fitmapa-tema', 'trener');
-      else localStorage.removeItem('fitmapa-tema');
+      if (tema === 'gost') localStorage.removeItem('fitmapa-tema');
+      else localStorage.setItem('fitmapa-tema', tema);
     } catch {}
-  }, [loading, profile?.role]);
+  }, [loading, user, profile]);
 
   const navRef = useRef(null);
   const toggleRef = useRef(null);

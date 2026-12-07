@@ -27,10 +27,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="sr" suppressHydrationWarning>
       <head>
-        {/* trener: plava tema pre prvog iscrtavanja (Header je posle potvrdi ili skine) */}
+        {/* boja pre prvog iscrtavanja: trener = plava, vežbač = zelena, gost = neutralno (Header posle potvrdi) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{if(localStorage.getItem('fitmapa-tema')==='trener')document.documentElement.classList.add('theme-trainer')}catch(e){}",
+            __html:
+              "try{var t=localStorage.getItem('fitmapa-tema'),c=document.documentElement.classList;if(t==='trener')c.add('theme-trainer');else if(t!=='vezbac')c.add('theme-guest')}catch(e){document.documentElement.classList.add('theme-guest')}",
           }}
         />
       </head>
