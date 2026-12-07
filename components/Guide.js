@@ -6,6 +6,8 @@ import {
   FiBell,
   FiCalendar,
   FiCheck,
+  FiChevronLeft,
+  FiChevronRight,
   FiChevronsLeft,
   FiChevronsRight,
   FiClock,
@@ -15,6 +17,7 @@ import {
   FiUserPlus,
   FiUsers,
 } from 'react-icons/fi';
+import { MdSwipe } from 'react-icons/md';
 import { LogoMark } from './Logo';
 import { useSession } from '@/lib/useSession';
 
@@ -97,6 +100,8 @@ export default function Guide({ id = 'uputstvo' }) {
   const [reduced, setReduced] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [knobX, setKnobX] = useState(0);
+  const [mobile, setMobile] = useState(false); // telefon: prevlačenje menja korake, ne stranu
+  const [swiped, setSwiped] = useState(false); // ruka-nagoveštaj nestaje posle prvog prevlačenja
 
   const rootRef = useRef(null);
   const resumeRef = useRef(null);
@@ -135,6 +140,14 @@ export default function Guide({ id = 'uputstvo' }) {
   }, []);
 
   useEffect(() => () => clearTimeout(resumeRef.current), []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 899px)');
+    const on = () => setMobile(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
 
   // gost: „Mapa” u logou prati stranu uputstva (zelena = vežbači, plava = treneri)
   useEffect(() => {
@@ -182,9 +195,16 @@ export default function Guide({ id = 'uputstvo' }) {
     setStep(i);
   };
 
+  // sledeći / prethodni korak (strelice i prevlačenje na telefonu)
+  const stepBy = (d) => {
+    interact();
+    setSwiped(true);
+    setStep((s) => Math.max(0, Math.min(steps.length - 1, s + d)));
+  };
+
   /* ---- prevlačenje sadržaja: levo → Treneri, desno → Vežbači ---- */
   function onSwipeDown(e) {
-    if (locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if ((locked && !mobile) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     swipeRef.current = { x: e.clientX, y: e.clientY, active: false };
     suppressClick.current = false;
   }
@@ -203,6 +223,8 @@ export default function Guide({ id = 'uputstvo' }) {
         return;
       } else return;
     }
+    s.dx = dx;
+    if (mobile) return; // telefon: klizač stoji, prevlačenje menja korak kad se pusti
     const atEdge = (aud === 'client' && dx > 0) || (aud === 'trainer' && dx < 0);
     setDragX(atEdge ? dx * 0.25 : dx);
   }
@@ -212,6 +234,11 @@ export default function Guide({ id = 'uputstvo' }) {
     if (!s?.active) return;
     suppressClick.current = true;
     setTimeout(() => (suppressClick.current = false), 0);
+    if (mobile) {
+      if (s.dx < -45) stepBy(1);
+      else if (s.dx > 45) stepBy(-1);
+      return;
+    }
     if (dragX < -60) goTo('trainer');
     else if (dragX > 60) goTo('client');
     setDragX(0);
@@ -288,7 +315,6 @@ export default function Guide({ id = 'uputstvo' }) {
                   {GUIDES[aud].label}
                 </span>
               </div>
-              <p className="guide-hint">Prevucite levo ili desno za uputstvo za {aud === 'client' ? 'trenere' : 'vežbače'}</p>
             </>
           )}
         </header>
@@ -369,6 +395,17 @@ export default function Guide({ id = 'uputstvo' }) {
                       </div>
                       <span className="gp-home" />
                     </div>
+                    <div className="guide-nav">
+                    <button
+                      type="button"
+                      className="guide-arrow"
+                      onClick={() => stepBy(-1)}
+                      disabled={active === 0}
+                      tabIndex={isCur ? 0 : -1}
+                      aria-label="Prethodni korak"
+                    >
+                      <FiChevronLeft aria-hidden="true" />
+                    </button>
                     <div className="guide-dots" role="tablist" aria-label="Koraci uputstva">
                       {list.map((s, i) => (
                         <button
@@ -386,6 +423,18 @@ export default function Guide({ id = 'uputstvo' }) {
                           )}
                         </button>
                       ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="guide-arrow"
+                      onClick={() => stepBy(1)}
+                      disabled={active === list.length - 1}
+                      tabIndex={isCur ? 0 : -1}
+                      aria-label="Sledeći korak"
+                    >
+                      <FiChevronRight aria-hidden="true" />
+                    </button>
+                    {!swiped && <MdSwipe className="guide-swipe-hint" aria-hidden="true" />}
                     </div>
                   </div>
                   </div>
