@@ -2543,12 +2543,6 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
   100% { transform: translateX(-6px) scale(1); opacity: 0.55; }
 }
 
-/* računar: kod trenera telefon levo, uputstvo desno (ogledalo strane za vežbače) */
-@media (min-width: 900px) {
-  .panel-trainer .guide-panel-in { grid-template-columns: 320px minmax(0, 1fr); }
-  .panel-trainer .guide-phone-wrap { order: -1; }
-  .panel-trainer .guide-step-mark { left: auto; right: -18px; } /* indikator koraka sa desne strane */
-}
 
 /* uvod: kartica za vežbače uvek zelena, za trenere uvek plava; na prelaz mišem zasvetli */
 .hs-card-client { --accent: #c8f03c; --accent-strong: #b5dc2c; --accent-rgb: 200, 240, 60; --on-accent: #14161a; }
