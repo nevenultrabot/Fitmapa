@@ -217,6 +217,13 @@ export default function Intro() {
   );
 }
 
+// gost: prelaz preko kartice boji logo, sjaj i naslov (zeleno = vežbači, plavo = treneri)
+function setBrand(b) {
+  const html = document.documentElement;
+  if (b) html.dataset.brand = b;
+  else delete html.dataset.brand;
+}
+
 /* Uvod posle logoa: dve kartice (vežbači i treneri) + Registruj se */
 const FOR_CLIENTS = [
   'Profili trenera sa iskustvom, specijalnostima i cenom',
@@ -282,7 +289,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
       </header>
 
       <div className="hs-cards">
-        <article className="hs-card">
+        <article className="hs-card hs-card-client" onMouseEnter={() => setBrand('client')} onMouseLeave={() => setBrand(null)}>
           <span className="hs-card-eyebrow">
             <FiUser aria-hidden="true" /> Za vežbače
           </span>
@@ -302,7 +309,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
           </ul>
         </article>
 
-        <article className="hs-card">
+        <article className="hs-card hs-card-trainer" onMouseEnter={() => setBrand('trainer')} onMouseLeave={() => setBrand(null)}>
           <span className="hs-card-eyebrow">
             <FiCalendar aria-hidden="true" /> Za trenere
           </span>

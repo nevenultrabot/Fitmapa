@@ -2455,7 +2455,7 @@ html.theme-guest :is(.header, .footer, .hs-hero, .hs-anim, .appbar-dark, .chat-l
   .guide-phone-wrap { gap: 16px; }
 }
 
-/* gost: logo je brend — „Fit” i pin beli, „Mapa” zelena (plava kad uputstvo pokazuje trenere) */
+/* gost: logo je brend — „Fit” i pin beli, „Mapa” zelena (plava kad uputstvo pokazuje trenere ili je miš na kartici „Za trenere”) */
 html.theme-guest .logo-word-accent { color: #c8f03c; transition: color 0.5s ease; }
 html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
 
@@ -2547,3 +2547,38 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
   .panel-trainer .guide-phone-wrap { order: -1; }
   .panel-trainer .guide-step-mark { left: auto; right: -18px; } /* indikator koraka sa desne strane */
 }
+
+/* uvod: kartica za vežbače uvek zelena, za trenere uvek plava; na prelaz mišem zasvetli */
+.hs-card-client { --accent: #c8f03c; --accent-strong: #b5dc2c; --accent-rgb: 200, 240, 60; --on-accent: #14161a; }
+.hs-card-trainer { --accent: #6ea8ff; --accent-strong: #4f8ff0; --accent-rgb: 110, 168, 255; --on-accent: #14161a; }
+.hs-card { transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.hs-card:hover {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--accent-rgb), 0.35), 0 0 44px rgba(var(--accent-rgb), 0.2);
+}
+
+/* gost: sjaj gore u uvodu — zelena i plava zajedno; prelaz preko kartice ga oboji u jednu boju */
+html.theme-guest[data-brand="client"] { --brand-rgb: 200, 240, 60; }
+html.theme-guest[data-brand="trainer"] { --brand-rgb: 110, 168, 255; }
+html.theme-guest .hs-hero {
+  isolation: isolate;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--ink);
+}
+html.theme-guest .hs-hero::before, html.theme-guest .hs-hero::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity 0.6s ease;
+}
+html.theme-guest .hs-hero::before {
+  background:
+    radial-gradient(640px 460px at 36% -8%, rgba(200, 240, 60, 0.15), transparent 62%),
+    radial-gradient(640px 460px at 64% -8%, rgba(110, 168, 255, 0.17), transparent 62%);
+}
+html.theme-guest .hs-hero::after {
+  background: radial-gradient(900px 520px at 50% -8%, rgba(var(--brand-rgb, 255, 255, 255), 0.24), transparent 62%);
+  opacity: 0;
+}
+html.theme-guest[data-brand] .hs-hero::before { opacity: 0; }
+html.theme-guest[data-brand] .hs-hero::after { opacity: 1; }
+

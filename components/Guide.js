@@ -149,15 +149,15 @@ export default function Guide({ id = 'uputstvo' }) {
     return () => mq.removeEventListener?.('change', on);
   }, []);
 
-  // gost: „Mapa” u logou prati stranu uputstva (zelena = vežbači, plava = treneri)
+  // gost: dok se uputstvo vidi, „Mapa” u logou prati stranu (zelena = vežbači, plava = treneri)
   useEffect(() => {
+    if (locked || !visible) return undefined;
     const html = document.documentElement;
-    if (locked) delete html.dataset.brand;
-    else html.dataset.brand = aud;
+    html.dataset.brand = aud;
     return () => {
       delete html.dataset.brand;
     };
-  }, [aud, locked]);
+  }, [aud, locked, visible]);
 
   // koraci idu jedan za drugim; posle poslednjeg (neprijavljeni) — druga strana
   useEffect(() => {
