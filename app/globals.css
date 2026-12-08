@@ -2224,7 +2224,12 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .guide-step.on .guide-step-n { color: var(--p); }
 .guide-step.on .guide-step-title { color: #fff; }
 .guide-step.on .guide-step-text { color: rgba(255, 255, 255, 0.82); }
-.guide-step.on .guide-step-line { height: 2px; background: rgba(255, 255, 255, 0.85); }
+.guide-step.on .guide-step-line {
+  height: 2px; background: var(--p); /* zelena kod vežbača, plava kod trenera */
+  background: color-mix(in srgb, var(--p) 38%, transparent); /* napredak (traka) ide preko u punoj boji */
+  box-shadow: 0 0 10px -2px var(--p);
+}
+.guide-step.on .guide-step-line:not(:has(.guide-step-bar)) { background: var(--p); } /* kad stoji: cela linija u boji */
 .guide-step-bar { position: absolute; inset: 0; background: var(--p); transform-origin: left; animation: guide-bar linear both; }
 @keyframes guide-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .guide-step:focus-visible { outline: 2px solid var(--p); outline-offset: 4px; border-radius: 8px; }
