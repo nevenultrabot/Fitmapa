@@ -2553,7 +2553,7 @@ html.theme-guest[data-brand="trainer"] .logo-word-accent { color: #6ea8ff; }
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--accent-rgb), 0.35), 0 0 44px rgba(var(--accent-rgb), 0.2);
 }
 
-/* gost: sjaj gore u uvodu — zelena i plava zajedno; prelaz preko kartice ga oboji u jednu boju */
+/* gost: sjaj gore u uvodu je beo; prelaz preko kartice ga oboji (zeleno / plavo) */
 html.theme-guest[data-brand="client"] { --brand-rgb: 200, 240, 60; }
 html.theme-guest[data-brand="trainer"] { --brand-rgb: 110, 168, 255; }
 html.theme-guest .hs-hero {
@@ -2567,9 +2567,7 @@ html.theme-guest .hs-hero::before, html.theme-guest .hs-hero::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity 0.6s ease;
 }
 html.theme-guest .hs-hero::before {
-  background:
-    radial-gradient(640px 460px at 36% -8%, rgba(200, 240, 60, 0.15), transparent 62%),
-    radial-gradient(640px 460px at 64% -8%, rgba(110, 168, 255, 0.17), transparent 62%);
+  background: radial-gradient(900px 520px at 50% -8%, rgba(255, 255, 255, 0.12), transparent 62%); /* neutralno: beli sjaj */
 }
 html.theme-guest .hs-hero::after {
   background: radial-gradient(900px 520px at 50% -8%, rgba(var(--brand-rgb, 255, 255, 255), 0.24), transparent 62%);
