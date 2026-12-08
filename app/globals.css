@@ -2427,7 +2427,9 @@ html.theme-guest {
   --accent-rgb: 20, 22, 26;
   --on-accent: #ffffff;
 }
-html.theme-guest :is(.header, .footer, .hs-hero, .hs-anim, .appbar-dark, .chat-launcher) {
+html.theme-guest :is(.header, .footer, .hs-hero, .hs-anim, .appbar-dark, .chat-launcher,
+  .drawer-close, .gym-thumb-empty, .avatar-empty, .pill-primary, .gym-star, .clients-initial,
+  .lightbox-nav, .gym-slider-nav, .about-eyebrow, .about-list) {
   --accent: #f2f2ec;
   --accent-strong: #ffffff;
   --accent-rgb: 242, 242, 236;
