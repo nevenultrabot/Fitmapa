@@ -48,8 +48,8 @@ function guardTabTitle() {
   }).observe(document.head, { subtree: true, childList: true, characterData: true });
 }
 
-// Na početnoj se chat pojavljuje tek kad posetilac prvi put skroluje do druge sekcije
-// (na računaru mapa, na telefonu "O nama"). Posle toga ostaje vidljiv do kraja posete.
+// Na početnoj se chat pojavljuje tek kad posetilac prvi put skroluje do druge sekcije (Uputstvo).
+// Posle toga ostaje vidljiv do kraja posete. Ako te sekcije nema, chat se prikaže odmah.
 const REVEAL_KEY = 'fitmapa-chat-shown';
 
 function useHomeReveal(isHome) {
@@ -63,8 +63,8 @@ function useHomeReveal(isHome) {
     setShown(false);
 
     const check = () => {
-      const second = document.querySelector(window.innerWidth >= 900 ? '.home-map' : '.home-about');
-      if (!second || second.getBoundingClientRect().top > window.innerHeight - 40) return;
+      const second = document.querySelector('#uputstvo') || document.querySelector('.home-map');
+      if (second && second.getBoundingClientRect().top > window.innerHeight - 40) return;
       setShown(true);
       try {
         sessionStorage.setItem(REVEAL_KEY, '1');
@@ -72,7 +72,11 @@ function useHomeReveal(isHome) {
       window.removeEventListener('scroll', check);
     };
     window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
+    const first = setTimeout(check, 1500); // ako je stranica već skrolovana ili sekcije nema
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener('scroll', check);
+    };
   }, [isHome]);
 
   return shown;
