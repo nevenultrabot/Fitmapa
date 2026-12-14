@@ -12,11 +12,9 @@ import { useT } from '@/lib/i18n';
 const CONTACT_WHATSAPP = ''; // npr. '381601234567' (bez + i razmaka)
 const CONTACT_EMAIL = ''; // npr. 'kontakt@fitmapa.rs'
 const LINKS = [
-  { href: '/', label: ['Početna', 'Home'] },
   { href: '/mapa', label: ['Mapa', 'Map'] },
   { href: '/treneri', label: ['Treneri', 'Trainers'] },
   { href: '/teretane', label: ['Teretane', 'Gyms'] },
-  { href: '/uputstvo', label: ['Uputstvo', 'Guide'] },
 ];
 
 const SOCIAL = [
