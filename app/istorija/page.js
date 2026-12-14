@@ -113,7 +113,7 @@ export default function HistoryPage() {
 
   return (
     <div className="page narrow history-page">
-      <h1>{L('Istorija treninga', 'Session history')}</h1>
+      <h1>{L('Prethodni treninzi', 'Past sessions')}</h1>
       <p className="small muted history-private">
         <FiLock aria-hidden="true" />{' '}
         {L('Vidiš je samo ti. Ovde su svi odrađeni treninzi, za evidenciju i obračun.', 'Only you can see this. All your completed sessions are here, for records and billing.')}

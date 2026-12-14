@@ -78,10 +78,10 @@ export default function MyProfilePage() {
                 <FiEdit3 aria-hidden="true" /> {L('Uredi profil', 'Edit profile')}
               </button>
               <Link href="/istorija" className="btn btn-small">
-                <FiClock aria-hidden="true" /> {L('Istorija treninga', 'Session history')}
+                <FiClock aria-hidden="true" /> {L('Prethodni treninzi', 'Past sessions')}
               </Link>
               <Link href="/?pogled=raspored" className="btn btn-small">
-                <FiBookmark aria-hidden="true" /> {L('Moj raspored', 'My schedule')}
+                <FiBookmark aria-hidden="true" /> {L('Moji termini', 'My sessions')}
               </Link>
             </div>
           </div>

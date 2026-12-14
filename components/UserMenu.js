@@ -66,11 +66,11 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
         { href: '/panel', label: L('Moj panel', 'My dashboard'), icon: FiCalendar, hint: L('raspored', 'schedule') },
         { href: '/panel?tab=add', label: L('Dodaj termine', 'Add time slots'), icon: FiPlusCircle },
         { href: '/panel?tab=clients', label: L('Vežbači', 'Clients'), icon: FiUsers, badge: requests },
-        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
+        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i prethodni treninzi', 'edit and past sessions') },
       ]
     : [
-        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
-        { href: '/?pogled=raspored', label: L('Moj raspored', 'My schedule'), icon: FiBookmark },
+        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i prethodni treninzi', 'edit and past sessions') },
+        { href: '/?pogled=raspored', label: L('Moji termini', 'My sessions'), icon: FiBookmark },
       ];
   // uputstvo sa telefonom (za one koji ne znaju kako se koristi)
   items.push({ href: '/uputstvo', label: L('Uputstvo', 'Guide'), icon: FiHelpCircle, hint: L('kako se koristi', 'how it works') });

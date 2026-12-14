@@ -186,7 +186,7 @@ export default function NotificationsBell({ userId, role }) {
       <div className="bell-list" role="dialog" aria-label={L('Obaveštenja', 'Notifications')}>
         <div className="bell-head">
           <strong>{L('Obaveštenja', 'Notifications')}</strong>
-          <Link href={home} className="small">{isTrainer ? L('Raspored →', 'Schedule →') : L('Moj raspored →', 'My schedule →')}</Link>
+          <Link href={home} className="small">{isTrainer ? L('Raspored →', 'Schedule →') : L('Moji termini →', 'My sessions →')}</Link>
         </div>
 
         {clientRequests.length > 0 && (

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/lib/i18n';
 
-// „Moji termini” su sada „Moj raspored” na početnoj (nedelja po nedelja, otkazivanje klikom na trening).
+// „Moji termini” su sada na početnoj (nedelja po nedelja, otkazivanje klikom na trening).
 // Stara adresa ostaje zbog starih linkova i push obaveštenja — samo preusmeri.
 export default function MyBookingsRedirect() {
   const L = useT();

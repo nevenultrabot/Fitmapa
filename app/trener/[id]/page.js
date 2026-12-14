@@ -166,7 +166,7 @@ export default function TrainerProfilePage() {
                   <FiEdit3 aria-hidden="true" /> {L('Uredi profil', 'Edit profile')}
                 </Link>
                 <Link href="/istorija" className="btn btn-small">
-                  <FiClock aria-hidden="true" /> {L('Istorija treninga', 'Session history')}
+                  <FiClock aria-hidden="true" /> {L('Prethodni treninzi', 'Past sessions')}
                 </Link>
               </div>
             )}
@@ -433,13 +433,13 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
             <p className="small muted">
               {result.status === 'pending'
                 ? L(
-                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moj raspored”.',
-                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My schedule”.'
+                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moji termini”.',
+                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My sessions”.'
                   )
-                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moj raspored”.', 'Payment is on site. If the trainer cancels, you will see it in “My schedule”.')}
+                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moji termini”.', 'Payment is on site. If the trainer cancels, you will see it in “My sessions”.')}
             </p>
             <div className="modal-actions">
-              <Link href="/?pogled=raspored" className="btn btn-primary">{L('Moj raspored', 'My schedule')}</Link>
+              <Link href="/?pogled=raspored" className="btn btn-primary">{L('Moji termini', 'My sessions')}</Link>
               <button className="btn" onClick={onClose}>{L('Zatvori', 'Close')}</button>
             </div>
           </>

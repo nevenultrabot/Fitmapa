@@ -55,7 +55,7 @@ export const GUIDES = {
       },
       {
         title: ['Pratite svoje termine', 'Track your sessions'],
-        text: ['Svoje termine proverite jednim klikom na kalendar pored obaveštenja. Tu je i istorija svih vaših treninga.', 'Check your sessions with one tap on the calendar next to notifications. Your full training history is there too.'],
+        text: ['Svoje termine proverite jednim klikom na kalendar pored obaveštenja. Tu su i svi vaši prethodni treninzi.', 'Check your sessions with one tap on the calendar next to notifications. All your past sessions are there too.'],
         screen: 'mine',
       },
     ],
@@ -81,7 +81,7 @@ export const GUIDES = {
       },
       {
         title: ['Pratite vežbače', 'Track your clients'],
-        text: ['Svi vežbači i istorija treninga su na jednom mestu. Označite koji je trening plaćen, a ko vam još duguje.', 'All your clients and session history in one place. Mark which sessions are paid and who still owes you.'],
+        text: ['Svi vežbači i prethodni treninzi su na jednom mestu. Označite koji je trening plaćen, a ko vam još duguje.', 'All your clients and past sessions in one place. Mark which sessions are paid and who still owes you.'],
         screen: 't-clients',
       },
     ],
@@ -590,7 +590,7 @@ function Screen({ name }) {
             <b>{L('Čet, 10. 12. · 16:30', 'Thu, 10 Dec · 16:30')}</b>
             <small>Marko Petrović · Teretana Centar</small>
           </div>
-          <b className="gp-h2 gp-in d2">{L('Istorija treninga', 'Session history')}</b>
+          <b className="gp-h2 gp-in d2">{L('Prethodni treninzi', 'Past sessions')}</b>
           <div className="gp-list gp-in d2">
             {[
               [L('Pon, 7. 12.', 'Mon, 7 Dec'), '18:00'],
@@ -671,7 +671,7 @@ function Screen({ name }) {
       return (
         <div className="gp-page">
           <b className="gp-h gp-in">
-            {L('Istorija treninga', 'Session history')} <em className="gp-owes">{L('duguje 1', '1 owes')}</em>
+            {L('Prethodni treninzi', 'Past sessions')} <em className="gp-owes">{L('duguje 1', '1 owes')}</em>
           </b>
           <div className="gp-list pay gp-in d1">
             {[

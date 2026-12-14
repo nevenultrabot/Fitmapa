@@ -32,11 +32,11 @@ import { useLang, useT } from '@/lib/i18n';
   Početna za PRIJAVLJENOG VEŽBAČA (umesto uvoda za goste) — sve u tamnom, crno-zelenom stilu:
    1. pozdrav po imenu + sledeći trening + dugmad (spuste stranu do dela i osvetle ga)
    2. MOJ RASPORED, Pon–Ned, do mesec dana unapred; klik na trening → detalji + otkazivanje
-   3. moji treneri (odatle se zakazuje) · moje teretane · istorija treninga
+   3. moji treneri (odatle se zakazuje) · moje teretane · prethodni treninzi
    4. izdvojene teretane — slajder koji se sam pomera
-   5. mapa
-   6. uputstvo sa telefonom (na kraju, za one koji ne znaju kako)
-  Adresa /?pogled=raspored (zvono, kalendar u zaglavlju, meni, profil) otvara ovu stranu sa osvetljenim rasporedom.
+   5. uputstvo sa telefonom (za one koji ne znaju kako)
+   6. mapa
+  Adresa /?pogled=raspored (zvono, kalendar u zaglavlju, meni, profil) otvara ovu stranu sa osvetljenim „Moji termini”.
 */
 
 const HEADER_PX = 56;
@@ -249,24 +249,24 @@ export default function ClientHome({ user, profile }) {
                 <FiPlus aria-hidden="true" /> {L('Zakaži trening', 'Book a session')}
               </button>
               <button type="button" className="ch-btn" onClick={() => focus('raspored')}>
-                <FiCalendar aria-hidden="true" /> {L('Moj raspored', 'My schedule')}
+                <FiCalendar aria-hidden="true" /> {L('Moji termini', 'My sessions')}
               </button>
               <button type="button" className="ch-btn" onClick={() => focus('history')}>
-                <FiClock aria-hidden="true" /> {L('Istorija', 'History')}
+                <FiClock aria-hidden="true" /> {L('Prethodni treninzi', 'Past sessions')}
+              </button>
+              <button type="button" className="ch-btn" onClick={() => focus('guide')}>
+                <FiHelpCircle aria-hidden="true" /> {L('Uputstvo', 'Guide')}
               </button>
               <button type="button" className="ch-btn" onClick={() => focus('map')}>
                 <FiMapPin aria-hidden="true" /> {L('Mapa', 'Map')}
               </button>
             </nav>
-            <button type="button" className="ch-help" onClick={() => focus('guide')}>
-              <FiHelpCircle aria-hidden="true" /> {L('Kako se koristi FitMapa?', 'How does FitMapa work?')}
-            </button>
           </header>
 
           <div className={`ch-week-card${glowCls('raspored')}`} ref={rasporedRef} id="raspored">
             <div className="ch-week-head">
               <h2>
-                <FiCalendar aria-hidden="true" /> {L('Moj raspored', 'My schedule')}
+                <FiCalendar aria-hidden="true" /> {L('Moji termini', 'My sessions')}
               </h2>
               <WeekNav offset={weekOffset} onChange={setWeekOffset} week={week} dark className="ch-week-nav" />
               {ready && (
@@ -433,7 +433,7 @@ export default function ClientHome({ user, profile }) {
           <section className={`ch-panel${glowCls('history')}`} ref={historyRef}>
             <div className="ch-panel-head">
               <h2>
-                {L('Istorija treninga', 'Session history')}
+                {L('Prethodni treninzi', 'Past sessions')}
                 {history.length > 0 && <span className="ch-count">{history.length}</span>}
               </h2>
               <Link href="/istorija" className="ch-link">
@@ -472,16 +472,16 @@ export default function ClientHome({ user, profile }) {
         </div>
       </section>
 
-      {/* 5. MAPA */}
+      {/* 5. UPUTSTVO — za one koji ne znaju kako se koristi (dugme „Uputstvo” gore vodi ovde) */}
+      <div ref={guideRef} className={`ch-guide${glowCls('guide')}`}>
+        <Guide />
+      </div>
+
+      {/* 6. MAPA */}
       <section className={`home-map ch-map${glowCls('map')}`} ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
       <GymBrowse />
-
-      {/* 6. UPUTSTVO — na kraju, za one koji ne znaju kako se koristi (link „Kako se koristi FitMapa?” gore vodi ovde) */}
-      <div ref={guideRef} className="ch-guide">
-        <Guide />
-      </div>
 
       {openBooking && (
         <SessionDialog

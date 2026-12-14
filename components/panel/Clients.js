@@ -291,7 +291,7 @@ export default function Clients({ userId, onCountChange }) {
         <section className="card clients-col clients-history">
           <div className="clients-history-head">
             <h2 className="section-title">
-              {L('Istorija treninga', 'Session history')} · {trainings.length}
+              {L('Prethodni treninzi', 'Past sessions')} · {trainings.length}
               {owesTotal > 0 && <span className="pay-owes pay-owes-head">{L('duguje', 'owes')} {owesTotal}</span>}
             </h2>
             <Link href="/istorija" className="small">{L('Filteri i tabela →', 'Filters and table →')}</Link>

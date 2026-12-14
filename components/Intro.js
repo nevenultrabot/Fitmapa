@@ -259,7 +259,7 @@ const FOR_TRAINERS = [
   ['Raspored za celu nedelju na jedan klik', 'Your whole week’s schedule in one click'],
   ['Klijenti sami zakazuju — bez poruka i dogovaranja', 'Clients book themselves — no messages or back-and-forth'],
   ['Obaveštenje za svaki novi ili otkazan trening', 'A notification for every new or cancelled session'],
-  ['Spisak vežbača i istorija treninga uvek pri ruci', 'Your client list and session history always at hand'],
+  ['Spisak vežbača i prethodni treninzi uvek pri ruci', 'Your client list and past sessions always at hand'],
 ];
 
 function Welcome({ phase, instant, user, profile, onFind, onPick }) {
