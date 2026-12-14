@@ -49,7 +49,7 @@ export default function TrainersPage() {
 
       <div className="chips filter-chips">
         <button className={onlyFree ? 'chip chip-btn active' : 'chip chip-btn'} onClick={() => setOnlyFree((v) => !v)}>
-          Ima slobodnih termina
+          {L('Ima slobodnih termina', 'Has free slots')}
         </button>
         {tags.map((s) => (
           <button key={s} className={tag === s ? 'chip chip-btn active' : 'chip chip-btn'} onClick={() => setTag(tag === s ? null : s)}>
