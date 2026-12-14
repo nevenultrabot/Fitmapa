@@ -2637,3 +2637,184 @@ html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
   .nav-account .lang-switch { margin: 6px 0 10px; }
   .lang-switch button { height: 34px; min-width: 48px; font-size: 0.85rem; }
 }
+
+/* =====================================================================
+   POČETNA ZA PRIJAVLJENOG VEŽBAČA (components/ClientHome.js)
+   tamni vrh: pozdrav + raspored Pon–Ned; svetli deo: moje teretane, istorija, izdvojene teretane; mapa na dnu
+   ===================================================================== */
+.home-wait { min-height: calc(100dvh - var(--header)); background: var(--ink); }
+.ch { --screen: calc(100dvh - var(--header)); background: var(--bg); }
+.ch-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.ch-hero {
+  color: #fff; padding: 38px 0 44px;
+  background:
+    radial-gradient(900px 480px at 20% -10%, rgba(var(--accent-rgb), 0.14), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--ink);
+}
+.ch-greet h1 { margin: 0; font-size: clamp(2rem, 4.4vw, 3.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+.ch-name { color: var(--accent); }
+.ch-next {
+  margin: 10px 0 0; min-height: 1.5em; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  color: rgba(255, 255, 255, 0.72); font-size: 1rem; line-height: 1.5;
+}
+.ch-next svg { color: var(--accent); }
+.ch-next strong { color: #fff; }
+.ch-next-meta::before { content: '· '; }
+.ch-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em;
+  background: rgba(255, 196, 0, 0.16); color: #ffd35c; line-height: 1.4;
+}
+.ch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ch-btn {
+  font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ch-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.ch-btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ch-btn-main:hover { background: var(--accent-strong); }
+
+.ch-week-card {
+  margin-top: 26px; padding: 18px 18px 16px; border-radius: 22px;
+  background: rgba(28, 31, 37, 0.92); border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+.ch-week-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 14px; }
+.ch-week-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+.ch-week-head h2 svg { color: var(--accent); }
+.ch-week-range { color: rgba(255, 255, 255, 0.55); font-size: 0.9rem; }
+.ch-week-count { margin-left: auto; color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; }
+.ch-week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.ch-day {
+  min-height: 156px; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ch-day-head { display: flex; align-items: baseline; gap: 6px; padding: 9px 10px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.ch-day-name { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.ch-day-num { font-size: 1.2rem; font-weight: 800; }
+.ch-day-today {
+  margin-left: auto; padding: 1px 7px; border-radius: 999px; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em;
+  text-transform: uppercase; border: 1px solid rgba(var(--accent-rgb), 0.7); color: var(--accent);
+}
+.ch-day.today { border-color: rgba(var(--accent-rgb), 0.55); }
+.ch-day.past { opacity: 0.45; }
+.ch-day.has { background: rgba(var(--accent-rgb), 0.1); border-color: rgba(var(--accent-rgb), 0.5); opacity: 1; }
+.ch-day.has .ch-day-head { background: var(--accent); color: var(--on-accent); border-bottom-color: transparent; }
+.ch-day.has .ch-day-name { color: rgba(20, 22, 26, 0.7); }
+.ch-day.has .ch-day-today { border-color: rgba(20, 22, 26, 0.6); color: var(--on-accent); }
+.ch-day-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.ch-day-empty { margin: auto 0; text-align: center; color: rgba(255, 255, 255, 0.28); font-size: 0.76rem; }
+.ch-session {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border-radius: 10px; text-decoration: none; color: #fff;
+  background: rgba(20, 22, 26, 0.6); border-left: 3px solid var(--accent); transition: background 0.15s;
+}
+.ch-session:hover { background: rgba(20, 22, 26, 0.85); }
+.ch-session-time { font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ch-session-trainer { font-size: 0.86rem; font-weight: 700; line-height: 1.2; color: var(--accent); overflow-wrap: anywhere; }
+.ch-session-gym { font-size: 0.74rem; line-height: 1.3; color: rgba(255, 255, 255, 0.6); }
+.ch-session .ch-tag { align-self: flex-start; margin-top: 3px; }
+.ch-session.st-pending { border-left-color: #ffd35c; }
+.ch-week-loading .ch-day { animation: ch-pulse 1.4s ease-in-out infinite; }
+@keyframes ch-pulse { 50% { background: rgba(255, 255, 255, 0.07); } }
+.ch-week-empty {
+  margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  color: rgba(255, 255, 255, 0.7); font-size: 0.92rem;
+}
+.ch-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; text-decoration: none; color: inherit; }
+.ch-hero .ch-link { color: var(--accent); }
+.ch-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.ch-body { padding: 32px 0 40px; color: var(--ink); }
+.ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.ch-panel, .ch-featured { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.ch-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ch-panel-head h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+.ch-count { padding: 1px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 0.74rem; font-weight: 700; }
+.ch-empty { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
+
+.ch-mygyms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ch-mygym {
+  display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; border: 1px solid var(--line);
+  color: inherit; text-decoration: none; transition: background 0.15s, border-color 0.15s;
+}
+.ch-mygym:hover { background: #f7f7f2; border-color: rgba(var(--accent-rgb), 0.8); }
+.ch-mygym-cover { flex: none; width: 58px; height: 58px; overflow: hidden; border-radius: 10px; background: var(--ink); }
+.ch-mygym-cover .gym-cover-img, .ch-mygym-cover .gym-cover-empty { width: 100%; height: 100%; }
+.ch-mygym-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
+.ch-mygym-cover .gym-cover-empty span { display: none; }
+.ch-mygym-cover .gym-cover-empty svg { width: 26px; height: 26px; }
+.ch-mygym-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ch-mygym-text strong, .ch-mygym-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-mygym-text span { color: var(--muted); font-size: 0.85rem; }
+.ch-mygym-go { flex: none; color: var(--muted); }
+
+.ch-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ch-history li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.ch-history li:first-child { border-top: 0; padding-top: 2px; }
+.ch-history-date { flex: none; width: 92px; display: flex; flex-direction: column; }
+.ch-history-date strong { font-size: 0.9rem; }
+.ch-history-date span { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.ch-history-who { min-width: 0; display: flex; flex-direction: column; }
+.ch-history-who strong, .ch-history-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-history-who span { color: var(--muted); font-size: 0.82rem; }
+
+.ch-featured { margin-top: 18px; }
+.ch-featured-nav { display: flex; gap: 6px; }
+.ch-featured-nav button {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.1rem;
+}
+.ch-featured-nav button:hover { border-color: var(--ink); }
+.ch-featured-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ch-featured-track::-webkit-scrollbar { display: none; }
+.ch-gym-card {
+  flex: 0 0 calc((100% - 3 * 14px) / 4); scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.ch-gym-card:hover { border-color: rgba(var(--accent-rgb), 0.9); transform: translateY(-2px); }
+.ch-gym-cover { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ink); }
+.ch-gym-cover .gym-cover-img, .ch-gym-cover .gym-cover-empty { width: 100%; height: 100%; }
+.ch-gym-cover .gym-cover-empty span { display: none; }
+.ch-gym-pill {
+  position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px; background: rgba(20, 22, 26, 0.82); color: #fff; font-size: 0.74rem; font-weight: 700;
+}
+.ch-gym-pill svg { color: var(--accent); }
+.ch-gym-body { display: flex; flex-direction: column; gap: 2px; padding: 11px 13px 13px; }
+.ch-gym-body span { color: var(--muted); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1000px) {
+  .ch-gym-card { flex-basis: calc((100% - 2 * 14px) / 3); }
+}
+@media (max-width: 860px) {
+  .ch-grid { grid-template-columns: 1fr; }
+}
+/* telefon: raspored kao spisak dana (levo dan, desno treninzi) */
+@media (max-width: 720px) {
+  .ch-inner { padding: 0 16px; }
+  .ch-hero { padding: 26px 0 30px; }
+  .ch-next-meta { width: 100%; padding-left: 22px; }
+  .ch-next-meta::before { content: none; }
+  .ch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ch-btn { justify-content: center; padding: 10px 12px; font-size: 0.88rem; }
+  .ch-week-card { margin-top: 20px; padding: 14px 12px 12px; border-radius: 18px; }
+  .ch-week-count { margin-left: 0; width: 100%; }
+  .ch-week { grid-template-columns: 1fr; gap: 6px; }
+  .ch-day { min-height: 0; flex-direction: row; }
+  .ch-week-loading .ch-day { min-height: 52px; }
+  .ch-day-head {
+    flex: none; width: 62px; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    padding: 8px 4px; border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ch-day-today { margin: 3px 0 0; }
+  .ch-day-body { justify-content: center; padding: 7px 8px; }
+  .ch-day-empty { margin: 0; text-align: left; }
+  .ch-body { padding: 22px 0 26px; }
+  .ch-panel, .ch-featured { padding: 14px; border-radius: 16px; }
+  .ch-gym-card { flex-basis: 78%; }
+}
