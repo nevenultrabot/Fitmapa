@@ -11,7 +11,6 @@ import LangSwitch from './LangSwitch';
 import { LANG_KEY, useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
 import { getSupabase } from '@/lib/supabase';
-import { useT } from '@/lib/i18n';
 
 export default function Header() {
   const { loading, user, profile } = useSession();
