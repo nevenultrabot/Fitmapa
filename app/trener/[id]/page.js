@@ -11,8 +11,10 @@ import { useWeek } from '@/lib/useWeek';
 import ContactButtons from '@/components/ContactButtons';
 import { useTrainerClients, AddTrainerButton, ClientsModal } from '@/components/TrainerClients';
 import { dayKey, formatDateTime, formatPrice, formatTime } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 export default function TrainerProfilePage() {
+  const L = useT();
   const { id } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -89,16 +91,16 @@ export default function TrainerProfilePage() {
   const preview = isOwner && searchParams?.get('pregled') === '1';
   const isOwn = isOwner && !preview;
 
-  if (trainer === undefined) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (trainer === undefined) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   if (trainer === null)
     return (
       <div className="page">
-        <p>Ovaj profil ne postoji ili još nije objavljen.</p>
-        <Link href="/mapa" className="btn">Nazad na mapu</Link>
+        <p>{L('Ovaj profil ne postoji ili još nije objavljen.', 'This profile does not exist or is not published yet.')}</p>
+        <Link href="/mapa" className="btn">{L('Nazad na mapu', 'Back to map')}</Link>
       </div>
     );
 
-  const name = trainer.profiles?.full_name || 'Trener';
+  const name = trainer.profiles?.full_name || L('Trener', 'Trainer');
   function pickSlot(slot) {
     if (preview) {
       setPreviewNote(true);
@@ -113,27 +115,31 @@ export default function TrainerProfilePage() {
 
   return (
     <div className="page profile-page">
-      <Link href="/mapa" className="link-back">← Mapa</Link>
+      <Link href="/mapa" className="link-back">← {L('Mapa', 'Map')}</Link>
 
       {preview && (
         <div className="preview-bar">
           <FiEye aria-hidden="true" />
           <span>
-            <strong>Ovako tvoj profil vide drugi.</strong>
-            <span className="small"> Dugmad za uređivanje su sakrivena.</span>
+            <strong>{L('Ovako tvoj profil vide drugi.', 'This is how others see your profile.')}</strong>
+            <span className="small"> {L('Dugmad za uređivanje su sakrivena.', 'Edit buttons are hidden.')}</span>
           </span>
-          <Link href={`/trener/${id}`} className="btn btn-small">Izađi iz pregleda</Link>
+          <Link href={`/trener/${id}`} className="btn btn-small">{L('Izađi iz pregleda', 'Exit preview')}</Link>
         </div>
       )}
 
       {isOwn && trainer.is_published && !trainer.is_approved && (
         <p className="alert alert-warn">
-          Tvoj profil čeka odobrenje administratora. Do tada ga vidiš samo ti — klijenti ga ne vide.
+          {L(
+            'Tvoj profil čeka odobrenje administratora. Do tada ga vidiš samo ti — klijenti ga ne vide.',
+            'Your profile is waiting for admin approval. Until then only you can see it — clients cannot.'
+          )}
         </p>
       )}
       {isOwn && !trainer.is_published && (
         <p className="alert alert-warn">
-          Tvoj profil još nije javan. Uključi „Profil je javan” u <Link href="/panel">panelu</Link>.
+          {L('Tvoj profil još nije javan. Uključi „Profil je javan” u', 'Your profile is not public yet. Turn on “Profile is public” in the')}{' '}
+          <Link href="/panel">{L('panelu', 'dashboard')}</Link>.
         </p>
       )}
 
@@ -154,10 +160,10 @@ export default function TrainerProfilePage() {
             {isOwn && (
               <div className="owner-actions">
                 <Link href="/panel?tab=profile" className="btn btn-small btn-primary">
-                  <FiEdit3 aria-hidden="true" /> Uredi profil
+                  <FiEdit3 aria-hidden="true" /> {L('Uredi profil', 'Edit profile')}
                 </Link>
                 <Link href="/istorija" className="btn btn-small">
-                  <FiClock aria-hidden="true" /> Istorija treninga
+                  <FiClock aria-hidden="true" /> {L('Istorija treninga', 'Session history')}
                 </Link>
               </div>
             )}
@@ -176,22 +182,24 @@ export default function TrainerProfilePage() {
 
         <div className="hero2-stats">
           <div>
-            <strong>{formatPrice(trainer.price_per_session) || 'Dogovor'}</strong>
-            <span>po treningu</span>
+            <strong>{formatPrice(trainer.price_per_session) || L('Dogovor', 'On request')}</strong>
+            <span>{L('po treningu', 'per session')}</span>
           </div>
           {trainer.years_experience !== null && (
             <div>
-              <strong>{trainer.years_experience} god.</strong>
-              <span>iskustva</span>
+              <strong>
+                {trainer.years_experience} {L('god.', 'yrs')}
+              </strong>
+              <span>{L('iskustva', 'experience')}</span>
             </div>
           )}
           <div>
             <strong>{gyms.length}</strong>
-            <span>{gyms.length === 1 ? 'teretana' : 'teretane'}</span>
+            <span>{gyms.length === 1 ? L('teretana', 'gym') : L('teretane', 'gyms')}</span>
           </div>
           <button type="button" className="hero2-stat-btn" onClick={() => setShowClients(true)}>
             <strong>{clients.list.length}</strong>
-            <span>{clients.list.length === 1 ? 'vežbač' : 'vežbača'}</span>
+            <span>{clients.list.length === 1 ? L('vežbač', 'client') : L('vežbača', 'clients')}</span>
           </button>
         </div>
 
@@ -200,7 +208,7 @@ export default function TrainerProfilePage() {
             {trainer.price_note && <p className="prewrap">{trainer.price_note}</p>}
             {trainer.certificates && (
               <p className="prewrap muted">
-                <strong>Sertifikati:</strong> {trainer.certificates}
+                <strong>{L('Sertifikati:', 'Certificates:')}</strong> {trainer.certificates}
               </p>
             )}
           </div>
@@ -213,11 +221,11 @@ export default function TrainerProfilePage() {
           <section className="card">
             <div className="cal-head">
               {/* trener na svom profilu vidi raspored kao klijenti, ali bez zakazivanja */}
-              <h2 className="section-title">{isOwn ? 'Moj raspored' : 'Zakaži termin'}</h2>
-              {week && <span className="small muted">Ova nedelja · {week.range}</span>}
+              <h2 className="section-title">{isOwn ? L('Moj raspored', 'My schedule') : L('Zakaži termin', 'Book a session')}</h2>
+              {week && <span className="small muted">{L('Ova nedelja', 'This week')} · {week.range}</span>}
               {isOwn && (
                 <Link href="/panel" className="btn btn-small cal-edit">
-                  Uredi raspored →
+                  {L('Uredi raspored →', 'Edit schedule →')}
                 </Link>
               )}
             </div>
@@ -225,7 +233,7 @@ export default function TrainerProfilePage() {
             {gyms.length > 1 && (
               <div className="chips">
                 <button className={gymFilter === 'all' ? 'chip chip-btn active' : 'chip chip-btn'} onClick={() => setGymFilter('all')}>
-                  Sve teretane
+                  {L('Sve teretane', 'All gyms')}
                 </button>
                 {gyms.map((g) => (
                   <button
@@ -240,7 +248,7 @@ export default function TrainerProfilePage() {
             )}
 
             {!week ? (
-              <p className="muted">Učitavam raspored…</p>
+              <p className="muted">{L('Učitavam raspored…', 'Loading schedule…')}</p>
             ) : (
               <>
                 <div className="week-strip">
@@ -269,10 +277,13 @@ export default function TrainerProfilePage() {
 
                 {slots.length === 0 ? (
                   <p className="empty-note">
-                    Trener još nije objavio raspored za ovu nedelju. Javi mu se direktno preko kontakta iznad.
+                    {L(
+                      'Trener još nije objavio raspored za ovu nedelju. Javi mu se direktno preko kontakta iznad.',
+                      'The trainer has not posted a schedule for this week yet. Contact them directly using the buttons above.'
+                    )}
                   </p>
                 ) : daySlots.length === 0 ? (
-                  <p className="empty-note">Nema termina ovog dana. Izaberi drugi dan.</p>
+                  <p className="empty-note">{L('Nema termina ovog dana. Izaberi drugi dan.', 'No sessions this day. Pick another day.')}</p>
                 ) : (
                   <div className="slot-grid">
                     {daySlots.map((s) =>
@@ -284,19 +295,24 @@ export default function TrainerProfilePage() {
                       ) : (
                         <div key={s.id} className={`slot ${s.status === 'open' ? 'slot-own' : 'slot-booked'}`}>
                           <strong>{formatTime(s.starts_at)}</strong>
-                          <span className="small">{s.status === 'open' ? 'slobodan' : 'Zauzeto'}</span>
+                          <span className="small">{s.status === 'open' ? L('slobodan', 'free') : L('Zauzeto', 'Taken')}</span>
                         </div>
                       )
                     )}
                   </div>
                 )}
                 {preview && previewNote && (
-                  <p className="small preview-note">U pregledu ne možeš da zakažeš svoj termin — vežbač ovde bira slobodan termin.</p>
+                  <p className="small preview-note">
+                    {L(
+                      'U pregledu ne možeš da zakažeš svoj termin — vežbač ovde bira slobodan termin.',
+                      'You cannot book your own slot in preview — this is where clients pick a free slot.'
+                    )}
+                  </p>
                 )}
                 <p className="small muted">
                   {isOwn
-                    ? 'Ovako klijenti vide tvoje termine. Menjaš ih u panelu.'
-                    : 'Plaćanje je na licu mesta, po dogovoru sa trenerom.'}
+                    ? L('Ovako klijenti vide tvoje termine. Menjaš ih u panelu.', 'This is how clients see your slots. You change them in the dashboard.')
+                    : L('Plaćanje je na licu mesta, po dogovoru sa trenerom.', 'Payment is on site, as agreed with the trainer.')}
                 </p>
               </>
             )}
@@ -304,7 +320,7 @@ export default function TrainerProfilePage() {
 
           {trainer.photos?.length > 0 && (
             <section className="card">
-              <h2 className="section-title">Galerija</h2>
+              <h2 className="section-title">{L('Galerija', 'Gallery')}</h2>
               <div className="gallery">
                 {trainer.photos.map((url) => (
                   <button key={url} className="gallery-item" onClick={() => setLightbox(url)}>
@@ -320,7 +336,7 @@ export default function TrainerProfilePage() {
         <aside className="profile-side">
           {gyms.length > 0 && (
             <section className="card">
-              <h2 className="section-title">Gde trenira</h2>
+              <h2 className="section-title">{L('Gde trenira', 'Where they train')}</h2>
               <ul className="plain-list">
                 {gyms.map((g) => (
                   <li key={g.id}>
@@ -357,6 +373,7 @@ export default function TrainerProfilePage() {
 }
 
 function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
+  const L = useT();
   const [note, setNote] = useState('');
   const [gymId, setGymId] = useState(slot.gym_id);
   const [busy, setBusy] = useState(false);
@@ -388,7 +405,7 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
         {result ? (
           <>
             <h2 className="section-title">
-              {result.status === 'pending' ? 'Zahtev je poslat ✓' : 'Termin je zakazan ✓'}
+              {result.status === 'pending' ? L('Zahtev je poslat ✓', 'Request sent ✓') : L('Termin je zakazan ✓', 'Session booked ✓')}
             </h2>
             <p>
               {trainerName} · {formatDateTime(slot.starts_at)}
@@ -397,17 +414,20 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
             </p>
             <p className="small muted">
               {result.status === 'pending'
-                ? 'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moji termini”.'
-                : 'Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moji termini”.'}
+                ? L(
+                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moji termini”.',
+                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My sessions”.'
+                  )
+                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moji termini”.', 'Payment is on site. If the trainer cancels, you will see it in “My sessions”.')}
             </p>
             <div className="modal-actions">
-              <Link href="/moji-termini" className="btn btn-primary">Moji termini</Link>
-              <button className="btn" onClick={onClose}>Zatvori</button>
+              <Link href="/moji-termini" className="btn btn-primary">{L('Moji termini', 'My sessions')}</Link>
+              <button className="btn" onClick={onClose}>{L('Zatvori', 'Close')}</button>
             </div>
           </>
         ) : (
           <>
-            <h2 className="section-title">{isRequest ? 'Pošalji zahtev' : 'Potvrdi rezervaciju'}</h2>
+            <h2 className="section-title">{isRequest ? L('Pošalji zahtev', 'Send request') : L('Potvrdi rezervaciju', 'Confirm booking')}</h2>
             <p>
               <strong>{trainerName}</strong>
               <br />
@@ -416,7 +436,7 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
 
             {gyms.length > 1 ? (
               <fieldset className="gym-choice">
-                <legend>Gde želiš trening?</legend>
+                <legend>{L('Gde želiš trening?', 'Where do you want to train?')}</legend>
                 {[...gyms]
                   .sort((a, b) => Number(b.id === slot.gym_id) - Number(a.id === slot.gym_id))
                   .map((g) => {
@@ -434,7 +454,11 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
                         <span>
                           <strong>{g.name}</strong>
                           <span className="small muted">
-                            {!other ? 'potvrđeno odmah' : disabled ? 'prekasno za zahtev (min. 2h ranije)' : 'trener potvrđuje'}
+                            {!other
+                              ? L('potvrđeno odmah', 'confirmed instantly')
+                              : disabled
+                                ? L('prekasno za zahtev (min. 2h ranije)', 'too late to request (min. 2h ahead)')
+                                : L('trener potvrđuje', 'trainer confirms')}
                           </span>
                         </span>
                       </label>
@@ -447,28 +471,30 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
 
             {isRequest && (
               <p className="alert alert-warn small">
-                Termin je predviđen u teretani {slot.gyms?.name}, pa trener mora da potvrdi da stiže u {gymName(gymId)}.
-                Termin je do odgovora rezervisan za tebe.
+                {L(
+                  `Termin je predviđen u teretani ${slot.gyms?.name}, pa trener mora da potvrdi da stiže u ${gymName(gymId)}. Termin je do odgovora rezervisan za tebe.`,
+                  `This slot is planned at ${slot.gyms?.name}, so the trainer must confirm they can come to ${gymName(gymId)}. The slot is held for you until they reply.`
+                )}
               </p>
             )}
 
             <label className="field">
-              <span>Poruka treneru (nije obavezno)</span>
+              <span>{L('Poruka treneru (nije obavezno)', 'Message to the trainer (optional)')}</span>
               <textarea
                 className="input"
                 rows={3}
                 maxLength={500}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Npr. prvi trening, cilj mi je…"
+                placeholder={L('Npr. prvi trening, cilj mi je…', 'E.g. first session, my goal is…')}
               />
             </label>
             {error && <p className="alert alert-error">{error}</p>}
             <div className="modal-actions">
               <button className="btn btn-primary" onClick={confirm} disabled={busy}>
-                {busy ? 'Šaljem…' : isRequest ? 'Pošalji zahtev' : 'Zakaži'}
+                {busy ? L('Šaljem…', 'Sending…') : isRequest ? L('Pošalji zahtev', 'Send request') : L('Zakaži', 'Book')}
               </button>
-              <button className="btn" onClick={onClose}>Odustani</button>
+              <button className="btn" onClick={onClose}>{L('Odustani', 'Cancel')}</button>
             </div>
           </>
         )}

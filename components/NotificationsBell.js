@@ -9,6 +9,7 @@ import {
   pushState, enablePush, disablePush, accountHasPush, setAppBadge, clearShownNotifications, PUSH_EVENT,
 } from '@/lib/push';
 import { formatDayShort, formatTime } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 // Zvono gore desno.
 //  • trener: poslednje rezervacije, zahtevi i otkazivanja
@@ -22,15 +23,16 @@ const OWN = ['cancelled_by_trainer', 'declined'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const LABEL = {
-  confirmed: 'Novi trening',
-  pending: 'Zahtev za drugu teretanu',
-  cancelled_by_client: 'Otkazao trening',
-  declined: 'Odbijen zahtev',
-  expired: 'Zahtev je istekao',
-  cancelled_by_trainer: 'Otkazao si',
+  confirmed: ['Novi trening', 'New session'],
+  pending: ['Zahtev za drugu teretanu', 'Request for another gym'],
+  cancelled_by_client: ['Otkazao trening', 'Cancelled the session'],
+  declined: ['Odbijen zahtev', 'Request declined'],
+  expired: ['Zahtev je istekao', 'Request expired'],
+  cancelled_by_trainer: ['Otkazao si', 'You cancelled'],
 };
 
 export default function NotificationsBell({ userId, role }) {
+  const L = useT();
   const isTrainer = role === 'trainer';
   const home = isTrainer ? '/panel' : '/moji-termini';
   const [open, setOpen] = useState(false);
@@ -161,7 +163,7 @@ export default function NotificationsBell({ userId, role }) {
     } catch (e) {
       // 'dismissed' = zatvorio je prozor za dozvolu; 'denied' = prikazuje se poruka ispod
       if (e.message !== 'dismissed' && e.message !== 'denied')
-        setError('Uključivanje nije uspelo. Proveri internet i pokušaj ponovo.');
+        setError(L('Uključivanje nije uspelo. Proveri internet i pokušaj ponovo.', 'Could not turn on. Check your connection and try again.'));
     }
     setPush(await pushState().catch(() => 'unsupported'));
     setBusy(false);
@@ -176,14 +178,14 @@ export default function NotificationsBell({ userId, role }) {
 
   return (
     <div className={`bell ${open ? 'open' : ''} ${isTrainer ? '' : 'for-client'}`} ref={ref}>
-      <button type="button" className="bell-btn" onClick={toggle} aria-label="Obaveštenja" aria-expanded={open}>
+      <button type="button" className="bell-btn" onClick={toggle} aria-label={L('Obaveštenja', 'Notifications')} aria-expanded={open}>
         <FiBell aria-hidden="true" />
         {unseen > 0 && <span className="bell-count">{unseen > 9 ? '9+' : unseen}</span>}
       </button>
 
-      <div className="bell-list" role="dialog" aria-label="Obaveštenja">
+      <div className="bell-list" role="dialog" aria-label={L('Obaveštenja', 'Notifications')}>
         <div className="bell-head">
-          <strong>Obaveštenja</strong>
+          <strong>{L('Obaveštenja', 'Notifications')}</strong>
           <Link href={home} className="small">{isTrainer ? 'Raspored →' : 'Moji termini →'}</Link>
         </div>
 
@@ -193,17 +195,17 @@ export default function NotificationsBell({ userId, role }) {
             <span>
               <strong>
                 {clientRequests.length === 1
-                  ? '1 vežbač želi da te doda'
-                  : `${clientRequests.length} vežbača žele da te dodaju`}
+                  ? L('1 vežbač želi da te doda', '1 client wants to add you')
+                  : L(`${clientRequests.length} vežbača žele da te dodaju`, `${clientRequests.length} clients want to add you`)}
               </strong>
-              <small>Prihvati ili odbij u kartici Vežbači</small>
+              <small>{L('Prihvati ili odbij u kartici Vežbači', 'Accept or decline in the Clients tab')}</small>
             </span>
           </Link>
         )}
 
         {items.length === 0 && clientRequests.length === 0 ? (
           <p className="bell-empty">
-            {isTrainer ? 'Još nema rezervacija.' : 'Nema novih obaveštenja. Ovde ti javljamo ako trener otkaže trening.'}
+            {isTrainer ? L('Još nema rezervacija.', 'No bookings yet.') : L('Nema novih obaveštenja. Ovde ti javljamo ako trener otkaže trening.', 'No new notifications. We will let you know here if your trainer cancels.')}
           </p>
         ) : (
           items.map((b) => (
@@ -212,10 +214,10 @@ export default function NotificationsBell({ userId, role }) {
               <span>
                 <strong>
                   {isTrainer
-                    ? `${LABEL[b.status] || 'Rezervacija'}: ${b.client?.full_name || 'Klijent'}`
-                    : `Trener je otkazao trening: ${b.trainers?.profiles?.full_name || 'Trener'}`}
+                    ? `${LABEL[b.status] ? L(...LABEL[b.status]) : L('Rezervacija', 'Booking')}: ${b.client?.full_name || L('Klijent', 'Client')}`
+                    : `${L('Trener je otkazao trening', 'Your trainer cancelled')}: ${b.trainers?.profiles?.full_name || L('Trener', 'Trainer')}`}
                 </strong>
-                <small>{b.slots?.starts_at ? cap(`${formatDayShort(b.slots.starts_at)} u ${formatTime(b.slots.starts_at)}`) : ''}</small>
+                <small>{b.slots?.starts_at ? cap(`${formatDayShort(b.slots.starts_at)} ${L('u', 'at')} ${formatTime(b.slots.starts_at)}`) : ''}</small>
               </span>
             </Link>
           ))
@@ -225,28 +227,28 @@ export default function NotificationsBell({ userId, role }) {
           {push === 'on' ? (
             <>
               <span className="bell-push-on">
-                <FiCheck aria-hidden="true" /> Push obaveštenja uključena na ovom uređaju
+                <FiCheck aria-hidden="true" /> {L('Push obaveštenja uključena na ovom uređaju', 'Push notifications on for this device')}
               </span>
               <button className="link-btn small" onClick={turnOff} disabled={busy}>
-                Isključi
+                {L('Isključi', 'Turn off')}
               </button>
             </>
           ) : push === 'off' ? (
             <>
               <span>
                 {elsewhere
-                  ? 'Push je uključen na drugom uređaju (npr. telefonu). Na ovom je isključen.'
-                  : 'Push obaveštenja na ovom uređaju su isključena.'}
+                  ? L('Push je uključen na drugom uređaju (npr. telefonu). Na ovom je isključen.', 'Push is on for another device (e.g. your phone). It is off on this one.')
+                  : L('Push obaveštenja na ovom uređaju su isključena.', 'Push notifications are off on this device.')}
                 {error && <span className="push-card-error"> {error}</span>}
               </span>
               <button className="btn btn-small btn-primary" onClick={turnOn} disabled={busy}>
-                {busy ? 'Uključujem…' : elsewhere ? 'Uključi i ovde' : 'Uključi'}
+                {busy ? L('Uključujem…', 'Turning on…') : elsewhere ? L('Uključi i ovde', 'Turn on here too') : L('Uključi', 'Turn on')}
               </button>
             </>
           ) : push === 'ios-install' ? (
-            <span>Na iPhone-u: Podeli → Dodaj na početni ekran, pa otvori sa ikonice i uključi ovde.</span>
+            <span>{L('Na iPhone-u: Podeli → Dodaj na početni ekran, pa otvori sa ikonice i uključi ovde.', 'On iPhone: Share → Add to Home Screen, then open from the icon and turn on here.')}</span>
           ) : push === 'denied' ? (
-            <span>Obaveštenja su blokirana u pregledaču (ikonica pored adrese → Obaveštenja → Dozvoli).</span>
+            <span>{L('Obaveštenja su blokirana u pregledaču (ikonica pored adrese → Obaveštenja → Dozvoli).', 'Notifications are blocked in the browser (icon next to the address → Notifications → Allow).')}</span>
           ) : null}
         </div>
       </div>

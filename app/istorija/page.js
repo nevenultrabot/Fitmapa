@@ -8,9 +8,11 @@ import Avatar from '@/components/Avatar';
 import { getSupabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { dayKey, formatDayShort, formatTime, monthKey, monthLabel } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 // Istorija odrađenih treninga — vidi je samo trener ili vežbač čija je.
 export default function HistoryPage() {
+  const L = useT();
   const router = useRouter();
   const { loading, user, profile } = useSession();
   const [rows, setRows] = useState(null);
@@ -44,7 +46,7 @@ export default function HistoryPage() {
             end: b.slots.ends_at,
             gym: b.place?.name || b.slots.gyms?.name || '',
             personId: isTrainer ? b.client_id : b.trainer_id,
-            personName: (isTrainer ? b.client?.full_name : b.trainers?.profiles?.full_name) || (isTrainer ? 'Vežbač' : 'Trener'),
+            personName: (isTrainer ? b.client?.full_name : b.trainers?.profiles?.full_name) || (isTrainer ? L('Vežbač', 'Client') : L('Trener', 'Trainer')),
             personAvatar: isTrainer ? null : b.trainers?.avatar_url || null,
           }))
           .sort((a, b) => new Date(b.start) - new Date(a.start));
@@ -84,7 +86,13 @@ export default function HistoryPage() {
   }, [filtered]);
 
   function downloadCsv() {
-    const head = ['Datum', 'Početak', 'Kraj', isTrainer ? 'Vežbač' : 'Trener', 'Teretana'];
+    const head = [
+      L('Datum', 'Date'),
+      L('Početak', 'Start'),
+      L('Kraj', 'End'),
+      isTrainer ? L('Vežbač', 'Client') : L('Trener', 'Trainer'),
+      L('Teretana', 'Gym'),
+    ];
     const lines = [...filtered]
       .reverse()
       .map((r) => [dayKey(r.start), formatTime(r.start), formatTime(r.end), r.personName, r.gym]);
@@ -97,7 +105,7 @@ export default function HistoryPage() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading || !user || rows === null) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (loading || !user || rows === null) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
 
   const thisMonth = monthKey(new Date());
   const thisMonthCount = rows.filter((r) => monthKey(r.start) === thisMonth).length;
@@ -105,23 +113,24 @@ export default function HistoryPage() {
 
   return (
     <div className="page narrow history-page">
-      <h1>Istorija treninga</h1>
+      <h1>{L('Istorija treninga', 'Session history')}</h1>
       <p className="small muted history-private">
-        <FiLock aria-hidden="true" /> Vidiš je samo ti. Ovde su svi odrađeni treninzi, za evidenciju i obračun.
+        <FiLock aria-hidden="true" />{' '}
+        {L('Vidiš je samo ti. Ovde su svi odrađeni treninzi, za evidenciju i obračun.', 'Only you can see this. All your completed sessions are here, for records and billing.')}
       </p>
 
       {!isTrainer && myTrainers.length > 0 && (
         <section className="card my-trainers">
-          <h2 className="section-title">Moji treneri</h2>
+          <h2 className="section-title">{L('Moji treneri', 'My trainers')}</h2>
           <ul>
             {myTrainers.map((t) => {
-              const n = t.trainers?.profiles?.full_name || 'Trener';
+              const n = t.trainers?.profiles?.full_name || L('Trener', 'Trainer');
               return (
                 <li key={t.trainer_id}>
                   <Link href={`/trener/${t.trainer_id}`}>
                     <Avatar url={t.trainers?.avatar_url} name={n} size="sm" />
                     <span>{n}</span>
-                    {t.status === 'pending' && <span className="pill pill-warn">čeka potvrdu</span>}
+                    {t.status === 'pending' && <span className="pill pill-warn">{L('čeka potvrdu', 'awaiting confirmation')}</span>}
                   </Link>
                 </li>
               );
@@ -133,53 +142,59 @@ export default function HistoryPage() {
       <div className="history-stats">
         <div className="stat">
           <span className="stat-num">{rows.length}</span>
-          <span className="small muted">ukupno treninga</span>
+          <span className="small muted">{L('ukupno treninga', 'total sessions')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{thisMonthCount}</span>
-          <span className="small muted">ovog meseca</span>
+          <span className="small muted">{L('ovog meseca', 'this month')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{people.length}</span>
-          <span className="small muted">{isTrainer ? (people.length === 1 ? 'vežbač' : 'vežbača') : people.length === 1 ? 'trener' : 'trenera'}</span>
+          <span className="small muted">{isTrainer
+            ? people.length === 1
+              ? L('vežbač', 'client')
+              : L('vežbača', 'clients')
+            : people.length === 1
+              ? L('trener', 'trainer')
+              : L('trenera', 'trainers')}</span>
         </div>
       </div>
 
       {rows.length === 0 ? (
         <div className="card empty-week">
-          <strong>Još nema odrađenih treninga.</strong>
+          <strong>{L('Još nema odrađenih treninga.', 'No completed sessions yet.')}</strong>
           <p className="small muted">
-            Treninzi se ovde pojavljuju automatski čim prođu.{' '}
-            {!isTrainer && <Link href="/mapa">Pronađi trenera →</Link>}
+            {L('Treninzi se ovde pojavljuju automatski čim prođu.', 'Sessions appear here automatically once they’re over.')}{' '}
+            {!isTrainer && <Link href="/mapa">{L('Pronađi trenera →', 'Find a trainer →')}</Link>}
           </p>
         </div>
       ) : (
         <>
           <div className="history-filters">
             <label className="field">
-              <span>{isTrainer ? 'Vežbač' : 'Trener'}</span>
+              <span>{isTrainer ? L('Vežbač', 'Client') : L('Trener', 'Trainer')}</span>
               <select className="input" value={person} onChange={(e) => setPerson(e.target.value)}>
-                <option value="all">Svi</option>
+                <option value="all">{L('Svi', 'All')}</option>
                 {people.map(([id, n]) => (
                   <option key={id} value={id}>{n}</option>
                 ))}
               </select>
             </label>
             <label className="field">
-              <span>Mesec</span>
+              <span>{L('Mesec', 'Month')}</span>
               <select className="input" value={month} onChange={(e) => setMonth(e.target.value)}>
-                <option value="all">Svi meseci</option>
+                <option value="all">{L('Svi meseci', 'All months')}</option>
                 {months.map((m) => (
                   <option key={m} value={m}>{monthLabel(m)}</option>
                 ))}
               </select>
             </label>
             <button className="btn history-csv" onClick={downloadCsv} disabled={filtered.length === 0}>
-              <FiDownload aria-hidden="true" /> Preuzmi tabelu
+              <FiDownload aria-hidden="true" /> {L('Preuzmi tabelu', 'Download table')}
             </button>
           </div>
 
-          {byMonth.length === 0 && <p className="muted">Nema treninga za izabrani filter.</p>}
+          {byMonth.length === 0 && <p className="muted">{L('Nema treninga za izabrani filter.', 'No sessions for the selected filter.')}</p>}
 
           {byMonth.map(([m, items]) => {
             const counts = new Map();
@@ -188,7 +203,7 @@ export default function HistoryPage() {
               <section key={m} className="card history-month">
                 <div className="history-month-head">
                   <h2>{monthLabel(m)}</h2>
-                  <span className="pill">{items.length} {items.length === 1 ? 'trening' : 'treninga'}</span>
+                  <span className="pill">{items.length} {items.length === 1 ? L('trening', 'session') : L('treninga', 'sessions')}</span>
                 </div>
                 {person === 'all' && counts.size > 1 && (
                   <div className="history-counts">
@@ -224,7 +239,10 @@ export default function HistoryPage() {
             );
           })}
           <p className="small muted">
-            „Preuzmi tabelu” pravi fajl koji se otvara u Excel-u ili Google Sheets-u (prikazani {personWord === 'vežbač' ? 'vežbači' : 'treneri'} i meseci).
+            {L(
+              `„Preuzmi tabelu” pravi fajl koji se otvara u Excel-u ili Google Sheets-u (prikazani ${personWord === 'vežbač' ? 'vežbači' : 'treneri'} i meseci).`,
+              `“Download table” creates a file that opens in Excel or Google Sheets (the ${isTrainer ? 'clients' : 'trainers'} and months shown).`
+            )}
           </p>
         </>
       )}

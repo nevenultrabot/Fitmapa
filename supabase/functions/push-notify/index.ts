@@ -1,5 +1,6 @@
 // Gymby — slanje push obaveštenja (Supabase Edge Function "push-notify").
 // Treneru: novi trening, zahtev, klijent otkazao. Vežbaču: trener otkazao trening.
+// Tekst je na jeziku primaoca (profiles.language: sr / en).
 //
 // Poziva je baza (okidač na tabeli bookings) sa { event_id }. Funkcija:
 //   1. uzme taj događaj iz push_events, samo ako još nije poslat i nije stariji od 10 min
@@ -115,13 +116,14 @@ export async function sendPush(sub, message, privateKey) {
   });
 }
 
-function when(iso) {
+function when(iso, lang) {
+  const en = lang === 'en';
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('sr-Latn-RS', {
+    new Intl.DateTimeFormat(en ? 'en-GB' : 'sr-Latn-RS', {
       timeZone: 'Europe/Belgrade',
       weekday: 'short',
       day: 'numeric',
-      month: 'numeric',
+      month: en ? 'short' : 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -129,22 +131,47 @@ function when(iso) {
       .formatToParts(new Date(iso))
       .map((x) => [x.type, x.value])
   );
-  return `${p.weekday} ${p.day}.${p.month}. u ${p.hour}:${p.minute}`;
+  return en ? `${p.weekday} ${p.day} ${p.month} at ${p.hour}:${p.minute}` : `${p.weekday} ${p.day}.${p.month}. u ${p.hour}:${p.minute}`;
 }
 
-export function buildMessage(kind, b) {
-  const who = b.client?.full_name || 'Klijent';
+// Tekstovi na jeziku primaoca (profiles.language, SQL 015): 'sr' ili 'en'
+const TEXT = {
+  sr: {
+    client: 'Klijent',
+    trainer: 'Trener',
+    request: (who) => `Zahtev za trening: ${who}`,
+    requestBody: 'Potvrdi ili odbij u roku od 12h.',
+    cancelled: (who) => `Otkazan trening: ${who}`,
+    clientCancelledBody: 'Termin je ponovo slobodan.',
+    trainerCancelledBody: 'Trener je otkazao termin.',
+    booked: (who) => `Novi trening: ${who}`,
+  },
+  en: {
+    client: 'Client',
+    trainer: 'Trainer',
+    request: (who) => `Session request: ${who}`,
+    requestBody: 'Accept or decline within 12h.',
+    cancelled: (who) => `Session cancelled: ${who}`,
+    clientCancelledBody: 'The slot is free again.',
+    trainerCancelledBody: 'Your trainer cancelled the session.',
+    booked: (who) => `New session: ${who}`,
+  },
+};
+
+export function buildMessage(kind, b, lang = 'sr') {
+  const t = TEXT[lang] || TEXT.sr;
+  const who = b.client?.full_name || t.client;
   const place = b.place?.name || b.slots?.gyms?.name || '';
-  const at = b.slots?.starts_at ? when(b.slots.starts_at) : '';
+  const at = b.slots?.starts_at ? when(b.slots.starts_at, lang) : '';
   if (kind === 'request')
-    return { title: `Zahtev za trening: ${who}`, body: `${at} · ${place}. Potvrdi ili odbij u roku od 12h.`, url: '/panel', tag: b.id };
+    return { title: t.request(who), body: `${at} · ${place}. ${t.requestBody}`, url: '/panel', tag: b.id };
   if (kind === 'client_cancelled')
-    return { title: `Otkazan trening: ${who}`, body: `${at} · ${place}. Termin je ponovo slobodan.`, url: '/panel', tag: b.id };
+    return { title: t.cancelled(who), body: `${at} · ${place}. ${t.clientCancelledBody}`, url: '/panel', tag: b.id };
   if (kind === 'trainer_cancelled') {
-    const trainer = b.trainer?.profiles?.full_name || 'Trener';
-    return { title: `Otkazan trening: ${trainer}`, body: `${at} · ${place}. Trener je otkazao termin.`, url: '/moji-termini', tag: b.id };
+    const trainer = b.trainer?.profiles?.full_name || t.trainer;
+    return { title: t.cancelled(trainer), body: `${at} · ${place}. ${t.trainerCancelledBody}`, url: '/moji-termini', tag: b.id };
   }
-  return { title: `Novi trening: ${who}`, body: `${at} · ${place}`, url: '/panel', tag: b.id };
+  return { title: t.booked(who), body: `${at} · ${place}`, url: '/panel', tag: b.id };
 }
 
 async function handle(req) {
@@ -178,7 +205,12 @@ async function handle(req) {
 
   const to = ev.kind === 'trainer_cancelled' ? booking.client_id : booking.trainer_id;
   const subs = await rest(`push_subscriptions?user_id=eq.${to}&select=id,endpoint,p256dh,auth`).then((r) => r.json());
-  const message = buildMessage(ev.kind, booking);
+  // jezik primaoca (SQL 015); ako kolona još ne postoji ili nešto zapne → srpski
+  const lang = await rest(`profiles?id=eq.${to}&select=language`)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => (rows?.[0]?.language === 'en' ? 'en' : 'sr'))
+    .catch(() => 'sr');
+  const message = buildMessage(ev.kind, booking, lang);
 
   // broj nepročitanih → telefon ga stavi na ikonicu aplikacije (SQL 010: unseen_count)
   const badge = await rest('rpc/unseen_count', { method: 'POST', body: JSON.stringify({ p_user: to }) })

@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabase, errorMessage } from '@/lib/supabase';
+import { useT } from '@/lib/i18n';
 
 // Stranica na koju vodi link iz emaila "Reset password".
 // Supabase iz linka sam prijavi korisnika (privremeno), a ovde on bira novu lozinku.
 export default function NewPasswordPage() {
+  const L = useT();
   const router = useRouter();
   const [status, setStatus] = useState('checking'); // checking | ready | invalid | done
   const [password, setPassword] = useState('');
@@ -43,7 +45,7 @@ export default function NewPasswordPage() {
     e.preventDefault();
     setError('');
     if (password !== password2) {
-      setError('Lozinke se ne poklapaju.');
+      setError(L('Lozinke se ne poklapaju.', 'Passwords do not match.'));
       return;
     }
     setBusy(true);
@@ -62,26 +64,26 @@ export default function NewPasswordPage() {
   return (
     <div className="page narrow">
       <div className="card">
-        <h1 className="section-title">Nova lozinka</h1>
+        <h1 className="section-title">{L('Nova lozinka', 'New password')}</h1>
 
-        {status === 'checking' && <p className="muted">Proveravam link…</p>}
+        {status === 'checking' && <p className="muted">{L('Proveravam link…', 'Checking link…')}</p>}
 
         {status === 'invalid' && (
           <>
-            <p className="alert alert-error">Link je istekao ili je već iskorišćen.</p>
+            <p className="alert alert-error">{L('Link je istekao ili je već iskorišćen.', 'This link has expired or was already used.')}</p>
             <Link href="/prijava" className="btn btn-primary btn-block">
-              Zatraži novi link
+              {L('Zatraži novi link', 'Request a new link')}
             </Link>
           </>
         )}
 
-        {status === 'done' && <p className="alert alert-ok">Lozinka je promenjena ✓ Prijavljujem te…</p>}
+        {status === 'done' && <p className="alert alert-ok">{L('Lozinka je promenjena ✓ Prijavljujem te…', 'Password changed ✓ Signing you in…')}</p>}
 
         {status === 'ready' && (
           <form className="form" onSubmit={submit}>
-            <p className="small muted">Izaberi novu lozinku (bar 6 karaktera).</p>
+            <p className="small muted">{L('Izaberi novu lozinku (bar 6 karaktera).', 'Choose a new password (at least 6 characters).')}</p>
             <label className="field">
-              <span>Nova lozinka</span>
+              <span>{L('Nova lozinka', 'New password')}</span>
               <input
                 className="input"
                 type="password"
@@ -93,7 +95,7 @@ export default function NewPasswordPage() {
               />
             </label>
             <label className="field">
-              <span>Ponovi lozinku</span>
+              <span>{L('Ponovi lozinku', 'Repeat password')}</span>
               <input
                 className="input"
                 type="password"
@@ -106,7 +108,7 @@ export default function NewPasswordPage() {
             </label>
             {error && <p className="alert alert-error">{error}</p>}
             <button className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? 'Čuvam…' : 'Sačuvaj novu lozinku'}
+              {busy ? L('Čuvam…', 'Saving…') : L('Sačuvaj novu lozinku', 'Save new password')}
             </button>
           </form>
         )}

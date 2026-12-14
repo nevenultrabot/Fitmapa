@@ -6,6 +6,7 @@ import { FiArrowRight, FiChevronLeft, FiChevronRight, FiMapPin, FiSearch } from 
 import GymCover from './GymCover';
 import { getSupabase } from '@/lib/supabase';
 import { FOCUS_GYM_EVENT, withGymFields } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 const AUTO_MS = 4000; // slajder se sam pomera na sledeću teretanu
 const PAUSE_MS = 6000; // posle dodira korisnika malo sačeka pa nastavi
@@ -23,6 +24,7 @@ export default function GymBrowse() {
   const [gyms, setGyms] = useState(null);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
+  const L = useT();
   const trackRef = useRef(null);
   const pausedUntil = useRef(0);
 
@@ -92,23 +94,23 @@ export default function GymBrowse() {
     <div className="gym-browse" id="teretane-lista">
       {/* Pretraga + slajder */}
       <section className="gym-browse-block">
-        <h2 className="gym-browse-title">Teretane</h2>
+        <h2 className="gym-browse-title">{L('Teretane', 'Gyms')}</h2>
         <label className="gym-browse-search">
           <FiSearch aria-hidden="true" />
           <input
             type="search"
             className="input"
-            placeholder="Pretraži po nazivu ili adresi…"
+            placeholder={L('Pretraži po nazivu ili adresi…', 'Search by name or address…')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Pretraži teretane"
+            aria-label={L('Pretraži teretane', 'Search gyms')}
           />
         </label>
 
         {gyms === null ? (
-          <p className="muted">Učitavam…</p>
+          <p className="muted">{L('Učitavam…', 'Loading…')}</p>
         ) : list.length === 0 ? (
-          <p className="muted">Nema teretana za „{query}”.</p>
+          <p className="muted">{L('Nema teretana za', 'No gyms for')} „{query}”.</p>
         ) : (
           <div className="gym-slider">
             <div
@@ -126,12 +128,12 @@ export default function GymBrowse() {
                   tabIndex={0}
                   onClick={() => focusOnMap(g.id)}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), focusOnMap(g.id))}
-                  aria-label={`Prikaži ${g.name} na mapi`}
+                  aria-label={L(`Prikaži ${g.name} na mapi`, `Show ${g.name} on the map`)}
                 >
                   <span className="gym-slide-cover">
                     <GymCover gym={g.image_url || !g.photos?.[0] ? g : { ...g, image_url: g.photos[0] }} />
                     <span className="gym-slide-pill">
-                      {g.trainerCount} {g.trainerCount === 1 ? 'trener' : 'trenera'}
+                      {g.trainerCount} {g.trainerCount === 1 ? L('trener', 'trainer') : L('trenera', 'trainers')}
                     </span>
                   </span>
                   <span className="gym-slide-body">
@@ -139,10 +141,10 @@ export default function GymBrowse() {
                     {g.address && <span className="small muted">{g.address}</span>}
                     <span className="gym-slide-actions">
                       <span className="gym-slide-cta">
-                        <FiMapPin aria-hidden="true" /> Prikaži na mapi
+                        <FiMapPin aria-hidden="true" /> {L('Prikaži na mapi', 'Show on map')}
                       </span>
                       <Link href={`/teretane/${g.id}`} className="gym-slide-page" onClick={(e) => e.stopPropagation()}>
-                        Stranica <FiArrowRight aria-hidden="true" />
+                        {L('Stranica', 'Page')} <FiArrowRight aria-hidden="true" />
                       </Link>
                     </span>
                   </span>
@@ -151,7 +153,7 @@ export default function GymBrowse() {
             </div>
             {list.length > 1 && (
               <div className="gym-slider-nav">
-                <button type="button" onClick={() => step(-1)} aria-label="Prethodna teretana">
+                <button type="button" onClick={() => step(-1)} aria-label={L('Prethodna teretana', 'Previous gym')}>
                   <FiChevronLeft aria-hidden="true" />
                 </button>
                 <div className="gym-slider-dots" aria-hidden="true">
@@ -159,7 +161,7 @@ export default function GymBrowse() {
                     <span key={g.id} className={i === index ? 'on' : ''} />
                   ))}
                 </div>
-                <button type="button" onClick={() => step(1)} aria-label="Sledeća teretana">
+                <button type="button" onClick={() => step(1)} aria-label={L('Sledeća teretana', 'Next gym')}>
                   <FiChevronRight aria-hidden="true" />
                 </button>
               </div>
@@ -170,7 +172,7 @@ export default function GymBrowse() {
 
       <div className="gym-browse-block">
         <Link href="/teretane" className="gym-browse-all">
-          Pogledaj sve teretane <FiArrowRight aria-hidden="true" />
+          {L('Pogledaj sve teretane', 'See all gyms')} <FiArrowRight aria-hidden="true" />
         </Link>
       </div>
     </div>

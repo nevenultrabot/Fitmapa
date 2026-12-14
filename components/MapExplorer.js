@@ -7,6 +7,7 @@ import GymCover from '@/components/GymCover';
 import GymDetails from '@/components/GymDetails';
 import { getSupabase } from '@/lib/supabase';
 import { FOCUS_GYM_EVENT, withGymFields } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 function distanceKm(a, b) {
   const R = 6371;
@@ -35,6 +36,7 @@ export default function MapExplorer({ embedded = false }) {
   const [drawer, setDrawer] = useState(null);
   const [expanded, setExpanded] = useState(false); // telefon: panel preko celog ekrana
   const [isPhone, setIsPhone] = useState(false);
+  const L = useT();
   const touchY = useRef(null);
   const rootRef = useRef(null);
   const swiped = useRef(false);
@@ -164,7 +166,7 @@ export default function MapExplorer({ embedded = false }) {
 
       <aside
         className={`drawer ${drawer === null ? 'auto' : drawer ? 'open' : 'closed'} ${expanded ? 'expanded' : ''}`}
-        aria-label="Lista teretana"
+        aria-label={L('Lista teretana', 'Gym list')}
       >
         <button
           type="button"
@@ -172,15 +174,15 @@ export default function MapExplorer({ embedded = false }) {
           onTouchStart={onHandleStart}
           onTouchEnd={onHandleEnd}
           onClick={onHandleClick}
-          aria-label={expanded ? 'Smanji panel na pola ekrana' : 'Raširi panel preko celog ekrana'}
+          aria-label={expanded ? L('Smanji panel na pola ekrana', 'Shrink panel to half screen') : L('Raširi panel preko celog ekrana', 'Expand panel to full screen')}
         >
           <span aria-hidden="true" />
         </button>
-        <button className="drawer-close" onClick={() => setDrawer(false)} aria-label="Sakrij listu teretana" title="Sakrij listu">
+        <button className="drawer-close" onClick={() => setDrawer(false)} aria-label={L('Sakrij listu teretana', 'Hide gym list')} title={L('Sakrij listu', 'Hide list')}>
           <FiChevronLeft aria-hidden="true" />
         </button>
 
-        {error && <p className="alert alert-error">Greška pri učitavanju: {error}</p>}
+        {error && <p className="alert alert-error">{L('Greška pri učitavanju:', 'Loading error:')} {error}</p>}
 
         <div className="drawer-body">
           {selectedGym ? (
@@ -193,12 +195,12 @@ export default function MapExplorer({ embedded = false }) {
           ) : (
             <>
               <div className="sheet-title-row">
-                <h2 className="sheet-title">Teretane</h2>
+                <h2 className="sheet-title">{L('Teretane', 'Gyms')}</h2>
               </div>
-              <p className="muted small">Izaberi teretanu na mapi ili sa liste da vidiš njene personalne trenere.</p>
+              <p className="muted small">{L('Izaberi teretanu na mapi ili sa liste da vidiš njene personalne trenere.', 'Pick a gym on the map or from the list to see its personal trainers.')}</p>
               <input
                 className="input"
-                placeholder="Pretraži po nazivu ili adresi…"
+                placeholder={L('Pretraži po nazivu ili adresi…', 'Search by name or address…')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -215,21 +217,21 @@ export default function MapExplorer({ embedded = false }) {
                         </span>
                       </span>
                       <span className="pill">
-                        {g.trainerCount} {g.trainerCount === 1 ? 'trener' : 'trenera'}
+                        {g.trainerCount} {g.trainerCount === 1 ? L('trener', 'trainer') : L('trenera', 'trainers')}
                       </span>
                     </button>
                   </li>
                 ))}
-                {gyms.length > 0 && visibleGyms.length === 0 && <li className="muted">Nema rezultata.</li>}
+                {gyms.length > 0 && visibleGyms.length === 0 && <li className="muted">{L('Nema rezultata.', 'No results.')}</li>}
               </ul>
             </>
           )}
         </div>
       </aside>
 
-      <button className="drawer-open" onClick={openGymList} aria-label="Otvori listu teretana">
+      <button className="drawer-open" onClick={openGymList} aria-label={L('Otvori listu teretana', 'Open gym list')}>
         <FiList aria-hidden="true" />
-        <span>Teretane</span>
+        <span>{L('Teretane', 'Gyms')}</span>
         {gyms.length > 0 && <span className="drawer-open-count">{gyms.length}</span>}
       </button>
     </div>

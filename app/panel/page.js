@@ -11,17 +11,19 @@ import AddSlots from '@/components/panel/AddSlots';
 import ProfileEditor from '@/components/panel/ProfileEditor';
 import PushCard from '@/components/panel/PushCard';
 import Clients from '@/components/panel/Clients';
+import { useT } from '@/lib/i18n';
 
 const TABS = [
-  { id: 'schedule', label: 'Raspored' },
-  { id: 'add', label: 'Dodaj termine' },
-  { id: 'clients', label: 'Vežbači' },
-  { id: 'profile', label: 'Profil' },
+  { id: 'schedule', label: ['Raspored', 'Schedule'] },
+  { id: 'add', label: ['Dodaj termine', 'Add slots'] },
+  { id: 'clients', label: ['Vežbači', 'Clients'] },
+  { id: 'profile', label: ['Profil', 'Profile'] },
 ];
 
 export default function TrainerPanelPage() {
+  const L = useT();
   return (
-    <Suspense fallback={<div className="page"><p className="muted">Učitavam…</p></div>}>
+    <Suspense fallback={<div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>}>
       <TrainerPanel />
     </Suspense>
   );
@@ -30,6 +32,7 @@ export default function TrainerPanelPage() {
 const TAB_IDS = ['schedule', 'add', 'clients', 'profile'];
 
 function TrainerPanel() {
+  const L = useT();
   const router = useRouter();
   const params = useSearchParams();
   const { loading, user, profile } = useSession();
@@ -81,23 +84,23 @@ function TrainerPanel() {
   }, [trainer, myGyms.length, tab, setTab]);
 
   if (loading || (user && !trainer && profile?.role === 'trainer')) {
-    return <div className="page"><p className="muted">Učitavam…</p></div>;
+    return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   }
   if (!user) return null;
   if (profile?.role !== 'trainer') {
     return (
       <div className="page narrow">
-        <p>Ovaj panel je samo za personalne trenere.</p>
-        <Link href="/mapa" className="btn">Nazad na mapu</Link>
+        <p>{L('Ovaj panel je samo za personalne trenere.', 'This dashboard is only for personal trainers.')}</p>
+        <Link href="/mapa" className="btn">{L('Nazad na mapu', 'Back to map')}</Link>
       </div>
     );
   }
 
   const checklist = [
-    { ok: myGyms.length > 0, text: 'Izaberi teretanu u kojoj radiš' },
-    { ok: Boolean(trainer.bio), text: 'Napiši nešto o sebi' },
-    { ok: trainer.is_published, text: 'Uključi „Profil je javan”' },
-    { ok: trainer.is_approved, text: 'Sačekaj da administrator odobri profil' },
+    { ok: myGyms.length > 0, text: L('Izaberi teretanu u kojoj radiš', 'Choose the gym where you work') },
+    { ok: Boolean(trainer.bio), text: L('Napiši nešto o sebi', 'Write something about yourself') },
+    { ok: trainer.is_published, text: L('Uključi „Profil je javan”', 'Turn on “Profile is public”') },
+    { ok: trainer.is_approved, text: L('Sačekaj da administrator odobri profil', 'Wait for an admin to approve your profile') },
   ];
   const incomplete = checklist.some((c) => !c.ok);
 
@@ -105,19 +108,19 @@ function TrainerPanel() {
     <div className="page">
       <div className="panel-head">
         <div>
-          <h1>{profile.full_name || 'Moj profil'}</h1>
+          <h1>{profile.full_name || L('Moj profil', 'My profile')}</h1>
           <p className="muted small">
             {trainer.is_published && !trainer.is_approved ? (
               <span className="approval-wait">
-                ⏳ Profil čeka odobrenje administratora — klijenti ga još ne vide. ·{' '}
-                <Link href={`/trener/${user.id}`}>Pregledaj profil →</Link>
+                ⏳ {L('Profil čeka odobrenje administratora — klijenti ga još ne vide.', 'Profile awaiting admin approval — clients can’t see it yet.')} ·{' '}
+                <Link href={`/trener/${user.id}`}>{L('Pregledaj profil →', 'Preview profile →')}</Link>
               </span>
             ) : trainer.is_published ? (
               <>
-                Profil je javan · <Link href={`/trener/${user.id}`}>Pogledaj kako ga drugi vide →</Link>
+                {L('Profil je javan', 'Profile is public')} · <Link href={`/trener/${user.id}`}>{L('Pogledaj kako ga drugi vide →', 'See it as others do →')}</Link>
               </>
             ) : (
-              'Profil još nije javan — klijenti ga ne vide.'
+              L('Profil još nije javan — klijenti ga ne vide.', 'Profile is not public yet — clients can’t see it.')
             )}
           </p>
         </div>
@@ -125,7 +128,7 @@ function TrainerPanel() {
 
       {incomplete && (
         <div className="card checklist">
-          <strong>Da bi te klijenti pronašli:</strong>
+          <strong>{L('Da bi te klijenti pronašli:', 'So clients can find you:')}</strong>
           <ul>
             {checklist.map((c) => (
               <li key={c.text} className={c.ok ? 'done' : ''}>
@@ -144,7 +147,7 @@ function TrainerPanel() {
               setPresetDay(null);
               setTab(t.id);
             }}>
-            {t.label}
+            {L(...t.label)}
             {t.id === 'clients' && requestCount > 0 && <span className="tab-badge">{requestCount}</span>}
           </button>
         ))}
@@ -160,7 +163,7 @@ function TrainerPanel() {
           }}
         />
       )}
-      {tab === 'add' && !week && <p className="muted">Učitavam…</p>}
+      {tab === 'add' && !week && <p className="muted">{L('Učitavam…', 'Loading…')}</p>}
       {tab === 'add' && week && (
         <AddSlots
           gyms={myGyms}

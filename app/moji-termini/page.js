@@ -6,17 +6,19 @@ import { useRouter } from 'next/navigation';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { formatDateTime, formatTime } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 const STATUS_LABEL = {
-  confirmed: 'Potvrđen',
-  cancelled_by_client: 'Otkazao si',
-  cancelled_by_trainer: 'Trener je otkazao',
-  pending: 'Čeka potvrdu',
-  declined: 'Trener je odbio zahtev',
-  expired: 'Trener nije odgovorio na vreme',
+  confirmed: ['Potvrđen', 'Confirmed'],
+  cancelled_by_client: ['Otkazao si', 'You cancelled'],
+  cancelled_by_trainer: ['Trener je otkazao', 'Trainer cancelled'],
+  pending: ['Čeka potvrdu', 'Awaiting confirmation'],
+  declined: ['Trener je odbio zahtev', 'Trainer declined the request'],
+  expired: ['Trener nije odgovorio na vreme', 'Trainer did not reply in time'],
 };
 
 export default function MyBookingsPage() {
+  const L = useT();
   const router = useRouter();
   const { loading, user } = useSession();
   const [bookings, setBookings] = useState(null);
@@ -40,15 +42,15 @@ export default function MyBookingsPage() {
   }, [loading, user, load, router]);
 
   async function cancel(id, pending) {
-    if (!window.confirm(pending ? 'Sigurno želiš da povučeš zahtev?' : 'Sigurno želiš da otkažeš ovaj termin?')) return;
+    if (!window.confirm(pending ? L('Sigurno želiš da povučeš zahtev?', 'Withdraw this request?') : L('Sigurno želiš da otkažeš ovaj termin?', 'Cancel this session?'))) return;
     const { error } = await getSupabase().rpc('cancel_booking', { p_booking_id: id });
     setMessage(
-      error ? { type: 'error', text: errorMessage(error) } : { type: 'ok', text: pending ? 'Zahtev je povučen.' : 'Termin je otkazan.' }
+      error ? { type: 'error', text: errorMessage(error) } : { type: 'ok', text: pending ? L('Zahtev je povučen.', 'Request withdrawn.') : L('Termin je otkazan.', 'Session cancelled.') }
     );
     load();
   }
 
-  if (loading || bookings === null) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (loading || bookings === null) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
 
   const now = Date.now();
   const upcoming = bookings.filter(
@@ -59,13 +61,14 @@ export default function MyBookingsPage() {
 
   return (
     <div className="page narrow">
-      <h1>Moji termini</h1>
+      <h1>{L('Moji termini', 'My sessions')}</h1>
       {message && <p className={`alert alert-${message.type}`}>{message.text}</p>}
 
-      <h2 className="section-title">Predstojeći</h2>
+      <h2 className="section-title">{L('Predstojeći', 'Upcoming')}</h2>
       {upcoming.length === 0 ? (
         <p className="muted">
-          Nemaš zakazanih termina. <Link href="/mapa">Pronađi trenera na mapi →</Link>
+          {L('Nemaš zakazanih termina.', 'You have no booked sessions.')}{' '}
+          <Link href="/mapa">{L('Pronađi trenera na mapi →', 'Find a trainer on the map →')}</Link>
         </p>
       ) : (
         <ul className="booking-list">
@@ -74,28 +77,30 @@ export default function MyBookingsPage() {
               <div>
                 <strong>{formatDateTime(b.slots.starts_at)} – {formatTime(b.slots.ends_at)}</strong>
                 <div>
-                  <Link href={`/trener/${b.trainer_id}`}>{b.trainers?.profiles?.full_name || 'Trener'}</Link>
+                  <Link href={`/trener/${b.trainer_id}`}>{b.trainers?.profiles?.full_name || L('Trener', 'Trainer')}</Link>
                   <span className="muted"> · {placeOf(b)}</span>
                 </div>
                 {b.status === 'pending' && (
                   <p className="small">
-                    <span className="pill pill-warn">Čeka potvrdu trenera</span>{' '}
-                    <span className="muted">odgovor najkasnije {formatDateTime(b.expires_at)}</span>
+                    <span className="pill pill-warn">{L('Čeka potvrdu trenera', 'Awaiting trainer confirmation')}</span>{' '}
+                    <span className="muted">
+                      {L('odgovor najkasnije', 'reply by')} {formatDateTime(b.expires_at)}
+                    </span>
                   </p>
                 )}
                 {b.note && <p className="small muted">„{b.note}”</p>}
               </div>
               <button className="btn btn-danger btn-small" onClick={() => cancel(b.id, b.status === 'pending')}>
-                {b.status === 'pending' ? 'Povuci zahtev' : 'Otkaži'}
+                {b.status === 'pending' ? L('Povuci zahtev', 'Withdraw request') : L('Otkaži', 'Cancel')}
               </button>
             </li>
           ))}
         </ul>
       )}
 
-      <h2 className="section-title">Istorija treninga</h2>
+      <h2 className="section-title">{L('Istorija treninga', 'Session history')}</h2>
       {past.length === 0 ? (
-        <p className="muted">Ništa još.</p>
+        <p className="muted">{L('Ništa još.', 'Nothing yet.')}</p>
       ) : (
         <ul className="booking-list">
           {past.map((b) => {
@@ -105,12 +110,12 @@ export default function MyBookingsPage() {
                   <div>
                     <strong>{b.slots ? formatDateTime(b.slots.starts_at) : ''}</strong>
                     <div>
-                      <Link href={`/trener/${b.trainer_id}`}>{b.trainers?.profiles?.full_name || 'Trener'}</Link>
+                      <Link href={`/trener/${b.trainer_id}`}>{b.trainers?.profiles?.full_name || L('Trener', 'Trainer')}</Link>
                       <span className="muted"> · {placeOf(b)}</span>
                     </div>
                   </div>
                   <span className={`pill ${b.status === 'confirmed' ? '' : 'pill-muted'}`}>
-                    {b.status === 'confirmed' ? 'Odrađen' : STATUS_LABEL[b.status]}
+                    {b.status === 'confirmed' ? L('Odrađen', 'Done') : STATUS_LABEL[b.status] ? L(...STATUS_LABEL[b.status]) : ''}
                   </span>
                 </div>
               </li>

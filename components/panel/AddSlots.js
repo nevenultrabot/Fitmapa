@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { getSupabase, errorMessage } from '@/lib/supabase';
+import { useT } from '@/lib/i18n';
 
 function toMinutes(t) {
   const [h, m] = t.split(':').map(Number);
@@ -9,6 +10,7 @@ function toMinutes(t) {
 }
 
 export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
+  const L = useT();
   const openDays = (week?.days || []).filter((d) => !d.past).map((d) => d.iso);
   const [gymId, setGymId] = useState(gyms[0]?.id || '');
   const [weekdays, setWeekdays] = useState(() =>
@@ -28,12 +30,12 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
   if (gyms.length === 0) {
     return (
       <div className="card">
-        <p>Pre pravljenja termina izaberi bar jednu teretanu u kojoj radiš.</p>
-        <button className="btn btn-primary" onClick={onNeedGym}>Idi na profil</button>
+        <p>{L('Pre pravljenja termina izaberi bar jednu teretanu u kojoj radiš.', 'Before creating slots, choose at least one gym where you work.')}</p>
+        <button className="btn btn-primary" onClick={onNeedGym}>{L('Idi na profil', 'Go to profile')}</button>
       </div>
     );
   }
-  if (!week) return <p className="muted">Učitavam…</p>;
+  if (!week) return <p className="muted">{L('Učitavam…', 'Loading…')}</p>;
 
   const selected = weekdays.filter((n) => openDays.includes(n));
   const estimate = selected.length * perDay;
@@ -47,7 +49,7 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
     e.preventDefault();
     setMessage(null);
     if (selected.length === 0) {
-      setMessage({ type: 'error', text: 'Izaberi bar jedan dan.' });
+      setMessage({ type: 'error', text: L('Izaberi bar jedan dan.', 'Choose at least one day.') });
       return;
     }
     setBusy(true);
@@ -62,9 +64,9 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
     if (error) {
       setMessage({ type: 'error', text: errorMessage(error) });
     } else if (data === 0) {
-      setMessage({ type: 'warn', text: 'Nije napravljen nijedan novi termin — već postoje u tom vremenu ili je to vreme prošlo.' });
+      setMessage({ type: 'warn', text: L('Nije napravljen nijedan novi termin — već postoje u tom vremenu ili je to vreme prošlo.', 'No new slots were created — they already exist at that time or the time has passed.') });
     } else {
-      setMessage({ type: 'ok', text: `Napravljeno ${data} termina. Klijenti ih već vide.` });
+      setMessage({ type: 'ok', text: L(`Napravljeno ${data} termina. Klijenti ih već vide.`, `Created ${data} slots. Clients can already see them.`) });
       setTimeout(onDone, 1200);
     }
   }
@@ -72,15 +74,18 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
   return (
     <form className="card form" onSubmit={submit}>
       <div>
-        <h2 className="section-title">Dodaj termine za ovu nedelju</h2>
+        <h2 className="section-title">{L('Dodaj termine za ovu nedelju', 'Add slots for this week')}</h2>
         <p className="small muted">
-          {week.range}. Izaberi dane i radno vreme — termini se prave sami. Za drugačije vreme po danima (npr. subotom ujutru)
-          dodaj ih u dva navrata.
+          {week.range}.{' '}
+          {L(
+            'Izaberi dane i radno vreme — termini se prave sami. Za drugačije vreme po danima (npr. subotom ujutru) dodaj ih u dva navrata.',
+            'Choose the days and working hours — the slots are created automatically. For different hours on some days (e.g. Saturday mornings), add them in two rounds.'
+          )}
         </p>
       </div>
 
       <label className="field">
-        <span>Teretana</span>
+        <span>{L('Teretana', 'Gym')}</span>
         <select className="input" value={gymId} onChange={(e) => setGymId(e.target.value)}>
           {gyms.map((g) => (
             <option key={g.id} value={g.id}>{g.name}</option>
@@ -89,7 +94,7 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
       </label>
 
       <fieldset className="field">
-        <legend>Dani</legend>
+        <legend>{L('Dani', 'Days')}</legend>
         <div className="week-pick">
           {week.days.map((d) => (
             <button
@@ -105,24 +110,24 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
           ))}
         </div>
         <div className="preset-row">
-          <button type="button" className="link-btn" onClick={() => preset([1, 2, 3, 4, 5])}>Radni dani</button>
-          <button type="button" className="link-btn" onClick={() => preset([6, 7])}>Vikend</button>
-          <button type="button" className="link-btn" onClick={() => preset([1, 2, 3, 4, 5, 6, 7])}>Svi preostali</button>
-          <button type="button" className="link-btn" onClick={() => setWeekdays([])}>Poništi</button>
+          <button type="button" className="link-btn" onClick={() => preset([1, 2, 3, 4, 5])}>{L('Radni dani', 'Weekdays')}</button>
+          <button type="button" className="link-btn" onClick={() => preset([6, 7])}>{L('Vikend', 'Weekend')}</button>
+          <button type="button" className="link-btn" onClick={() => preset([1, 2, 3, 4, 5, 6, 7])}>{L('Svi preostali', 'All remaining')}</button>
+          <button type="button" className="link-btn" onClick={() => setWeekdays([])}>{L('Poništi', 'Clear')}</button>
         </div>
       </fieldset>
 
       <div className="row">
         <label className="field">
-          <span>Od</span>
+          <span>{L('Od', 'From')}</span>
           <input className="input" type="time" step="900" value={start} onChange={(e) => setStart(e.target.value)} required />
         </label>
         <label className="field">
-          <span>Do</span>
+          <span>{L('Do', 'To')}</span>
           <input className="input" type="time" step="900" value={end} onChange={(e) => setEnd(e.target.value)} required />
         </label>
         <label className="field">
-          <span>Trajanje</span>
+          <span>{L('Trajanje', 'Duration')}</span>
           <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
             {[30, 45, 60, 75, 90, 120].map((m) => (
               <option key={m} value={m}>{m} min</option>
@@ -132,14 +137,14 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
       </div>
 
       <p className="estimate">
-        Biće napravljeno do <strong>{estimate}</strong> termina · {perDay} dnevno × {selected.length}{' '}
-        {selected.length === 1 ? 'dan' : 'dana'}
+        {L('Biće napravljeno do', 'Up to')} <strong>{estimate}</strong> {L('termina', 'slots will be created')} · {perDay}{' '}
+        {L('dnevno', 'per day')} × {selected.length} {selected.length === 1 ? L('dan', 'day') : L('dana', 'days')}
       </p>
 
       {message && <p className={`alert alert-${message.type}`}>{message.text}</p>}
 
       <button className="btn btn-primary btn-block" disabled={busy || estimate === 0}>
-        {busy ? 'Pravim…' : 'Napravi termine'}
+        {busy ? L('Pravim…', 'Creating…') : L('Napravi termine', 'Create slots')}
       </button>
     </form>
   );

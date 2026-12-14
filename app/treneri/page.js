@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { FiSearch } from 'react-icons/fi';
 import TrainerCard from '@/components/TrainerCard';
 import { loadTrainers } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 export default function TrainersPage() {
+  const L = useT();
   const [trainers, setTrainers] = useState(null);
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState(null);
@@ -36,13 +38,13 @@ export default function TrainersPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Personalni treneri</h1>
-        <p className="muted">Izaberi trenera i zakaži termin za ovu nedelju.</p>
+        <h1>{L('Personalni treneri', 'Personal trainers')}</h1>
+        <p className="muted">{L('Izaberi trenera i zakaži termin za ovu nedelju.', 'Pick a trainer and book a session this week.')}</p>
       </div>
 
       <label className="search-box">
         <FiSearch aria-hidden="true" />
-        <input placeholder="Ime, specijalnost ili teretana…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder={L('Ime, specijalnost ili teretana…', 'Name, specialty or gym…')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
 
       <div className="chips filter-chips">
@@ -57,9 +59,9 @@ export default function TrainersPage() {
       </div>
 
       {trainers === null ? (
-        <p className="muted">Učitavam…</p>
+        <p className="muted">{L('Učitavam…', 'Loading…')}</p>
       ) : list.length === 0 ? (
-        <p className="muted">Nema trenera za ovu pretragu.</p>
+        <p className="muted">{L('Nema trenera za ovu pretragu.', 'No trainers match this search.')}</p>
       ) : (
         <div className="trainer-grid">
           {list.map((t) => (

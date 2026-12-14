@@ -8,9 +8,11 @@ import {
 } from 'react-icons/fi';
 import Avatar from './Avatar';
 import { getSupabase } from '@/lib/supabase';
+import { useT } from '@/lib/i18n';
 
 // Avatar gore desno → padajući meni naloga (trener ili vežbač)
 export default function UserMenu({ user, profile, onLogout, onNavigate }) {
+  const L = useT();
   const [open, setOpen] = useState(false);
   const [avatar, setAvatar] = useState(null);
   const [requests, setRequests] = useState(0);
@@ -54,16 +56,16 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
   const profileHref = isTrainer ? `/trener/${user.id}` : '/profil';
   const items = isTrainer
     ? [
-        { href: '/panel', label: 'Moj panel', icon: FiCalendar, hint: 'raspored' },
-        { href: '/panel?tab=add', label: 'Dodaj termine', icon: FiPlusCircle },
-        { href: '/panel?tab=clients', label: 'Vežbači', icon: FiUsers, badge: requests },
-        { href: profileHref, label: 'Moj profil', icon: FiUser, hint: 'izmene i istorija treninga' },
+        { href: '/panel', label: L('Moj panel', 'My dashboard'), icon: FiCalendar, hint: L('raspored', 'schedule') },
+        { href: '/panel?tab=add', label: L('Dodaj termine', 'Add time slots'), icon: FiPlusCircle },
+        { href: '/panel?tab=clients', label: L('Vežbači', 'Clients'), icon: FiUsers, badge: requests },
+        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
       ]
     : [
-        { href: profileHref, label: 'Moj profil', icon: FiUser, hint: 'izmene i istorija treninga' },
-        { href: '/moji-termini', label: 'Moji termini', icon: FiBookmark },
+        { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
+        { href: '/moji-termini', label: L('Moji termini', 'My sessions'), icon: FiBookmark },
       ];
-  if (profile?.is_admin) items.push({ href: '/admin', label: 'Administracija', icon: FiShield, hint: 'odobravanje trenera', badge: pending });
+  if (profile?.is_admin) items.push({ href: '/admin', label: L('Administracija', 'Admin'), icon: FiShield, hint: L('odobravanje trenera', 'trainer approvals'), badge: pending });
 
   return (
     <div className={`user-menu ${open ? 'open' : ''}`} ref={ref}>
@@ -79,10 +81,10 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
           onNavigate?.();
           router.push(profileHref);
         }}
-        title="Dvoklik — moj profil"
+        title={L('Dvoklik — moj profil', 'Double-click — my profile')}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Moj nalog"
+        aria-label={L('Moj nalog', 'My account')}
       >
         <Avatar url={avatar} name={name} size="sm" />
         {pending > 0 && <span className="user-menu-dot" aria-hidden="true" />}
@@ -102,8 +104,8 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
           <Avatar url={avatar} name={name} size="md" />
           <span className="user-menu-head-text">
             <strong>{name}</strong>
-            <span>{isTrainer ? 'Personalni trener' : 'Vežbač'}</span>
-            <small>{isTrainer ? 'Pogledaj profil kako ga drugi vide →' : 'Pogledaj svoj profil →'}</small>
+            <span>{isTrainer ? L('Personalni trener', 'Personal trainer') : L('Vežbač', 'Client')}</span>
+            <small>{isTrainer ? L('Pogledaj profil kako ga drugi vide →', 'See your profile as others do →') : L('Pogledaj svoj profil →', 'View your profile →')}</small>
           </span>
         </Link>
         {items.map(({ href, label, icon: Icon, hint, badge }) => (
@@ -127,7 +129,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
         ))}
         <button type="button" className="user-menu-item user-menu-logout" role="menuitem" onClick={onLogout}>
           <FiLogOut aria-hidden="true" />
-          <span>Odjava</span>
+          <span>{L('Odjava', 'Sign out')}</span>
         </button>
       </div>
     </div>

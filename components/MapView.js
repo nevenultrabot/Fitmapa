@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { tr, useT } from '@/lib/i18n';
 
 export const NOVI_SAD = { lng: 19.8335, lat: 45.2551 };
 // Besplatne mape bez API ključa (OpenStreetMap podaci)
@@ -26,12 +27,12 @@ function gymCardHTML(gym) {
   const n = gym.trainerCount;
   return `<div class="gym-hover-card">
     <div class="gym-hover-cover">${img ? `<img src="${esc(img)}" alt="" />` : `<span class="gym-hover-empty">${PIN_SVG}</span>`}
-      ${typeof n === 'number' ? `<span class="gym-hover-pill">${n} ${n === 1 ? 'trener' : 'trenera'}</span>` : ''}</div>
+      ${typeof n === 'number' ? `<span class="gym-hover-pill">${n} ${n === 1 ? tr('trener', 'trainer') : tr('trenera', 'trainers')}</span>` : ''}</div>
     <div class="gym-hover-body">
       <strong>${esc(gym.name)}</strong>
       ${gym.address ? `<span class="gym-hover-line">${esc(gym.address)}</span>` : ''}
       ${gym.opening_hours ? `<span class="gym-hover-line muted">${esc(gym.opening_hours)}</span>` : ''}
-      <span class="gym-hover-cta">Klikni za detalje i trenere →</span>
+      <span class="gym-hover-cta">${tr('Klikni za detalje i trenere →', 'Click for details and trainers →')}</span>
     </div>
   </div>`;
 }
@@ -65,6 +66,7 @@ export default function MapView({
   const [ready, setReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState('');
+  const L = useT();
 
   // 1) Pravljenje mape (jednom)
   useEffect(() => {
@@ -88,9 +90,9 @@ export default function MapView({
         // od ekrana, pa se stranica skroluje prevlačenjem iznad ili ispod nje).
         cooperativeGestures: ctrlZoom && !touch,
         locale: {
-          'CooperativeGesturesHandler.WindowsHelpText': 'Drži Ctrl i skroluj da zumiraš mapu',
-          'CooperativeGesturesHandler.MacHelpText': 'Drži ⌘ i skroluj da zumiraš mapu',
-          'CooperativeGesturesHandler.MobileHelpText': 'Koristi dva prsta za pomeranje mape',
+          'CooperativeGesturesHandler.WindowsHelpText': tr('Drži Ctrl i skroluj da zumiraš mapu', 'Hold Ctrl and scroll to zoom the map'),
+          'CooperativeGesturesHandler.MacHelpText': tr('Drži ⌘ i skroluj da zumiraš mapu', 'Hold ⌘ and scroll to zoom the map'),
+          'CooperativeGesturesHandler.MobileHelpText': tr('Koristi dva prsta za pomeranje mape', 'Use two fingers to move the map'),
         },
       });
       // Gestovi: točkić zumira direktno; na dodir — 1 prst pomera, 2 prsta zumiraju
@@ -238,7 +240,7 @@ export default function MapView({
 
   function locate(manual = false) {
     if (!navigator.geolocation) {
-      setNotice('Tvoj pregledač ne podržava lokaciju. Prikazujem Novi Sad.');
+      setNotice(tr('Tvoj pregledač ne podržava lokaciju. Prikazujem Novi Sad.', 'Your browser does not support location. Showing Novi Sad.'));
       return;
     }
     setLocating(true);
@@ -261,8 +263,8 @@ export default function MapView({
         setLocating(false);
         setNotice(
           err.code === 1
-            ? 'Lokacija nije dozvoljena. Prikazujem Novi Sad — možeš je uključiti u podešavanjima pregledača.'
-            : 'Ne mogu da pronađem lokaciju (GPS isključen?). Prikazujem Novi Sad.'
+            ? tr('Lokacija nije dozvoljena. Prikazujem Novi Sad — možeš je uključiti u podešavanjima pregledača.', 'Location is not allowed. Showing Novi Sad — you can turn it on in your browser settings.')
+            : tr('Ne mogu da pronađem lokaciju (GPS isključen?). Prikazujem Novi Sad.', 'Cannot find your location (GPS off?). Showing Novi Sad.')
         );
         mapRef.current?.flyTo({ center: [NOVI_SAD.lng, NOVI_SAD.lat], zoom: 13 });
       },
@@ -275,7 +277,7 @@ export default function MapView({
       <div ref={containerRef} className="map" />
       {showLocate && (
         <button type="button" className="locate-btn" onClick={() => locate(true)} disabled={locating}>
-          {locating ? 'Tražim…' : '◎ Teretane oko mene'}
+          {locating ? L('Tražim…', 'Searching…') : L('◎ Teretane oko mene', '◎ Gyms near me')}
         </button>
       )}
       {notice && (

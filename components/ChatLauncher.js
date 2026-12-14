@@ -5,6 +5,7 @@ import { FiX } from 'react-icons/fi';
 import { LogoMark } from './Logo';
 import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/useSession';
+import { useT } from '@/lib/i18n';
 
 /**
  * Chat dugme dole desno — tvoja slika koja pulsira + oblačić "Pitaj me bilo šta".
@@ -93,6 +94,7 @@ export default function ChatLauncher() {
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false); // dok je chat otvoren, naše dugme se ne vidi
   const [photoOk, setPhotoOk] = useState(true);
+  const L = useT();
   const injected = useRef(false);
 
   // Učitaj Tawk jednom (kad znamo da li je korisnik prijavljen, da bi ti video njegovo ime)
@@ -169,12 +171,12 @@ export default function ChatLauncher() {
       {bubble && (
         <div className="chat-bubble" role="status">
           <button className="chat-bubble-text" onClick={openChat}>
-            <strong>Pitaj me bilo šta</strong>
+            <strong>{L('Pitaj me bilo šta', 'Ask me anything')}</strong>
             <span>
-              <i className="chat-online" aria-hidden="true" /> Odgovaram za par minuta
+              <i className="chat-online" aria-hidden="true" /> {L('Odgovaram za par minuta', 'I reply within minutes')}
             </span>
           </button>
-          <button className="chat-bubble-close" onClick={() => setBubble(false)} aria-label="Zatvori">
+          <button className="chat-bubble-close" onClick={() => setBubble(false)} aria-label={L('Zatvori', 'Close')}>
             <FiX aria-hidden="true" />
           </button>
         </div>
@@ -183,8 +185,8 @@ export default function ChatLauncher() {
         className="chat-avatar-btn"
         onClick={openChat}
         onMouseEnter={() => setBubble(true)}
-        aria-label="Otvori chat — pitaj me bilo šta"
-        title="Pitaj me bilo šta"
+        aria-label={L('Otvori chat — pitaj me bilo šta', 'Open chat — ask me anything')}
+        title={L('Pitaj me bilo šta', 'Ask me anything')}
       >
         {photoOk ? (
           <img src="/chat-avatar.jpg" alt="" onError={() => setPhotoOk(false)} />

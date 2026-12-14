@@ -7,14 +7,35 @@ import { FiCalendar, FiMenu, FiX } from 'react-icons/fi';
 import Logo from './Logo';
 import UserMenu from './UserMenu';
 import NotificationsBell from './NotificationsBell';
+import LangSwitch from './LangSwitch';
+import { LANG_KEY, useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
 import { getSupabase } from '@/lib/supabase';
+import { useT } from '@/lib/i18n';
 
 export default function Header() {
   const { loading, user, profile } = useSession();
   const router = useRouter();
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  const L = useT();
+  const { lang, setLang } = useLang();
+
+  // Jezik i nalog: ako je na ovom uređaju već izabran jezik, upiše se u nalog
+  // (po njemu stižu push obaveštenja). Ako nije, preuzme se jezik iz naloga (npr. novi telefon).
+  useEffect(() => {
+    if (!user || !profile?.language) return;
+    let local = null;
+    try {
+      local = localStorage.getItem(LANG_KEY);
+    } catch {}
+    if (local && local !== profile.language) {
+      getSupabase().rpc('set_my_language', { p_lang: local }).then(() => {}, () => {});
+    } else if (!local && profile.language !== lang) {
+      setLang(profile.language);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, profile?.language]);
 
   // Boja sajta po ulozi: gost = neutralno (bez boje), vežbač = zelena, trener = plava.
   // Pamti se na uređaju da ne bljesne pogrešna boja pri učitavanju (vidi app/layout.js).
@@ -60,14 +81,14 @@ export default function Header() {
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const links = [
     // Početna nije u meniju — na nju se ide klikom na logo
-    { href: '/mapa', label: 'Mapa' },
-    { href: '/treneri', label: 'Treneri' },
-    { href: '/teretane', label: 'Teretane' },
+    { href: '/mapa', label: L('Mapa', 'Map') },
+    { href: '/treneri', label: L('Treneri', 'Trainers') },
+    { href: '/teretane', label: L('Teretane', 'Gyms') },
   ];
 
   return (
     <header className="header">
-      <Link href="/" className="logo" aria-label="FitMapa — početna">
+      <Link href="/" className="logo" aria-label={L('FitMapa — početna', 'FitMapa — home')}>
         <Logo size={30} />
       </Link>
 
@@ -85,9 +106,10 @@ export default function Header() {
           ))}
         </div>
         <div className="nav-account">
+          <LangSwitch userId={user?.id} />
           {loading ? null : !user ? (
             <Link href="/prijava" className="btn btn-small btn-accent" onClick={() => setOpen(false)}>
-              Prijava
+              {L('Prijava', 'Sign in')}
             </Link>
           ) : null}
         </div>
@@ -98,8 +120,8 @@ export default function Header() {
         <Link
           href="/moji-termini"
           className={`bell-btn hdr-cal ${isActive('/moji-termini') ? 'active' : ''}`}
-          aria-label="Moji termini"
-          title="Moji termini"
+          aria-label={L('Moji termini', 'My sessions')}
+          title={L('Moji termini', 'My sessions')}
           onClick={() => setOpen(false)}
         >
           <FiCalendar aria-hidden="true" />
@@ -110,7 +132,7 @@ export default function Header() {
         <UserMenu user={user} profile={profile} onLogout={logout} onNavigate={() => setOpen(false)} />
       )}
 
-      <button ref={toggleRef} className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Zatvori meni' : 'Otvori meni'}>
+      <button ref={toggleRef} className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label={open ? L('Zatvori meni', 'Close menu') : L('Otvori meni', 'Open menu')}>
         {open ? <FiX size={24} /> : <FiMenu size={24} />}
       </button>
     </header>

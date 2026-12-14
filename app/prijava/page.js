@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabase, errorMessage, getRememberMe, setRememberMe } from '@/lib/supabase';
+import { useT } from '@/lib/i18n';
 
 export default function LoginPage() {
+  const L = useT();
   const router = useRouter();
   const [mode, setMode] = useState('login'); // 'login' | 'signup' | 'forgot' (zaboravljena lozinka)
   const [resetStep, setResetStep] = useState(1); // 1 = upis emaila, 2 = kod + nova lozinka
@@ -61,14 +63,19 @@ export default function LoginPage() {
         });
         if (error) throw error;
         setResetStep(2);
-        setInfo(`Ako nalog sa adresom ${email.trim()} postoji, poslali smo ti email. Proveri inbox (i spam).`);
+        setInfo(
+        L(
+          `Ako nalog sa adresom ${email.trim()} postoji, poslali smo ti email. Proveri inbox (i spam).`,
+          `If an account with ${email.trim()} exists, we have sent you an email. Check your inbox (and spam).`
+        )
+      );
       } else {
         const { data, error } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: code.trim(),
           type: 'recovery',
         });
-        if (error) throw new Error('Kod nije ispravan ili je istekao. Proveri ga ili zatraži novi.');
+        if (error) throw new Error(L('Kod nije ispravan ili je istekao. Proveri ga ili zatraži novi.', 'The code is wrong or has expired. Check it or request a new one.'));
         const { error: upErr } = await supabase.auth.updateUser({ password });
         if (upErr) throw upErr;
         await goAfterLogin(data.user.id);
@@ -93,7 +100,7 @@ export default function LoginPage() {
         if (error) throw error;
         await goAfterLogin(data.user.id);
       } else {
-        if (fullName.trim().length < 2) throw new Error('Upiši ime i prezime.');
+        if (fullName.trim().length < 2) throw new Error(L('Upiši ime i prezime.', 'Enter your full name.'));
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -106,7 +113,7 @@ export default function LoginPage() {
         if (data.session) {
           await goAfterLogin(data.user.id);
         } else {
-          setInfo('Nalog je napravljen! Poslali smo ti email — klikni na link za potvrdu, pa se prijavi.');
+          setInfo(L('Nalog je napravljen! Poslali smo ti email — klikni na link za potvrdu, pa se prijavi.', 'Account created! We sent you an email — click the confirmation link, then sign in.'));
           setMode('login');
         }
       }
@@ -122,10 +129,10 @@ export default function LoginPage() {
       <div className="card">
         <div className="tabs">
           <button className={mode !== 'signup' ? 'tab active' : 'tab'} onClick={() => switchMode('login')}>
-            Prijava
+            {L('Prijava', 'Sign in')}
           </button>
           <button className={mode === 'signup' ? 'tab active' : 'tab'} onClick={() => switchMode('signup')}>
-            Registracija
+            {L('Registracija', 'Sign up')}
           </button>
         </div>
 
@@ -135,11 +142,11 @@ export default function LoginPage() {
         {mode === 'forgot' ? (
           <form onSubmit={submitReset} className="form">
             <div>
-              <h2 className="section-title">Nova lozinka</h2>
+              <h2 className="section-title">{L('Nova lozinka', 'New password')}</h2>
               <p className="small muted">
                 {resetStep === 1
-                  ? 'Upiši email sa kojim si se registrovao — poslaćemo ti link za promenu lozinke.'
-                  : 'Otvori email i klikni na link „Reset password". Otvoriće se stranica gde biraš novu lozinku.'}
+                  ? L('Upiši email sa kojim si se registrovao — poslaćemo ti link za promenu lozinke.', 'Enter the email you signed up with — we will send you a link to change your password.')
+                  : L('Otvori email i klikni na link „Reset password". Otvoriće se stranica gde biraš novu lozinku.', 'Open the email and click the “Reset password” link. A page will open where you choose a new password.')}
               </p>
             </div>
             <label className="field">
@@ -162,7 +169,7 @@ export default function LoginPage() {
             {resetStep === 2 && showCode && (
               <>
                 <label className="field">
-                  <span>Kod iz emaila</span>
+                  <span>{L('Kod iz emaila', 'Code from the email')}</span>
                   <input
                     className="input code-input"
                     inputMode="numeric"
@@ -176,7 +183,7 @@ export default function LoginPage() {
                   />
                 </label>
                 <label className="field">
-                  <span>Nova lozinka</span>
+                  <span>{L('Nova lozinka', 'New password')}</span>
                   <input
                     className="input"
                     type="password"
@@ -191,17 +198,21 @@ export default function LoginPage() {
             )}
             {(resetStep === 1 || showCode) && (
               <button className="btn btn-primary btn-block" disabled={busy}>
-                {busy ? 'Sačekaj…' : resetStep === 1 ? 'Pošalji email' : 'Promeni lozinku i prijavi me'}
+                {busy
+                ? L('Sačekaj…', 'Please wait…')
+                : resetStep === 1
+                  ? L('Pošalji email', 'Send email')
+                  : L('Promeni lozinku i prijavi me', 'Change password and sign me in')}
               </button>
             )}
             <div className="form-links">
               {resetStep === 2 && (
                 <button type="button" className="link-btn" onClick={() => { setResetStep(1); setCode(''); setInfo(''); setShowCode(false); }}>
-                  Nije stigao email? Pošalji ponovo
+                  {L('Nije stigao email? Pošalji ponovo', 'No email? Send again')}
                 </button>
               )}
               <button type="button" className="link-btn" onClick={() => switchMode('login')}>
-                ← Nazad na prijavu
+                ← {L('Nazad na prijavu', 'Back to sign in')}
               </button>
             </div>
           </form>
@@ -210,22 +221,22 @@ export default function LoginPage() {
           {mode === 'signup' && (
             <>
               <fieldset className="role-pick">
-                <legend>Ja sam</legend>
+                <legend>{L('Ja sam', 'I am a')}</legend>
                 <label className={role === 'client' ? 'role-option active' : 'role-option'}>
                   <input type="radio" name="role" checked={role === 'client'} onChange={() => setRole('client')} />
-                  <strong>Vežbač</strong>
+                  <strong>{L('Vežbač', 'Client')}</strong>
                 </label>
                 <label className={role === 'trainer' ? 'role-option active' : 'role-option'}>
                   <input type="radio" name="role" checked={role === 'trainer'} onChange={() => setRole('trainer')} />
-                  <strong>Personalni trener</strong>
+                  <strong>{L('Personalni trener', 'Personal trainer')}</strong>
                 </label>
               </fieldset>
               <label className="field">
-                <span>Ime i prezime</span>
+                <span>{L('Ime i prezime', 'Full name')}</span>
                 <input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
               </label>
               <label className="field">
-                <span>Telefon</span>
+                <span>{L('Telefon', 'Phone')}</span>
                 <input className="input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06x xxx xxxx" />
               </label>
             </>
@@ -235,7 +246,7 @@ export default function LoginPage() {
             <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
           </label>
           <label className="field">
-            <span>Lozinka</span>
+            <span>{L('Lozinka', 'Password')}</span>
             <input
               className="input"
               type="password"
@@ -249,16 +260,16 @@ export default function LoginPage() {
           <div className="login-extra">
             <label className="remember-me">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              <span>Zapamti me na ovom uređaju</span>
+              <span>{L('Zapamti me na ovom uređaju', 'Remember me on this device')}</span>
             </label>
             {mode === 'login' && (
               <button type="button" className="link-btn forgot-link" onClick={() => switchMode('forgot')}>
-                Zaboravio si lozinku?
+                {L('Zaboravio si lozinku?', 'Forgot your password?')}
               </button>
             )}
           </div>
           <button className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? 'Sačekaj…' : mode === 'login' ? 'Prijavi se' : 'Napravi nalog'}
+            {busy ? L('Sačekaj…', 'Please wait…') : mode === 'login' ? L('Prijavi se', 'Sign in') : L('Napravi nalog', 'Create account')}
           </button>
         </form>
         )}

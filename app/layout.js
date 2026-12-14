@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import AppNavBar from '@/components/AppNavBar';
 import ChatLauncher from '@/components/ChatLauncher';
 import Cursor from '@/components/Cursor';
+import { LanguageProvider } from '@/lib/i18n';
 
 const manrope = Manrope({ subsets: ['latin', 'latin-ext'], display: 'swap' });
 
@@ -36,12 +37,14 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className={manrope.className}>
-        <Header />
-        <main className="main">{children}</main>
-        <Footer />
-        <AppNavBar />
-        <ChatLauncher />
-        <Cursor />
+        <LanguageProvider>
+          <Header />
+          <main className="main">{children}</main>
+          <Footer />
+          <AppNavBar />
+          <ChatLauncher />
+          <Cursor />
+        </LanguageProvider>
       </body>
     </html>
   );

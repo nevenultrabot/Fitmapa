@@ -8,11 +8,13 @@ import GymCover from './GymCover';
 import GymGallery from './GymGallery';
 import TrainerCard from './TrainerCard';
 import { loadTrainers } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 // Informacije o teretani + lista njenih trenera
 export default function GymDetails({ gym, showPageLink = false, showTrainers = true, actions = null }) {
   const [trainers, setTrainers] = useState(null);
   const [priceOpen, setPriceOpen] = useState(false);
+  const L = useT();
 
   useEffect(() => {
     if (!showTrainers) return;
@@ -28,7 +30,7 @@ export default function GymDetails({ gym, showPageLink = false, showTrainers = t
     <div className="gym-details">
       {showPageLink ? (
         // slika i naziv vode na stranicu teretane
-        <Link href={`/teretane/${gym.id}`} className="gym-hero-link" aria-label={`Otvori stranicu teretane ${gym.name}`}>
+        <Link href={`/teretane/${gym.id}`} className="gym-hero-link" aria-label={L(`Otvori stranicu teretane ${gym.name}`, `Open the page of ${gym.name}`)}>
           <span className="gym-hero-cover">
             <GymCover gym={gym} className="gym-details-cover" />
             <span className="gym-hero-hint">
@@ -58,7 +60,7 @@ export default function GymDetails({ gym, showPageLink = false, showTrainers = t
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Uputstva do teretane
+                {L('Uputstva do teretane', 'Directions to the gym')}
               </a>
             </span>
           </li>
@@ -84,25 +86,25 @@ export default function GymDetails({ gym, showPageLink = false, showTrainers = t
         <div className="gym-actions">
           {gym.price_list_url && (
             <button className="btn btn-primary gym-price-btn" onClick={() => setPriceOpen(true)}>
-              <FiFileText aria-hidden="true" /> Cenovnik
+              <FiFileText aria-hidden="true" /> {L('Cenovnik', 'Price list')}
             </button>
           )}
           {showPageLink && (
             <Link href={`/teretane/${gym.id}`} className="btn gym-page-btn">
-              <FiArrowUpRight aria-hidden="true" /> Stranica teretane
+              <FiArrowUpRight aria-hidden="true" /> {L('Stranica teretane', 'Gym page')}
             </Link>
           )}
           {actions}
         </div>
       )}
-      {priceOpen && <Lightbox src={gym.price_list_url} title={`Cenovnik — ${gym.name}`} onClose={() => setPriceOpen(false)} />}
+      {priceOpen && <Lightbox src={gym.price_list_url} title={`${L('Cenovnik', 'Price list')} — ${gym.name}`} onClose={() => setPriceOpen(false)} />}
 
       {showTrainers && (<>
-      <h2 className="section-title">Personalni treneri {trainers?.length ? `(${trainers.length})` : ''}</h2>
+      <h2 className="section-title">{L('Personalni treneri', 'Personal trainers')} {trainers?.length ? `(${trainers.length})` : ''}</h2>
       {trainers === null ? (
-        <p className="muted">Učitavam…</p>
+        <p className="muted">{L('Učitavam…', 'Loading…')}</p>
       ) : trainers.length === 0 ? (
-        <p className="muted">U ovoj teretani još nema registrovanih trenera.</p>
+        <p className="muted">{L('U ovoj teretani još nema registrovanih trenera.', 'No trainers are registered at this gym yet.')}</p>
       ) : (
         <ul className="trainer-list">
           {trainers.map((t) => (

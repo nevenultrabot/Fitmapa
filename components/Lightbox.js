@@ -3,10 +3,12 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
+import { useT } from '@/lib/i18n';
 
 // Slika preko celog ekrana (npr. cenovnik). Zatvara se klikom pored, na X ili tasterom Esc.
 // onPrev/onNext (opciono) = listanje galerije strelicama i tasterima ← →.
 export default function Lightbox({ src, title, onClose, onPrev = null, onNext = null }) {
+  const L = useT();
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -27,19 +29,19 @@ export default function Lightbox({ src, title, onClose, onPrev = null, onNext = 
       <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
         <div className="lightbox-head">
           <strong>{title}</strong>
-          <button className="lightbox-close" onClick={onClose} aria-label="Zatvori">
+          <button className="lightbox-close" onClick={onClose} aria-label={L('Zatvori', 'Close')}>
             <FiX aria-hidden="true" />
           </button>
         </div>
         <div className="lightbox-body">
           <img src={src} alt={title} />
           {onPrev && (
-            <button className="lightbox-nav prev" onClick={onPrev} aria-label="Prethodna slika">
+            <button className="lightbox-nav prev" onClick={onPrev} aria-label={L('Prethodna slika', 'Previous image')}>
               <FiChevronLeft aria-hidden="true" />
             </button>
           )}
           {onNext && (
-            <button className="lightbox-nav next" onClick={onNext} aria-label="Sledeća slika">
+            <button className="lightbox-nav next" onClick={onNext} aria-label={L('Sledeća slika', 'Next image')}>
               <FiChevronRight aria-hidden="true" />
             </button>
           )}

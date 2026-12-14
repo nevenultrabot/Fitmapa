@@ -12,8 +12,10 @@ import MapView from '@/components/MapView';
 import { getSupabase } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { withGymFields } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 export default function GymPage() {
+  const L = useT();
   const { id } = useParams();
   const { user, profile } = useSession();
   const [gym, setGym] = useState(undefined);
@@ -29,12 +31,12 @@ export default function GymPage() {
     load();
   }, [load]);
 
-  if (gym === undefined) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (gym === undefined) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   if (gym === null)
     return (
       <div className="page">
-        <p>Teretana nije pronađena.</p>
-        <Link href="/teretane" className="btn">Sve teretane</Link>
+        <p>{L('Teretana nije pronađena.', 'Gym not found.')}</p>
+        <Link href="/teretane" className="btn">{L('Sve teretane', 'All gyms')}</Link>
       </div>
     );
 
@@ -65,7 +67,7 @@ export default function GymPage() {
                 actions={
                   canEdit && (
                     <button className="btn" onClick={() => setEditing(true)}>
-                      <FiEdit2 aria-hidden="true" /> Uredi teretanu
+                      <FiEdit2 aria-hidden="true" /> {L('Uredi teretanu', 'Edit gym')}
                     </button>
                   )
                 }
@@ -76,20 +78,22 @@ export default function GymPage() {
           {!editing && (
             <section className="card">
               <h2 className="section-title section-title-lg">
-                Galerija {gym.photos?.length ? <span className="muted small">· {gym.photos.length}</span> : null}
+                {L('Galerija', 'Gallery')} {gym.photos?.length ? <span className="muted small">· {gym.photos.length}</span> : null}
               </h2>
               {gym.photos?.length ? (
                 <GymGallery photos={gym.photos} name={gym.name} />
               ) : (
                 <p className="muted">
-                  {canEdit ? 'Galerija je prazna — dodaj slike preko „Uredi teretanu”.' : 'Teretana još nije dodala slike.'}
+                  {canEdit
+                    ? L('Galerija je prazna — dodaj slike preko „Uredi teretanu”.', 'The gallery is empty — add photos via “Edit gym”.')
+                    : L('Teretana još nije dodala slike.', 'This gym has not added photos yet.')}
                 </p>
               )}
             </section>
           )}
 
           <section className="card">
-            <h2 className="section-title section-title-lg">Treneri</h2>
+            <h2 className="section-title section-title-lg">{L('Treneri', 'Trainers')}</h2>
             <GymTrainers gymId={gym.id} />
           </section>
         </div>

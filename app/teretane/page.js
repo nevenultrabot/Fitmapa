@@ -8,8 +8,10 @@ import GymForm from '@/components/GymForm';
 import { useSession } from '@/lib/useSession';
 import { getSupabase } from '@/lib/supabase';
 import { withGymFields } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 export default function GymsPage() {
+  const L = useT();
   const [gyms, setGyms] = useState(null);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
@@ -34,11 +36,11 @@ export default function GymsPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Teretane u Novom Sadu</h1>
-        <p className="muted">Radno vreme, članarine i personalni treneri na jednom mestu.</p>
+        <h1>{L('Teretane u Novom Sadu', 'Gyms in Novi Sad')}</h1>
+        <p className="muted">{L('Radno vreme, članarine i personalni treneri na jednom mestu.', 'Opening hours, memberships and personal trainers in one place.')}</p>
         {isAdmin && !adding && (
           <button className="btn btn-primary btn-small admin-add-gym" onClick={() => setAdding(true)}>
-            <FiPlus aria-hidden="true" /> Dodaj teretanu
+            <FiPlus aria-hidden="true" /> {L('Dodaj teretanu', 'Add gym')}
           </button>
         )}
       </div>
@@ -60,13 +62,13 @@ export default function GymsPage() {
 
       <label className="search-box">
         <FiSearch aria-hidden="true" />
-        <input placeholder="Pretraži teretane po nazivu ili adresi…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder={L('Pretraži teretane po nazivu ili adresi…', 'Search gyms by name or address…')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
 
       {gyms === null ? (
-        <p className="muted">Učitavam…</p>
+        <p className="muted">{L('Učitavam…', 'Loading…')}</p>
       ) : list.length === 0 ? (
-        <p className="muted">Nema teretana za ovu pretragu.</p>
+        <p className="muted">{L('Nema teretana za ovu pretragu.', 'No gyms match this search.')}</p>
       ) : (
         <div className="gym-grid">
           {list.map((g) => (

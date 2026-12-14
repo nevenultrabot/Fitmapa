@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { formatDateTime, formatTime, dayKey, whatsappLink, viberLink } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 export default function Schedule({ userId, week, onAddClick }) {
+  const L = useT();
   const [slots, setSlots] = useState(null);
   const [message, setMessage] = useState(null);
   const [cancelling, setCancelling] = useState(null); // { booking, slot }
@@ -51,26 +53,26 @@ export default function Schedule({ userId, week, onAddClick }) {
     run(slot.id, () => getSupabase().rpc('set_slot_status', { p_slot_id: slot.id, p_status: status }));
 
   const deleteSlot = (slot) => {
-    if (!window.confirm(`Obrisati termin ${formatDateTime(slot.starts_at)}?`)) return;
-    run(slot.id, () => getSupabase().from('slots').delete().eq('id', slot.id), 'Termin je obrisan.');
+    if (!window.confirm(L(`Obrisati termin ${formatDateTime(slot.starts_at)}?`, `Delete the slot ${formatDateTime(slot.starts_at)}?`))) return;
+    run(slot.id, () => getSupabase().from('slots').delete().eq('id', slot.id), L('Termin je obrisan.', 'Slot deleted.'));
   };
 
   const setDay = (key, status) =>
     run(key, () => getSupabase().rpc('set_day_status', { p_day: key, p_status: status }),
-      status === 'blocked' ? 'Dan je blokiran — zakazani termini su ostali netaknuti.' : 'Dan je ponovo otvoren.');
+      status === 'blocked' ? L('Dan je blokiran — zakazani termini su ostali netaknuti.', 'Day blocked — booked sessions were left untouched.') : L('Dan je ponovo otvoren.', 'Day reopened.'));
 
   const respond = (booking, accept) =>
     run(booking.id, () => getSupabase().rpc('respond_booking', { p_booking_id: booking.id, p_accept: accept }),
-      accept ? 'Zahtev je prihvaćen — trening je potvrđen.' : 'Zahtev je odbijen, termin je ponovo slobodan.');
+      accept ? L('Zahtev je prihvaćen — trening je potvrđen.', 'Request accepted — session confirmed.') : L('Zahtev je odbijen, termin je ponovo slobodan.', 'Request declined, the slot is free again.'));
 
   function confirmCancel(reopen) {
     const { booking } = cancelling;
     setCancelling(null);
     run(booking.id, () => getSupabase().rpc('cancel_booking', { p_booking_id: booking.id, p_reopen: reopen }),
-      'Rezervacija je otkazana. Javi se klijentu da ga obavestiš.');
+      L('Rezervacija je otkazana. Javi se klijentu da ga obavestiš.', 'Booking cancelled. Contact the client to let them know.'));
   }
 
-  if (!week || slots === null) return <p className="muted">Učitavam raspored…</p>;
+  if (!week || slots === null) return <p className="muted">{L('Učitavam raspored…', 'Loading schedule…')}</p>;
 
   const now = Date.now();
   const future = slots.filter((s) => new Date(s.starts_at).getTime() > now);
@@ -83,12 +85,14 @@ export default function Schedule({ userId, week, onAddClick }) {
     <div>
       <div className="week-banner">
         <div>
-          <strong>Raspored za ovu nedelju</strong>
+          <strong>{L('Raspored za ovu nedelju', 'This week’s schedule')}</strong>
           <span className="week-banner-range">{week.range}</span>
         </div>
         <p className="small">
-          U nedelju u 22h počinje nova nedelja. Ako tada nemaš nijedan termin, automatski dobijaš raspored: svaki dan 8–20h,
-          termini od 75 min, u primarnoj teretani. Obriši ili blokiraj dane i sate kad ne radiš.
+          {L(
+            'U nedelju u 22h počinje nova nedelja. Ako tada nemaš nijedan termin, automatski dobijaš raspored: svaki dan 8–20h, termini od 75 min, u primarnoj teretani. Obriši ili blokiraj dane i sate kad ne radiš.',
+            'A new week starts on Sunday at 22:00. If you have no slots then, you automatically get a schedule: every day 8–20h, 75-minute slots, at your primary gym. Delete or block the days and hours you don’t work.'
+          )}
         </p>
       </div>
 
@@ -97,7 +101,9 @@ export default function Schedule({ userId, week, onAddClick }) {
       {requests.length > 0 && (
         <div className="card requests-card">
           <strong>
-            {requests.length === 1 ? 'Imaš 1 zahtev za trening u drugoj teretani' : `Imaš ${requests.length} zahteva za trening u drugoj teretani`}
+            {requests.length === 1
+              ? L('Imaš 1 zahtev za trening u drugoj teretani', 'You have 1 request for a session at another gym')
+              : L(`Imaš ${requests.length} zahteva za trening u drugoj teretani`, `You have ${requests.length} requests for sessions at another gym`)}
           </strong>
           <ul>
             {requests.map((s) => {
@@ -105,12 +111,12 @@ export default function Schedule({ userId, week, onAddClick }) {
               return (
                 <li key={b.id}>
                   <span>
-                    <strong>{b.client?.full_name || 'Klijent'}</strong> · {formatDateTime(s.starts_at)} · {b.place?.name}
-                    <span className="small muted"> (ističe {formatDateTime(b.expires_at)})</span>
+                    <strong>{b.client?.full_name || L('Klijent', 'Client')}</strong> · {formatDateTime(s.starts_at)} · {b.place?.name}
+                    <span className="small muted"> ({L('ističe', 'expires')} {formatDateTime(b.expires_at)})</span>
                   </span>
                   <span className="requests-actions">
-                    <button className="btn btn-small btn-primary" disabled={busyId === b.id} onClick={() => respond(b, true)}>Prihvati</button>
-                    <button className="btn btn-small btn-danger btn-outline" disabled={busyId === b.id} onClick={() => respond(b, false)}>Odbij</button>
+                    <button className="btn btn-small btn-primary" disabled={busyId === b.id} onClick={() => respond(b, true)}>{L('Prihvati', 'Accept')}</button>
+                    <button className="btn btn-small btn-danger btn-outline" disabled={busyId === b.id} onClick={() => respond(b, false)}>{L('Odbij', 'Decline')}</button>
                   </span>
                 </li>
               );
@@ -122,19 +128,19 @@ export default function Schedule({ userId, week, onAddClick }) {
       <div className="stats">
         <div className="stat">
           <span className="stat-num">{booked}</span>
-          <span className="small muted">zakazano</span>
+          <span className="small muted">{L('zakazano', 'booked')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{free}</span>
-          <span className="small muted">slobodno</span>
+          <span className="small muted">{L('slobodno', 'free')}</span>
         </div>
-        <button className="btn btn-primary" onClick={() => onAddClick()}>+ Dodaj termine</button>
+        <button className="btn btn-primary" onClick={() => onAddClick()}>+ {L('Dodaj termine', 'Add time slots')}</button>
       </div>
 
       {slots.length === 0 && (
         <div className="card empty-week">
-          <strong>Još nemaš raspored za ovu nedelju.</strong>
-          <p className="small muted">Klikni „Dodaj termine”: izaberi dane i radno vreme, a termini se prave sami.</p>
+          <strong>{L('Još nemaš raspored za ovu nedelju.', 'You have no schedule for this week yet.')}</strong>
+          <p className="small muted">{L('Klikni „Dodaj termine”: izaberi dane i radno vreme, a termini se prave sami.', 'Click “Add time slots”: choose the days and working hours, and the slots are created automatically.')}</p>
         </div>
       )}
 
@@ -149,7 +155,7 @@ export default function Schedule({ userId, week, onAddClick }) {
             return (
               <div key={day.key} className="day-past">
                 <span className="day-past-name">{day.label}</span>
-                <span className="small muted">{doneCount > 0 ? `${doneCount} odrađenih` : 'prošao'}</span>
+                <span className="small muted">{doneCount > 0 ? L(`${doneCount} odrađenih`, `${doneCount} done`) : L('prošao', 'past')}</span>
               </div>
             );
           }
@@ -159,7 +165,7 @@ export default function Schedule({ userId, week, onAddClick }) {
               <div className="day-card-head">
                 <h3>
                   {day.label}
-                  {day.today && <span className="pill">danas</span>}
+                  {day.today && <span className="pill">{L('danas', 'today')}</span>}
                 </h3>
                 <div className="day-card-actions">
                   {editable.length > 0 && (
@@ -168,17 +174,17 @@ export default function Schedule({ userId, week, onAddClick }) {
                       disabled={busyId === day.key}
                       onClick={() => setDay(day.key, allBlocked ? 'open' : 'blocked')}
                     >
-                      {allBlocked ? 'Otvori ceo dan' : 'Ne radim ovaj dan'}
+                      {allBlocked ? L('Otvori ceo dan', 'Open whole day') : L('Ne radim ovaj dan', 'Not working this day')}
                     </button>
                   )}
                   <button className="btn btn-small btn-ghost" onClick={() => onAddClick(day.iso)}>
-                    + Dodaj
+                    + {L('Dodaj', 'Add')}
                   </button>
                 </div>
               </div>
 
               {items.length === 0 ? (
-                <p className="small muted day-empty">Nema termina — ovaj dan si nedostupan.</p>
+                <p className="small muted day-empty">{L('Nema termina — ovaj dan si nedostupan.', 'No slots — you are unavailable this day.')}</p>
               ) : (
                 <ul className="slot-rows">
                   {items.map((s) => {
@@ -199,8 +205,8 @@ export default function Schedule({ userId, week, onAddClick }) {
                               </span>
                               <div>
                               <strong>
-                                {booking.client?.full_name || 'Klijent'}
-                                {pending && <span className="pill pill-warn">zahtev</span>}
+                                {booking.client?.full_name || L('Klijent', 'Client')}
+                                {pending && <span className="pill pill-warn">{L('zahtev', 'request')}</span>}
                               </strong>
                               {booking.client?.phone && (
                                 <span className="small">
@@ -216,13 +222,13 @@ export default function Schedule({ userId, week, onAddClick }) {
                             </div>
                           ) : (
                             <span className={`status-label ${s.status}`}>
-                              {s.status === 'open' ? 'Slobodan' : s.status === 'blocked' ? 'Blokiran (klijenti ga ne vide)' : 'Zauzet'}
+                              {s.status === 'open' ? L('Slobodan', 'Free') : s.status === 'blocked' ? L('Blokiran (klijenti ga ne vide)', 'Blocked (clients can’t see it)') : L('Zauzet', 'Booked')}
                             </span>
                           )}
                           <span className="small muted">
                             {booking && booking.gym_id && booking.gym_id !== s.gym_id ? (
                               <>
-                                <b>{booking.place?.name}</b> (termin je bio u {s.gyms?.name})
+                                <b>{booking.place?.name}</b> ({L('termin je bio u', 'slot was at')} {s.gyms?.name})
                               </>
                             ) : (
                               s.gyms?.name
@@ -234,10 +240,10 @@ export default function Schedule({ userId, week, onAddClick }) {
                             {pending && (
                               <>
                                 <button className="btn btn-small btn-primary" disabled={busyId === booking.id} onClick={() => respond(booking, true)}>
-                                  Prihvati
+                                  {L('Prihvati', 'Accept')}
                                 </button>
                                 <button className="btn btn-small btn-danger btn-outline" disabled={busyId === booking.id} onClick={() => respond(booking, false)}>
-                                  Odbij
+                                  {L('Odbij', 'Decline')}
                                 </button>
                               </>
                             )}
@@ -247,17 +253,17 @@ export default function Schedule({ userId, week, onAddClick }) {
                                 disabled={busyId === booking.id}
                                 onClick={() => setCancelling({ booking, slot: s })}
                               >
-                                Otkaži
+                                {L('Otkaži', 'Cancel')}
                               </button>
                             )}
                             {s.status === 'open' && (
                               <button className="btn btn-small" disabled={busyId === s.id} onClick={() => setSlot(s, 'blocked')}>
-                                Blokiraj
+                                {L('Blokiraj', 'Block')}
                               </button>
                             )}
                             {s.status === 'blocked' && (
                               <button className="btn btn-small" disabled={busyId === s.id} onClick={() => setSlot(s, 'open')}>
-                                Otvori
+                                {L('Otvori', 'Open')}
                               </button>
                             )}
                             {s.status !== 'booked' && (
@@ -265,7 +271,7 @@ export default function Schedule({ userId, week, onAddClick }) {
                                 className="btn btn-small btn-ghost"
                                 disabled={busyId === s.id}
                                 onClick={() => deleteSlot(s)}
-                                aria-label="Obriši termin"
+                                aria-label={L('Obriši termin', 'Delete slot')}
                               >
                                 ✕
                               </button>
@@ -285,21 +291,21 @@ export default function Schedule({ userId, week, onAddClick }) {
       {cancelling && (
         <div className="modal-backdrop" onClick={() => setCancelling(null)}>
           <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <h2 className="section-title">Otkaži rezervaciju?</h2>
+            <h2 className="section-title">{L('Otkaži rezervaciju?', 'Cancel booking?')}</h2>
             <p>
               <strong>{cancelling.booking.client?.full_name}</strong>
               <br />
               {formatDateTime(cancelling.slot.starts_at)}
             </p>
-            <p className="small muted">Klijent će u aplikaciji videti da si otkazao. Preporuka: javi mu se i porukom.</p>
+            <p className="small muted">{L('Klijent će u aplikaciji videti da si otkazao. Preporuka: javi mu se i porukom.', 'The client will see in the app that you cancelled. Tip: send them a message too.')}</p>
             <div className="modal-actions column">
               <button className="btn btn-danger" onClick={() => confirmCancel(true)}>
-                Otkaži i oslobodi termin za druge
+                {L('Otkaži i oslobodi termin za druge', 'Cancel and free the slot for others')}
               </button>
               <button className="btn btn-danger btn-outline" onClick={() => confirmCancel(false)}>
-                Otkaži i blokiraj termin
+                {L('Otkaži i blokiraj termin', 'Cancel and block the slot')}
               </button>
-              <button className="btn" onClick={() => setCancelling(null)}>Ne, vrati se</button>
+              <button className="btn" onClick={() => setCancelling(null)}>{L('Ne, vrati se', 'No, go back')}</button>
             </div>
           </div>
         </div>

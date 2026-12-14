@@ -2616,3 +2616,21 @@ html.theme-guest[data-brand] .hs-hero::after { opacity: 1; }
   .nav-pages { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin-left: 0; gap: 6px; }
   .nav-account { margin-left: auto; }
 }
+
+/* prekidač jezika SR | EN u zaglavlju (na telefonu u ☰ meniju) */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px; margin-right: 8px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05);
+}
+.lang-switch button {
+  min-width: 34px; height: 28px; padding: 0 8px; border: 0; border-radius: 999px; background: none;
+  color: rgba(255, 255, 255, 0.6); font: inherit; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.lang-switch button:hover { color: #fff; }
+.lang-switch button.on { background: var(--accent); color: var(--on-accent); }
+html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
+@media (max-width: 720px) {
+  .nav-account .lang-switch { margin: 6px 0 10px; }
+  .lang-switch button { height: 34px; min-width: 48px; font-size: 0.85rem; }
+}

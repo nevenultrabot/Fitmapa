@@ -16,6 +16,7 @@ import GymBrowse from './GymBrowse';
 import Guide from './Guide';
 import { useSession } from '@/lib/useSession';
 import { StickFlex, StickScale, StickWalk } from './Stickmen';
+import { tr, useT } from '@/lib/i18n';
 
 /* ---------------------------------------------------------------------
    Početna stranica
@@ -32,9 +33,9 @@ import { StickFlex, StickScale, StickWalk } from './Stickmen';
 const SEEN_KEY = 'fitmapa-intro';
 const LOGO_MS = 2500; // logo se zavrti, pa brend klizne gore
 const MESSAGES = [
-  { word: 'smršaš?', Stick: StickScale },
-  { word: 'ojačaš?', Stick: StickFlex },
-  { word: 'konačno kreneš?', Stick: StickWalk },
+  { word: ['smršaš?', 'lose weight?'], Stick: StickScale },
+  { word: ['ojačaš?', 'get stronger?'], Stick: StickFlex },
+  { word: ['konačno kreneš?', 'finally start?'], Stick: StickWalk },
 ];
 const TYPE_MS = 75;
 const DELETE_MS = 40;
@@ -42,14 +43,27 @@ const HOLD_MS = 1500;
 const HEADER_PX = 56;
 
 const STEPS = [
-  { Icon: FiMapPin, title: 'Izaberi teretanu', text: 'Pronađi teretanu na mapi — blizu kuće, posla ili fakulteta.' },
-  { Icon: FiUser, title: 'Izaberi trenera', text: 'Pogledaj profile, specijalnosti i cene trenera koji tu rade.' },
-  { Icon: FiCalendar, title: 'Zakaži termin', text: 'Klikni na slobodan termin i dođi — plaćaš na licu mesta.' },
+  {
+    Icon: FiMapPin,
+    title: ['Izaberi teretanu', 'Pick a gym'],
+    text: ['Pronađi teretanu na mapi — blizu kuće, posla ili fakulteta.', 'Find a gym on the map — near home, work or university.'],
+  },
+  {
+    Icon: FiUser,
+    title: ['Izaberi trenera', 'Pick a trainer'],
+    text: ['Pogledaj profile, specijalnosti i cene trenera koji tu rade.', 'Browse the profiles, specialties and prices of the trainers who work there.'],
+  },
+  {
+    Icon: FiCalendar,
+    title: ['Zakaži termin', 'Book a session'],
+    text: ['Klikni na slobodan termin i dođi — plaćaš na licu mesta.', 'Tap a free time slot and show up — you pay on site.'],
+  },
 ];
 const STEPS_TOTAL_MS = 7800; // mora da se slaže sa CSS-om koraka
 
 export default function Intro() {
   const { user, profile } = useSession();
+  const L = useT();
   const [phase, setPhase] = useState(null); // logo | welcome
   const [instant, setInstant] = useState(false); // već viđeno u ovoj sesiji → bez animacija
   // sekcija sa animacijama (2.): false = još nije na ekranu, true = animacije teku
@@ -160,7 +174,7 @@ export default function Intro() {
         </div>
         {phase === 'welcome' && (
           <div className="home-intro-foot">
-            <button className="home-arrow" onClick={goAnim} aria-label="Nastavi dole">
+            <button className="home-arrow" onClick={goAnim} aria-label={L('Nastavi dole', 'Scroll down')}>
               <FiChevronDown aria-hidden="true" />
             </button>
           </div>
@@ -172,16 +186,18 @@ export default function Intro() {
 
       {/* 3. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima u krug;
              telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}
-      <section className="home-intro hs-anim" ref={animRef} aria-label="Kako do prvog treninga">
+      <section className="home-intro hs-anim" ref={animRef} aria-label={L('Kako do prvog treninga', 'How to get your first session')}>
         <div className="hs-anim-inner">
           <header className="hs-anim-head">
             <h2 className="onb-title">
-              Put ka <span className="onb-accent">preokretu</span> nikad nije bio dostupniji.
+              {L('Put ka', 'The road to')} <span className="onb-accent">{L('preokretu', 'a turnaround')}</span>{' '}
+              {L('nikad nije bio dostupniji.', 'has never been easier.')}
             </h2>
             <p className="onb-sub show">
-              Spojili smo teretane i personalne trenere na jednoj mapi.
+              {L('Spojili smo teretane i personalne trenere na jednoj mapi.', 'We brought gyms and personal trainers together on one map.')}
               <br />
-              Ti samo izabereš — <strong>prvi trening zakazuješ za 5 minuta.</strong>
+              {L('Ti samo izabereš —', 'You just choose —')}{' '}
+              <strong>{L('prvi trening zakazuješ za 5 minuta.', 'your first session is booked in 5 minutes.')}</strong>
             </p>
           </header>
 
@@ -200,14 +216,14 @@ export default function Intro() {
 
           <div className={`onb-cta hs-anim-cta ${stepsDone ? 'show' : ''}`}>
             <button className="onb-cta-btn" onClick={goMap} tabIndex={stepsDone ? 0 : -1}>
-              Zakažite svoj prvi trening <FiArrowRight aria-hidden="true" />
+              {L('Zakažite svoj prvi trening', 'Book your first session')} <FiArrowRight aria-hidden="true" />
             </button>
           </div>
         </div>
       </section>
 
       {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
-      <section className="home-map" ref={mapRef} aria-label="Mapa teretana">
+      <section className="home-map" ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
       {/* telefon: pretraga i slajder teretana ispod mape */}
@@ -226,19 +242,20 @@ function setBrand(b) {
 
 /* Uvod posle logoa: dve kartice (vežbači i treneri) + Registruj se */
 const FOR_CLIENTS = [
-  'Profili trenera sa iskustvom, specijalnostima i cenom',
-  'Slobodni termini uživo — zakazuješ bez poziva i čekanja',
-  'Obaveštenje odmah ako trener otkaže trening',
-  'Plaćaš na licu mesta, ništa unapred',
+  ['Profili trenera sa iskustvom, specijalnostima i cenom', 'Trainer profiles with experience, specialties and prices'],
+  ['Slobodni termini uživo — zakazuješ bez poziva i čekanja', 'Live free slots — book without calls or waiting'],
+  ['Obaveštenje odmah ako trener otkaže trening', 'Instant notice if your trainer cancels'],
+  ['Plaćaš na licu mesta, ništa unapred', 'Pay on site, nothing up front'],
 ];
 const FOR_TRAINERS = [
-  'Raspored za celu nedelju na jedan klik',
-  'Klijenti sami zakazuju — bez poruka i dogovaranja',
-  'Obaveštenje za svaki novi ili otkazan trening',
-  'Spisak vežbača i istorija treninga uvek pri ruci',
+  ['Raspored za celu nedelju na jedan klik', 'Your whole week’s schedule in one click'],
+  ['Klijenti sami zakazuju — bez poruka i dogovaranja', 'Clients book themselves — no messages or back-and-forth'],
+  ['Obaveštenje za svaki novi ili otkazan trening', 'A notification for every new or cancelled session'],
+  ['Spisak vežbača i istorija treninga uvek pri ruci', 'Your client list and session history always at hand'],
 ];
 
 function Welcome({ phase, instant, user, profile, onFind }) {
+  const L = useT();
   const isTrainer = profile?.role === 'trainer';
   const logo = phase === 'logo';
   const brandRef = useRef(null);
@@ -276,34 +293,39 @@ function Welcome({ phase, instant, user, profile, onFind }) {
           <span className="hs-brand-word">
             Fit<span className="logo-word-accent">Mapa</span>
           </span>
-          <span className="hs-brand-tag">Teretane i treneri Novog Sada na jednoj mapi</span>
+          <span className="hs-brand-tag">{L('Teretane i treneri Novog Sada na jednoj mapi', 'Novi Sad gyms and trainers on one map')}</span>
         </div>
         <h1 className="hs-intro-title">
-          Spajamo vežbače i personalne trenere <span className="onb-accent">na jednoj mapi.</span>
+          {L('Spajamo vežbače i personalne trenere', 'We connect clients and personal trainers')}{' '}
+          <span className="onb-accent">{L('na jednoj mapi.', 'on one map.')}</span>
         </h1>
         <p className="hs-intro-text">
-          FitMapa je platforma iz Novog Sada koja na jednom mestu okuplja teretane i personalne trenere. Vežbačima
-          pomažemo da brzo pronađu trenera po svojoj meri i zakažu trening bez poziva i dopisivanja, a trenerima
-          dajemo jednostavan alat za raspored i klijente — da manje vremena troše na dogovaranje, a više na treninge.
+          {L(
+            'FitMapa je platforma iz Novog Sada koja na jednom mestu okuplja teretane i personalne trenere. Vežbačima pomažemo da brzo pronađu trenera po svojoj meri i zakažu trening bez poziva i dopisivanja, a trenerima dajemo jednostavan alat za raspored i klijente — da manje vremena troše na dogovaranje, a više na treninge.',
+            'FitMapa is a Novi Sad platform that brings gyms and personal trainers together in one place. We help clients quickly find the right trainer and book a session without calls or messaging, and we give trainers a simple tool for their schedule and clients — so they spend less time arranging and more time training.'
+          )}
         </p>
       </header>
 
       <div className="hs-cards">
         <article className="hs-card hs-card-client" onMouseEnter={() => setBrand('client')} onMouseLeave={() => setBrand(null)}>
           <span className="hs-card-eyebrow">
-            <FiUser aria-hidden="true" /> Za vežbače
+            <FiUser aria-hidden="true" /> {L('Za vežbače', 'For clients')}
           </span>
           <h2>
-            Tvoj trener je <span className="onb-accent">bliže nego što misliš</span>
+            {L('Tvoj trener je', 'Your trainer is')}{' '}
+            <span className="onb-accent">{L('bliže nego što misliš', 'closer than you think')}</span>
           </h2>
           <p>
-            Pogledaj personalne trenere u najbližoj ili omiljenoj teretani, uporedi ih i zakaži prvi trening u par
-            klikova.
+            {L(
+              'Pogledaj personalne trenere u najbližoj ili omiljenoj teretani, uporedi ih i zakaži prvi trening u par klikova.',
+              'See the personal trainers at your nearest or favourite gym, compare them and book your first session in a few taps.'
+            )}
           </p>
           <ul>
             {FOR_CLIENTS.map((t) => (
-              <li key={t}>
-                <FiCheck aria-hidden="true" /> {t}
+              <li key={t[0]}>
+                <FiCheck aria-hidden="true" /> {L(...t)}
               </li>
             ))}
           </ul>
@@ -311,19 +333,21 @@ function Welcome({ phase, instant, user, profile, onFind }) {
 
         <article className="hs-card hs-card-trainer" onMouseEnter={() => setBrand('trainer')} onMouseLeave={() => setBrand(null)}>
           <span className="hs-card-eyebrow">
-            <FiCalendar aria-hidden="true" /> Za trenere
+            <FiCalendar aria-hidden="true" /> {L('Za trenere', 'For trainers')}
           </span>
           <h2>
-            Manje dogovaranja, <span className="onb-accent">više treninga</span>
+            {L('Manje dogovaranja,', 'Less arranging,')} <span className="onb-accent">{L('više treninga', 'more training')}</span>
           </h2>
           <p>
-            Prebaci sve svoje klijente na FitMapu i uštedi sate dogovaranja — raspored napraviš jednom, a klijenti sami
-            biraju slobodan termin.
+            {L(
+              'Prebaci sve svoje klijente na FitMapu i uštedi sate dogovaranja — raspored napraviš jednom, a klijenti sami biraju slobodan termin.',
+              'Move all your clients to FitMapa and save hours of arranging — set your schedule once and clients pick a free slot themselves.'
+            )}
           </p>
           <ul>
             {FOR_TRAINERS.map((t) => (
-              <li key={t}>
-                <FiCheck aria-hidden="true" /> {t}
+              <li key={t[0]}>
+                <FiCheck aria-hidden="true" /> {L(...t)}
               </li>
             ))}
           </ul>
@@ -334,19 +358,19 @@ function Welcome({ phase, instant, user, profile, onFind }) {
         {!user ? (
           <>
             <Link href="/prijava?registracija=1" className="onb-cta-btn">
-              Registruj se besplatno <FiArrowRight aria-hidden="true" />
+              {L('Registruj se besplatno', 'Sign up for free')} <FiArrowRight aria-hidden="true" />
             </Link>
             <span className="hs-welcome-login">
-              Već imaš nalog? <Link href="/prijava">Prijavi se</Link>
+              {L('Već imaš nalog?', 'Already have an account?')} <Link href="/prijava">{L('Prijavi se', 'Sign in')}</Link>
             </span>
           </>
         ) : isTrainer ? (
           <Link href="/panel" className="onb-cta-btn">
-            Otvori moj panel <FiArrowRight aria-hidden="true" />
+            {L('Otvori moj panel', 'Open my dashboard')} <FiArrowRight aria-hidden="true" />
           </Link>
         ) : (
           <button className="onb-cta-btn" onClick={onFind}>
-            Pronađi svog trenera <FiArrowRight aria-hidden="true" />
+            {L('Pronađi svog trenera', 'Find your trainer')} <FiArrowRight aria-hidden="true" />
           </button>
         )}
       </div>
@@ -356,6 +380,7 @@ function Welcome({ phase, instant, user, profile, onFind }) {
 
 /* „Želiš da smršaš? / ojačaš? / konačno kreneš?” — kuca se u krug bez prestanka, stickman prati poruku */
 function WishLoop() {
+  const L = useT();
   const [msg, setMsg] = useState(0);
   const [word, setWord] = useState('');
 
@@ -367,7 +392,7 @@ function WishLoop() {
       await wait(500);
       for (let m = 0; !cancelled; m = (m + 1) % MESSAGES.length) {
         setMsg(m);
-        const text = MESSAGES[m].word;
+        const text = tr(...MESSAGES[m].word); // jezik u trenutku kucanja
         for (let i = 1; i <= text.length; i++) {
           if (cancelled) return;
           setWord(text.slice(0, i));
@@ -391,7 +416,7 @@ function WishLoop() {
   return (
     <div className="hs-wish">
       <p className="onb-title hs-wish-title">
-        <span className="onb-prefix">Želiš da</span>{' '}
+        <span className="onb-prefix">{L('Želiš da', 'Want to')}</span>{' '}
         <span className="onb-typed">
           {word}
           <span className="onb-caret" aria-hidden="true" />
@@ -463,6 +488,7 @@ function connector(a, b, wrap) {
 }
 
 function Steps({ instant, onDone }) {
+  const L = useT();
   const wrapRef = useRef(null);
   const c1 = useRef(null);
   const c2 = useRef(null);
@@ -515,15 +541,17 @@ function Steps({ instant, onDone }) {
       )}
 
       {STEPS.map(({ Icon, title, text }, i) => (
-        <article key={title} ref={refs[i]} className={`onb-step onb-step-${i + 1}`}>
+        <article key={title[0]} ref={refs[i]} className={`onb-step onb-step-${i + 1}`}>
           <div className="onb-step-card">
             <span className="onb-step-icon">
               <Icon aria-hidden="true" />
             </span>
             <div>
-              <span className="onb-step-num">Korak {i + 1}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <span className="onb-step-num">
+                {L('Korak', 'Step')} {i + 1}
+              </span>
+              <h3>{L(...title)}</h3>
+              <p>{L(...text)}</p>
             </div>
           </div>
         </article>

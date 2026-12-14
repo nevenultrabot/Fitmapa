@@ -8,9 +8,11 @@ import Avatar from '@/components/Avatar';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { formatDate } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 // Administracija: odobravanje novih trenera i teretana (vidi je samo administrator)
 export default function AdminPage() {
+  const L = useT();
   const router = useRouter();
   const { loading, user, profile } = useSession();
   const [trainers, setTrainers] = useState(null);
@@ -41,18 +43,20 @@ export default function AdminPage() {
 
   const approveTrainer = (t, yes) =>
     run(t.id, () => getSupabase().rpc('approve_trainer', { p_trainer_id: t.id, p_approve: yes }),
-      yes ? `${t.full_name || 'Trener'} je odobren i sada je vidljiv klijentima.` : `${t.full_name || 'Trener'} više nije vidljiv klijentima.`);
+      yes
+        ? L(`${t.full_name || 'Trener'} je odobren i sada je vidljiv klijentima.`, `${t.full_name || 'Trainer'} is approved and now visible to clients.`)
+        : L(`${t.full_name || 'Trener'} više nije vidljiv klijentima.`, `${t.full_name || 'Trainer'} is no longer visible to clients.`));
 
-  if (loading || !user || !profile) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (loading || !user || !profile) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   if (!profile.is_admin) {
     return (
       <div className="page narrow">
-        <p>Ova stranica je samo za administratora.</p>
-        <Link href="/" className="btn">Početna</Link>
+        <p>{L('Ova stranica je samo za administratora.', 'This page is for the administrator only.')}</p>
+        <Link href="/" className="btn">{L('Početna', 'Home')}</Link>
       </div>
     );
   }
-  if (trainers === null) return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (trainers === null) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
 
   const pending = trainers.filter((t) => !t.is_approved && t.is_published);
   const drafts = trainers.filter((t) => !t.is_approved && !t.is_published);
@@ -61,40 +65,41 @@ export default function AdminPage() {
 
   return (
     <div className="page admin-page">
-      <h1>Administracija</h1>
+      <h1>{L('Administracija', 'Admin')}</h1>
       <p className="small muted">
-        Novi treneri su vidljivi klijentima tek kad ih odobriš.
+        {L('Novi treneri su vidljivi klijentima tek kad ih odobriš.', 'New trainers become visible to clients only once you approve them.')}
       </p>
       {message && <p className={`alert alert-${message.type}`} onClick={() => setMessage(null)}>{message.text}</p>}
 
       <div className="tabs tabs-wide">
         <button className={filter === 'pending' ? 'tab active' : 'tab'} onClick={() => setFilter('pending')}>
-          Čekaju odobrenje{pending.length > 0 && <span className="tab-badge">{pending.length}</span>}
+          {L('Čekaju odobrenje', 'Awaiting approval')}
+          {pending.length > 0 && <span className="tab-badge">{pending.length}</span>}
         </button>
         <button className={filter === 'drafts' ? 'tab active' : 'tab'} onClick={() => setFilter('drafts')}>
-          U pripremi · {drafts.length}
+          {L('U pripremi', 'Drafts')} · {drafts.length}
         </button>
         <button className={filter === 'approved' ? 'tab active' : 'tab'} onClick={() => setFilter('approved')}>
-          Odobreni · {approved.length}
+          {L('Odobreni', 'Approved')} · {approved.length}
         </button>
       </div>
 
       {filter === 'drafts' && (
-        <p className="small muted">Treneri koji još sređuju profil i nisu uključili „Profil je javan”. Možeš ih odobriti i unapred.</p>
+        <p className="small muted">{L('Treneri koji još sređuju profil i nisu uključili „Profil je javan”. Možeš ih odobriti i unapred.', 'Trainers still setting up their profile who haven’t turned on “Profile is public”. You can approve them in advance.')}</p>
       )}
 
       {shown.length === 0 ? (
-        <p className="muted">{filter === 'pending' ? 'Nema trenera koji čekaju odobrenje. 🎉' : 'Nema nikoga ovde.'}</p>
+        <p className="muted">{filter === 'pending' ? L('Nema trenera koji čekaju odobrenje. 🎉', 'No trainers awaiting approval. 🎉') : L('Nema nikoga ovde.', 'Nobody here.')}</p>
       ) : (
         <ul className="admin-list">
           {shown.map((t) => (
             <li key={t.id} className="card admin-trainer">
               <Avatar url={t.avatar_url} name={t.full_name} size="md" />
               <div className="admin-trainer-info">
-                <strong>{t.full_name || 'Bez imena'}</strong>
+                <strong>{t.full_name || L('Bez imena', 'No name')}</strong>
                 <span className="small muted">
-                  Registrovan {formatDate(t.created_at)}
-                  {t.gyms?.length > 0 ? ` · ${t.gyms.join(', ')}` : ' · nije izabrao teretanu'}
+                  {L('Registrovan', 'Registered')} {formatDate(t.created_at)}
+                  {t.gyms?.length > 0 ? ` · ${t.gyms.join(', ')}` : ` · ${L('nije izabrao teretanu', 'no gym selected')}`}
                 </span>
                 <span className="admin-contact small">
                   {t.email && (
@@ -108,15 +113,15 @@ export default function AdminPage() {
               </div>
               <div className="admin-actions">
                 <Link href={`/trener/${t.id}`} className="btn btn-small" target="_blank">
-                  <FiExternalLink aria-hidden="true" /> Profil
+                  <FiExternalLink aria-hidden="true" /> {L('Profil', 'Profile')}
                 </Link>
                 {t.is_approved ? (
                   <button className="btn btn-small btn-danger btn-outline" disabled={busy === t.id} onClick={() => approveTrainer(t, false)}>
-                    <FiX aria-hidden="true" /> Skloni
+                    <FiX aria-hidden="true" /> {L('Skloni', 'Hide')}
                   </button>
                 ) : (
                   <button className="btn btn-small btn-primary" disabled={busy === t.id} onClick={() => approveTrainer(t, true)}>
-                    <FiCheck aria-hidden="true" /> Odobri
+                    <FiCheck aria-hidden="true" /> {L('Odobri', 'Approve')}
                   </button>
                 )}
               </div>
@@ -125,10 +130,11 @@ export default function AdminPage() {
         </ul>
       )}
 
-      <h2 className="section-title admin-gyms-title">Teretane</h2>
+      <h2 className="section-title admin-gyms-title">{L('Teretane', 'Gyms')}</h2>
       <p className="small muted">
-        Teretane dodaješ samo ti: <Link href="/teretane">Teretane → „Dodaj teretanu”</Link>. Izmene radiš na stranici svake
-        teretane, dugmetom „Uredi teretanu”.
+        {L('Teretane dodaješ samo ti:', 'Only you add gyms:')}{' '}
+        <Link href="/teretane">{L('Teretane → „Dodaj teretanu”', 'Gyms → “Add gym”')}</Link>.{' '}
+        {L('Izmene radiš na stranici svake teretane, dugmetom „Uredi teretanu”.', 'Edit them on each gym’s page with the “Edit gym” button.')}
       </p>
     </div>
   );

@@ -7,9 +7,11 @@ import { FiEdit3, FiClock, FiBookmark } from 'react-icons/fi';
 import Avatar from '@/components/Avatar';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
+import { useT } from '@/lib/i18n';
 
 // Moj profil (vežbač): ime i telefon, moji treneri, brzi linkovi. Trener ide na svoj javni profil.
 export default function MyProfilePage() {
+  const L = useT();
   const router = useRouter();
   const { loading, user, profile } = useSession();
   const [trainers, setTrainers] = useState([]);
@@ -53,12 +55,12 @@ export default function MyProfilePage() {
     setSaving(false);
     if (error) setMessage({ type: 'error', text: errorMessage(error) });
     else {
-      setMessage({ type: 'ok', text: 'Sačuvano.' });
+      setMessage({ type: 'ok', text: L('Sačuvano.', 'Saved.') });
       setEditing(false);
     }
   }
 
-  if (loading || !user || !profile || profile.role === 'trainer') return <div className="page"><p className="muted">Učitavam…</p></div>;
+  if (loading || !user || !profile || profile.role === 'trainer') return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
 
   const name = form.full_name || profile.full_name || user.email;
   const accepted = trainers.filter((t) => t.status === 'accepted');
@@ -73,13 +75,13 @@ export default function MyProfilePage() {
             <p className="muted small">{user.email}{profile.phone ? ` · ${profile.phone}` : ''}</p>
             <div className="owner-actions">
               <button className="btn btn-small btn-primary" onClick={() => setEditing((v) => !v)}>
-                <FiEdit3 aria-hidden="true" /> Uredi profil
+                <FiEdit3 aria-hidden="true" /> {L('Uredi profil', 'Edit profile')}
               </button>
               <Link href="/istorija" className="btn btn-small">
-                <FiClock aria-hidden="true" /> Istorija treninga
+                <FiClock aria-hidden="true" /> {L('Istorija treninga', 'Session history')}
               </Link>
               <Link href="/moji-termini" className="btn btn-small">
-                <FiBookmark aria-hidden="true" /> Moji termini
+                <FiBookmark aria-hidden="true" /> {L('Moji termini', 'My sessions')}
               </Link>
             </div>
           </div>
@@ -88,11 +90,11 @@ export default function MyProfilePage() {
         <div className="hero2-stats">
           <div>
             <strong>{count ?? '—'}</strong>
-            <span>odrađenih treninga</span>
+            <span>{L('odrađenih treninga', 'completed sessions')}</span>
           </div>
           <div>
             <strong>{accepted.length}</strong>
-            <span>{accepted.length === 1 ? 'trener' : 'trenera'}</span>
+            <span>{accepted.length === 1 ? L('trener', 'trainer') : L('trenera', 'trainers')}</span>
           </div>
         </div>
 
@@ -101,27 +103,30 @@ export default function MyProfilePage() {
         {editing && (
           <form className="profile-edit-form" onSubmit={save}>
             <label className="field">
-              <span>Ime i prezime</span>
+              <span>{L('Ime i prezime', 'Full name')}</span>
               <input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} required />
             </label>
             <label className="field">
-              <span>Telefon <span className="field-opt">vidi ga samo tvoj trener</span></span>
+              <span>{L('Telefon', 'Phone')} <span className="field-opt">{L('vidi ga samo tvoj trener', 'only your trainer sees it')}</span></span>
               <input className="input" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="06x xxx xxxx" />
             </label>
             <div className="modal-actions">
-              <button className="btn btn-primary" disabled={saving}>{saving ? 'Čuvam…' : 'Sačuvaj'}</button>
-              <button type="button" className="btn" onClick={() => setEditing(false)}>Odustani</button>
+              <button className="btn btn-primary" disabled={saving}>{saving ? L('Čuvam…', 'Saving…') : L('Sačuvaj', 'Save')}</button>
+              <button type="button" className="btn" onClick={() => setEditing(false)}>{L('Odustani', 'Cancel')}</button>
             </div>
           </form>
         )}
       </section>
 
       <section className="card my-trainers">
-        <h2 className="section-title">Moji treneri</h2>
+        <h2 className="section-title">{L('Moji treneri', 'My trainers')}</h2>
         {trainers.length === 0 ? (
           <p className="small muted">
-            Još nemaš trenera. Dodaj ga sa njegovog profila ili zakaži trening — posle prvog treninga postaje tvoj trener
-            automatski. <Link href="/treneri">Pogledaj trenere →</Link>
+            {L(
+              'Još nemaš trenera. Dodaj ga sa njegovog profila ili zakaži trening — posle prvog treninga postaje tvoj trener automatski.',
+              'You have no trainer yet. Add one from their profile or book a session — after the first session they become your trainer automatically.'
+            )}{' '}
+            <Link href="/treneri">{L('Pogledaj trenere →', 'Browse trainers →')}</Link>
           </p>
         ) : (
           <ul>
@@ -132,7 +137,7 @@ export default function MyProfilePage() {
                   <Link href={`/trener/${t.trainer_id}`}>
                     <Avatar url={t.trainers?.avatar_url} name={n} size="sm" />
                     <span>{n}</span>
-                    {t.status === 'pending' && <span className="pill pill-warn">čeka potvrdu</span>}
+                    {t.status === 'pending' && <span className="pill pill-warn">{L('čeka potvrdu', 'awaiting confirmation')}</span>}
                   </Link>
                 </li>
               );

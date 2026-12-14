@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiChevronDown, FiX, FiCheck, FiAlertCircle } from 'react-icons/fi';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { formatDate, formatDateTime, formatDayShort, formatTime, monthKey, monthLabel, whatsappLink } from '@/lib/format';
+import { useT } from '@/lib/i18n';
 
 // Panel → Vežbači.
 // Levo: zahtevi + vežbači (klik na vežbača otvara njegove prethodne treninge).
@@ -12,30 +13,32 @@ import { formatDate, formatDateTime, formatDayShort, formatTime, monthKey, month
 // Klik na trening (levo ili desno) → oznaka Plaćeno (zeleno) / Duguje (crveno).
 // Oznake vidi samo trener (tabela booking_payments).
 
-const PAY_LABEL = { paid: 'Plaćeno', unpaid: 'Duguje' };
+const PAY_LABEL = { paid: ['Plaćeno', 'Paid'], unpaid: ['Duguje', 'Owes'] };
 
 function PayBadge({ status }) {
-  if (!status) return <span className="pay-badge pay-empty">Označi</span>;
+  const L = useT();
+  if (!status) return <span className="pay-badge pay-empty">{L('Označi', 'Mark')}</span>;
   return (
     <span className={`pay-badge pay-${status}`}>
       {status === 'paid' ? <FiCheck aria-hidden="true" /> : <FiAlertCircle aria-hidden="true" />}
-      {PAY_LABEL[status]}
+      {L(...PAY_LABEL[status])}
     </span>
   );
 }
 
 function PayPicker({ status, onPick }) {
+  const L = useT();
   return (
     <div className="pay-pick" onClick={(e) => e.stopPropagation()}>
       <button type="button" className={`pay-opt pay-paid${status === 'paid' ? ' on' : ''}`} onClick={() => onPick('paid')}>
-        <FiCheck aria-hidden="true" /> Plaćeno
+        <FiCheck aria-hidden="true" /> {L('Plaćeno', 'Paid')}
       </button>
       <button type="button" className={`pay-opt pay-unpaid${status === 'unpaid' ? ' on' : ''}`} onClick={() => onPick('unpaid')}>
-        <FiAlertCircle aria-hidden="true" /> Duguje
+        <FiAlertCircle aria-hidden="true" /> {L('Duguje', 'Owes')}
       </button>
       {status && (
         <button type="button" className="pay-opt pay-clear" onClick={() => onPick(null)}>
-          Bez oznake
+          {L('Bez oznake', 'No mark')}
         </button>
       )}
     </div>
@@ -61,6 +64,7 @@ function rowProps(id, selected, setSelected) {
 }
 
 export default function Clients({ userId, onCountChange }) {
+  const L = useT();
   const [requests, setRequests] = useState(null);
   const [list, setList] = useState([]);
   const [trainings, setTrainings] = useState([]);
@@ -94,7 +98,7 @@ export default function Clients({ userId, onCountChange }) {
         .map((b) => ({
           id: b.id,
           clientId: b.client_id,
-          name: b.client?.full_name || 'Vežbač',
+          name: b.client?.full_name || L('Vežbač', 'Client'),
           start: b.slots.starts_at,
           end: b.slots.ends_at,
           gym: b.place?.name || b.slots.gyms?.name || '',
@@ -161,14 +165,14 @@ export default function Clients({ userId, onCountChange }) {
 
   const respond = (c, accept) =>
     run(c.client_id, () => getSupabase().rpc('respond_client', { p_client_id: c.client_id, p_accept: accept }),
-      accept ? `${c.full_name} je sada tvoj vežbač.` : 'Zahtev je odbijen.');
+      accept ? L(`${c.full_name} je sada tvoj vežbač.`, `${c.full_name} is now your client.`) : L('Zahtev je odbijen.', 'Request declined.'));
 
   const remove = (c) => {
-    if (!window.confirm(`Ukloniti ${c.full_name} iz vežbača?`)) return;
+    if (!window.confirm(L(`Ukloniti ${c.full_name} iz vežbača?`, `Remove ${c.full_name} from your clients?`))) return;
     run(c.client_id, () => getSupabase().rpc('remove_trainer_client', { p_other: c.client_id }), 'Uklonjeno.');
   };
 
-  if (requests === null) return <p className="muted">Učitavam…</p>;
+  if (requests === null) return <p className="muted">{L('Učitavam…', 'Loading…')}</p>;
 
   return (
     <div className="clients-panel">
@@ -179,7 +183,7 @@ export default function Clients({ userId, onCountChange }) {
         <div className="clients-col">
           {requests.length > 0 && (
             <section className="card">
-              <h2 className="section-title">Zahtevi <span className="pill">{requests.length}</span></h2>
+              <h2 className="section-title">{L('Zahtevi', 'Requests')} <span className="pill">{requests.length}</span></h2>
               <ul className="client-rows">
                 {requests.map((c) => (
                   <li key={c.client_id}>
@@ -187,7 +191,7 @@ export default function Clients({ userId, onCountChange }) {
                     <span className="client-rows-text">
                       <strong>{c.full_name}</strong>
                       <span className="small muted">
-                        zahtev {formatDateTime(c.created_at)}
+                        {L('zahtev', 'request')} {formatDateTime(c.created_at)}
                         {c.phone && (
                           <>
                             {' · '}
@@ -197,8 +201,8 @@ export default function Clients({ userId, onCountChange }) {
                       </span>
                     </span>
                     <span className="requests-actions">
-                      <button className="btn btn-small btn-primary" disabled={busy === c.client_id} onClick={() => respond(c, true)}>Prihvati</button>
-                      <button className="btn btn-small btn-danger btn-outline" disabled={busy === c.client_id} onClick={() => respond(c, false)}>Odbij</button>
+                      <button className="btn btn-small btn-primary" disabled={busy === c.client_id} onClick={() => respond(c, true)}>{L('Prihvati', 'Accept')}</button>
+                      <button className="btn btn-small btn-danger btn-outline" disabled={busy === c.client_id} onClick={() => respond(c, false)}>{L('Odbij', 'Decline')}</button>
                     </span>
                   </li>
                 ))}
@@ -207,10 +211,13 @@ export default function Clients({ userId, onCountChange }) {
           )}
 
           <section className="card">
-            <h2 className="section-title">Moji vežbači · {list.length}</h2>
+            <h2 className="section-title">{L('Moji vežbači', 'My clients')} · {list.length}</h2>
             {list.length === 0 ? (
               <p className="small muted">
-                Još nemaš vežbača. Dodaju te sa tvog profila, a posle prvog odrađenog treninga postaju tvoji automatski.
+                {L(
+                  'Još nemaš vežbača. Dodaju te sa tvog profila, a posle prvog odrađenog treninga postaju tvoji automatski.',
+                  'No clients yet. They add you from your profile, and after their first completed session they become yours automatically.'
+                )}
               </p>
             ) : (
               <ul className="client-acc">
@@ -232,23 +239,25 @@ export default function Clients({ userId, onCountChange }) {
                             <strong>{c.full_name}</strong>
                             <span className="small muted">
                               {done.length === 0
-                                ? 'još nema odrađenih treninga'
-                                : `${done.length} ${done.length === 1 ? 'trening' : 'treninga'} · poslednji ${formatDate(done[0].start)}`}
+                                ? L('još nema odrađenih treninga', 'no completed sessions yet')
+                                : `${done.length} ${done.length === 1 ? L('trening', 'session') : L('treninga', 'sessions')} · ${L('poslednji', 'last')} ${formatDate(done[0].start)}`}
                               {owes > 0 && (
-                                <span className="pay-owes">duguje {owes === 1 ? '1 trening' : `${owes} treninga`}</span>
+                                <span className="pay-owes">
+                                  {L('duguje', 'owes')} {owes === 1 ? L('1 trening', '1 session') : L(`${owes} treninga`, `${owes} sessions`)}
+                                </span>
                               )}
                             </span>
                           </span>
                           <FiChevronDown className="client-acc-chev" aria-hidden="true" />
                         </button>
-                        <button className="btn btn-small btn-ghost" disabled={busy === c.client_id} onClick={() => remove(c)} aria-label={`Ukloni ${c.full_name}`}>
+                        <button className="btn btn-small btn-ghost" disabled={busy === c.client_id} onClick={() => remove(c)} aria-label={`${L('Ukloni', 'Remove')} ${c.full_name}`}>
                           <FiX aria-hidden="true" />
                         </button>
                       </div>
                       {isOpen && (
                         <div className="client-acc-body">
                           {done.length === 0 ? (
-                            <p className="small muted">Ovde će se pojaviti treninzi čim ih odradite.</p>
+                            <p className="small muted">{L('Ovde će se pojaviti treninzi čim ih odradite.', 'Sessions will appear here once you complete them.')}</p>
                           ) : (
                             <ol className="client-trainings">
                               {done.map((t, i) => {
@@ -267,7 +276,7 @@ export default function Clients({ userId, onCountChange }) {
                               })}
                             </ol>
                           )}
-                          {c.since && <p className="small muted client-since">Tvoj vežbač od {formatDate(c.since)}</p>}
+                          {c.since && <p className="small muted client-since">{L('Tvoj vežbač od', 'Your client since')} {formatDate(c.since)}</p>}
                         </div>
                       )}
                     </li>
@@ -282,13 +291,13 @@ export default function Clients({ userId, onCountChange }) {
         <section className="card clients-col clients-history">
           <div className="clients-history-head">
             <h2 className="section-title">
-              Istorija treninga · {trainings.length}
-              {owesTotal > 0 && <span className="pay-owes pay-owes-head">duguje {owesTotal}</span>}
+              {L('Istorija treninga', 'Session history')} · {trainings.length}
+              {owesTotal > 0 && <span className="pay-owes pay-owes-head">{L('duguje', 'owes')} {owesTotal}</span>}
             </h2>
-            <Link href="/istorija" className="small">Filteri i tabela →</Link>
+            <Link href="/istorija" className="small">{L('Filteri i tabela →', 'Filters and table →')}</Link>
           </div>
           {trainings.length === 0 ? (
-            <p className="small muted">Još nema odrađenih treninga. Pojavljuju se ovde automatski čim prođu.</p>
+            <p className="small muted">{L('Još nema odrađenih treninga. Pojavljuju se ovde automatski čim prođu.', 'No completed sessions yet. They appear here automatically once they’re over.')}</p>
           ) : (
             <>
               {months.map(([m, items]) => (
@@ -320,7 +329,7 @@ export default function Clients({ userId, onCountChange }) {
               ))}
               {trainings.length > 12 && (
                 <button className="btn btn-small" onClick={() => setShowAll((v) => !v)}>
-                  {showAll ? 'Prikaži manje' : `Prikaži sve (${trainings.length})`}
+                  {showAll ? L('Prikaži manje', 'Show less') : L(`Prikaži sve (${trainings.length})`, `Show all (${trainings.length})`)}
                 </button>
               )}
             </>

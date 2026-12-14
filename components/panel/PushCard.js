@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { FiBell, FiBellOff, FiShare } from 'react-icons/fi';
 import { pushState, enablePush, accountHasPush, PUSH_EVENT } from '@/lib/push';
+import { useT } from '@/lib/i18n';
 
 // Kartica u Panelu: trener uključi obaveštenja na telefonu/računaru za nove treninge i zahteve.
 export default function PushCard() {
+  const L = useT();
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -33,8 +35,8 @@ export default function PushCard() {
       else if (e.message !== 'dismissed')
         setError(
           /permission|NotAllowed/i.test(`${e.name} ${e.message}`)
-            ? 'Pregledač nije dozvolio obaveštenja. Proveri dozvole za ovaj sajt (ikonica pored adrese) i pokušaj ponovo.'
-            : 'Uključivanje nije uspelo. Proveri internet i pokušaj ponovo.'
+            ? L('Pregledač nije dozvolio obaveštenja. Proveri dozvole za ovaj sajt (ikonica pored adrese) i pokušaj ponovo.', 'The browser did not allow notifications. Check this site’s permissions (icon next to the address) and try again.')
+            : L('Uključivanje nije uspelo. Proveri internet i pokušaj ponovo.', 'Could not turn on. Check your connection and try again.')
         );
     }
     setBusy(false);
@@ -50,26 +52,29 @@ export default function PushCard() {
         <FiBell aria-hidden="true" />
       </span>
       <div className="push-card-text">
-        <strong>Uključi obaveštenja na telefonu</strong>
+        <strong>{L('Uključi obaveštenja na telefonu', 'Turn on notifications on your phone')}</strong>
         {state === 'ios-install' ? (
           <span className="small">
-            Na iPhone-u obaveštenja rade kad FitMapu dodaš na početni ekran: u Safariju dodirni{' '}
-            <FiShare aria-label="Podeli" /> <b>Podeli</b> → <b>Dodaj na početni ekran</b>, otvori FitMapu sa ikonice i
-            uključi ih ovde.
+            {L('Na iPhone-u obaveštenja rade kad FitMapu dodaš na početni ekran: u Safariju dodirni', 'On iPhone, notifications work once you add FitMapa to your Home Screen: in Safari tap')}{' '}
+            <FiShare aria-label={L('Podeli', 'Share')} /> <b>{L('Podeli', 'Share')}</b> → <b>{L('Dodaj na početni ekran', 'Add to Home Screen')}</b>,{' '}
+            {L('otvori FitMapu sa ikonice i uključi ih ovde.', 'open FitMapa from the icon and turn them on here.')}
           </span>
         ) : state === 'denied' ? (
           <span className="small">
-            <FiBellOff aria-hidden="true" /> Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta (ikonica
-            pored adrese), pa osveži stranicu.
+            <FiBellOff aria-hidden="true" />{' '}
+            {L(
+              'Obaveštenja su blokirana u pregledaču. Dozvoli ih u podešavanjima sajta (ikonica pored adrese), pa osveži stranicu.',
+              'Notifications are blocked in the browser. Allow them in the site settings (icon next to the address), then refresh the page.'
+            )}
           </span>
         ) : (
-          <span className="small muted">Da odmah saznaš kad neko zakaže trening ili pošalje zahtev za drugu teretanu.</span>
+          <span className="small muted">{L('Da odmah saznaš kad neko zakaže trening ili pošalje zahtev za drugu teretanu.', 'So you know right away when someone books a session or requests another gym.')}</span>
         )}
         {error && <span className="small push-card-error">{error}</span>}
       </div>
       {state === 'off' && (
         <button className="btn btn-primary btn-small" onClick={turnOn} disabled={busy}>
-          {busy ? 'Uključujem…' : 'Uključi'}
+          {busy ? L('Uključujem…', 'Turning on…') : L('Uključi', 'Turn on')}
         </button>
       )}
     </div>
