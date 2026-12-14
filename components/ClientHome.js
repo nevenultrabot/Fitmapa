@@ -107,6 +107,18 @@ export default function ClientHome({ user, profile }) {
     );
   }, [user.id, loadBookings]);
 
+  // tamna pozadina iza cele strane: kad se na telefonu povuče nadole, ne vidi se bela traka
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = [html.style.backgroundColor, document.body.style.backgroundColor];
+    html.style.backgroundColor = '#14161a';
+    document.body.style.backgroundColor = '#14161a';
+    return () => {
+      html.style.backgroundColor = prev[0];
+      document.body.style.backgroundColor = prev[1];
+    };
+  }, []);
+
   // spusti stranu do dela i kratko ga osvetli, da korisnik vidi gde je
   const focus = useCallback((key) => {
     const el = { trainers: trainersRef, raspored: rasporedRef, history: historyRef, map: mapRef, guide: guideRef }[key]?.current;

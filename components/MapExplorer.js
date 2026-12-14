@@ -85,9 +85,12 @@ export default function MapExplorer({ embedded = false }) {
 
   const selectedGym = gyms.find((g) => g.id === selectedId) || null;
 
+  // izbor teretane (pin na mapi ili lista): na telefonu se pregled odmah otvara preko celog ekrana,
+  // a korisnik ga sam spusti (ručica / strelica) kad završi
   function select(id) {
     setSelectedId(id);
     setDrawer(true);
+    if (isPhone) setExpanded(true);
   }
 
   // dodir na teretanu u slajderu ispod mape: vrati stranicu na mapu i priđi njenom pinu (pin postaje crven)

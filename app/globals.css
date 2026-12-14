@@ -2672,6 +2672,7 @@ html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
    vrh: pozdrav + raspored Pon–Ned; zatim moji treneri, teretane, istorija, izdvojene teretane, mapa, uputstvo
    ===================================================================== */
 .home-wait { min-height: calc(100dvh - var(--header)); background: var(--ink); }
+html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color: var(--ink); }
 .ch {
   --screen: calc(100dvh - var(--header));
   --ch-card: rgba(28, 31, 37, 0.92); --ch-line: rgba(255, 255, 255, 0.1); --ch-muted: rgba(255, 255, 255, 0.6);
@@ -2847,6 +2848,8 @@ html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
 .ch-gym-body span { color: var(--ch-muted); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ch .ch-map { scroll-margin-top: 70px; }
+/* mapa i lista teretana su svetli paneli — tekst u njima taman (ne nasleđuje beli tekst strane) */
+.ch .ch-map, .ch .gym-browse { color: var(--ink); }
 .ch .guide { border-top-color: rgba(var(--accent-rgb), 0.25); }
 .ch-guide { position: relative; scroll-margin-top: 56px; }
 .ch-guide.ch-glow, .ch-map.ch-glow { animation: none; }
