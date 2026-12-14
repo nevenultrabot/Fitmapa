@@ -8,6 +8,7 @@ import Avatar from '@/components/Avatar';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { useWeek } from '@/lib/useWeek';
+import WeekNav from '@/components/WeekNav';
 import ContactButtons from '@/components/ContactButtons';
 import { useTrainerClients, AddTrainerButton, ClientsModal } from '@/components/TrainerClients';
 import { dayKey, formatDateTime, formatPrice, formatTime } from '@/lib/format';
@@ -19,7 +20,9 @@ export default function TrainerProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, profile } = useSession();
-  const week = useWeek();
+  // vežbač može da zakaže do mesec dana unapred: 0 = ova nedelja … 4
+  const [weekOffset, setWeekOffset] = useState(0);
+  const week = useWeek(weekOffset);
   const clients = useTrainerClients(id, user);
   const [showClients, setShowClients] = useState(false);
 
@@ -38,7 +41,7 @@ export default function TrainerProfilePage() {
       .select('id, starts_at, ends_at, status, gym_id, gyms(name)')
       .eq('trainer_id', id)
       .neq('status', 'blocked')
-      .gt('starts_at', new Date().toISOString())
+      .gt('starts_at', new Date(Math.max(Date.now(), new Date(week.start).getTime())).toISOString())
       .lt('starts_at', week.end)
       .order('starts_at');
     setSlots(data || []);
@@ -222,7 +225,17 @@ export default function TrainerProfilePage() {
             <div className="cal-head">
               {/* trener na svom profilu vidi raspored kao klijenti, ali bez zakazivanja */}
               <h2 className="section-title">{isOwn ? L('Moj raspored', 'My schedule') : L('Zakaži termin', 'Book a session')}</h2>
-              {week && <span className="small muted">{L('Ova nedelja', 'This week')} · {week.range}</span>}
+              {week && (
+                <WeekNav
+                  offset={weekOffset}
+                  onChange={(o) => {
+                    setWeekOffset(o);
+                    setActiveDay(null);
+                  }}
+                  week={week}
+                  className="cal-week-nav"
+                />
+              )}
               {isOwn && (
                 <Link href="/panel" className="btn btn-small cal-edit">
                   {L('Uredi raspored →', 'Edit schedule →')}
@@ -277,10 +290,15 @@ export default function TrainerProfilePage() {
 
                 {slots.length === 0 ? (
                   <p className="empty-note">
-                    {L(
-                      'Trener još nije objavio raspored za ovu nedelju. Javi mu se direktno preko kontakta iznad.',
-                      'The trainer has not posted a schedule for this week yet. Contact them directly using the buttons above.'
-                    )}
+                    {weekOffset === 0
+                      ? L(
+                          'Trener još nije objavio raspored za ovu nedelju. Javi mu se direktno preko kontakta iznad.',
+                          'The trainer has not posted a schedule for this week yet. Contact them directly using the buttons above.'
+                        )
+                      : L(
+                          'Za ovu nedelju trener još nije otvorio termine. Raspored se pravi najkasnije u nedelju uveče pred tu nedelju.',
+                          'The trainer has not opened slots for this week yet. The schedule is made by Sunday evening before that week at the latest.'
+                        )}
                   </p>
                 ) : daySlots.length === 0 ? (
                   <p className="empty-note">{L('Nema termina ovog dana. Izaberi drugi dan.', 'No sessions this day. Pick another day.')}</p>
@@ -415,13 +433,13 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
             <p className="small muted">
               {result.status === 'pending'
                 ? L(
-                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moji termini”.',
-                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My sessions”.'
+                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moj raspored”.',
+                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My schedule”.'
                   )
-                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moji termini”.', 'Payment is on site. If the trainer cancels, you will see it in “My sessions”.')}
+                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moj raspored”.', 'Payment is on site. If the trainer cancels, you will see it in “My schedule”.')}
             </p>
             <div className="modal-actions">
-              <Link href="/moji-termini" className="btn btn-primary">{L('Moji termini', 'My sessions')}</Link>
+              <Link href="/?pogled=raspored" className="btn btn-primary">{L('Moj raspored', 'My schedule')}</Link>
               <button className="btn" onClick={onClose}>{L('Zatvori', 'Close')}</button>
             </div>
           </>

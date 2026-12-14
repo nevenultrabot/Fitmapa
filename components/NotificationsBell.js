@@ -34,7 +34,7 @@ const LABEL = {
 export default function NotificationsBell({ userId, role }) {
   const L = useT();
   const isTrainer = role === 'trainer';
-  const home = isTrainer ? '/panel' : '/moji-termini';
+  const home = isTrainer ? '/panel' : '/?pogled=raspored';
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [clientRequests, setClientRequests] = useState([]);
@@ -186,7 +186,7 @@ export default function NotificationsBell({ userId, role }) {
       <div className="bell-list" role="dialog" aria-label={L('Obaveštenja', 'Notifications')}>
         <div className="bell-head">
           <strong>{L('Obaveštenja', 'Notifications')}</strong>
-          <Link href={home} className="small">{isTrainer ? 'Raspored →' : 'Moji termini →'}</Link>
+          <Link href={home} className="small">{isTrainer ? L('Raspored →', 'Schedule →') : L('Moj raspored →', 'My schedule →')}</Link>
         </div>
 
         {clientRequests.length > 0 && (

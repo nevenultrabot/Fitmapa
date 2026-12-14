@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import WeekNav from '@/components/WeekNav';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useT } from '@/lib/i18n';
 
@@ -9,7 +10,7 @@ function toMinutes(t) {
   return h * 60 + m;
 }
 
-export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
+export default function AddSlots({ gyms, week, weekOffset = 0, onWeekChange, presetDay, onDone, onNeedGym }) {
   const L = useT();
   const openDays = (week?.days || []).filter((d) => !d.past).map((d) => d.iso);
   const [gymId, setGymId] = useState(gyms[0]?.id || '');
@@ -21,6 +22,18 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
   const [minutes, setMinutes] = useState(60);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+
+  // druga nedelja → podrazumevano radni dani (u tekućoj samo dani koji nisu prošli)
+  const firstOffset = useRef(weekOffset);
+  useEffect(() => {
+    if (weekOffset === firstOffset.current) return;
+    firstOffset.current = null;
+    const open = (week?.days || []).filter((d) => !d.past).map((d) => d.iso);
+    const work = open.filter((n) => n <= 5);
+    setWeekdays(work.length ? work : open);
+    setMessage(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekOffset]);
 
   const perDay = useMemo(() => {
     const diff = toMinutes(end) - toMinutes(start);
@@ -59,6 +72,7 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
       p_start: start,
       p_end: end,
       p_minutes: Number(minutes),
+      p_week_offset: weekOffset,
     });
     setBusy(false);
     if (error) {
@@ -74,12 +88,12 @@ export default function AddSlots({ gyms, week, presetDay, onDone, onNeedGym }) {
   return (
     <form className="card form" onSubmit={submit}>
       <div>
-        <h2 className="section-title">{L('Dodaj termine za ovu nedelju', 'Add slots for this week')}</h2>
+        <h2 className="section-title">{L('Dodaj termine', 'Add time slots')}</h2>
+        {onWeekChange && <WeekNav offset={weekOffset} onChange={onWeekChange} week={week} className="addslots-week" />}
         <p className="small muted">
-          {week.range}.{' '}
           {L(
-            'Izaberi dane i radno vreme — termini se prave sami. Za drugačije vreme po danima (npr. subotom ujutru) dodaj ih u dva navrata.',
-            'Choose the days and working hours — the slots are created automatically. For different hours on some days (e.g. Saturday mornings), add them in two rounds.'
+            'Izaberi nedelju, dane i radno vreme — termini se prave sami. Možeš da ih napraviš do mesec dana unapred (npr. za paket treninga). Za drugačije vreme po danima (npr. subotom ujutru) dodaj ih u dva navrata.',
+            'Choose the week, days and working hours — the slots are created automatically. You can create them up to a month ahead (e.g. for a session package). For different hours on some days (e.g. Saturday mornings), add them in two rounds.'
           )}
         </p>
       </div>

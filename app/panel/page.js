@@ -36,7 +36,9 @@ function TrainerPanel() {
   const router = useRouter();
   const params = useSearchParams();
   const { loading, user, profile } = useSession();
-  const week = useWeek();
+  // nedelja koju trener gleda/puni: 0 = ova … 4 (mesec dana unapred)
+  const [weekOffset, setWeekOffset] = useState(0);
+  const week = useWeek(weekOffset);
   // kartica se čita iz adrese (/panel?tab=add), da meni gore desno može da otvori tačnu karticu
   const urlTab = params.get('tab');
   const tab = TAB_IDS.includes(urlTab) ? urlTab : 'schedule';
@@ -157,6 +159,8 @@ function TrainerPanel() {
         <Schedule
           userId={user.id}
           week={week}
+          weekOffset={weekOffset}
+          onWeekChange={setWeekOffset}
           onAddClick={(iso) => {
             setPresetDay(iso || null);
             setTab('add');
@@ -168,6 +172,8 @@ function TrainerPanel() {
         <AddSlots
           gyms={myGyms}
           week={week}
+          weekOffset={weekOffset}
+          onWeekChange={setWeekOffset}
           presetDay={presetDay}
           onDone={() => setTab('schedule')}
           onNeedGym={() => setTab('profile')}

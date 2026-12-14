@@ -114,13 +114,13 @@ export default function Header() {
         </div>
       </nav>
 
-      {/* vežbač: „Moji termini” jednim klikom, pored obaveštenja */}
+      {/* vežbač: „Moj raspored” jednim klikom, pored obaveštenja (početna, osvetljen raspored) */}
       {!loading && user && profile && profile.role !== 'trainer' && (
         <Link
-          href="/moji-termini"
-          className={`bell-btn hdr-cal ${isActive('/moji-termini') ? 'active' : ''}`}
-          aria-label={L('Moji termini', 'My sessions')}
-          title={L('Moji termini', 'My sessions')}
+          href="/?pogled=raspored"
+          className="bell-btn hdr-cal"
+          aria-label={L('Moj raspored', 'My schedule')}
+          title={L('Moj raspored', 'My schedule')}
           onClick={() => setOpen(false)}
         >
           <FiCalendar aria-hidden="true" />

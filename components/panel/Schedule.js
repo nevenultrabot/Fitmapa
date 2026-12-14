@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { formatDateTime, formatTime, dayKey, whatsappLink, viberLink } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import WeekNav, { useWeekTitle } from '@/components/WeekNav';
 
-export default function Schedule({ userId, week, onAddClick }) {
+export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, onAddClick }) {
   const L = useT();
+  const weekTitle = useWeekTitle();
   const [slots, setSlots] = useState(null);
   const [message, setMessage] = useState(null);
   const [cancelling, setCancelling] = useState(null); // { booking, slot }
@@ -85,13 +87,19 @@ export default function Schedule({ userId, week, onAddClick }) {
     <div>
       <div className="week-banner">
         <div>
-          <strong>{L('Raspored za ovu nedelju', 'This week’s schedule')}</strong>
-          <span className="week-banner-range">{week.range}</span>
+          <strong>{L('Raspored', 'Schedule')}</strong>
+          {onWeekChange ? (
+            <WeekNav offset={weekOffset} onChange={onWeekChange} week={week} className="week-banner-nav" />
+          ) : (
+            <span className="week-banner-range">
+              {weekTitle(weekOffset)} · {week.range}
+            </span>
+          )}
         </div>
         <p className="small">
           {L(
-            'U nedelju u 22h počinje nova nedelja. Ako tada nemaš nijedan termin, automatski dobijaš raspored: svaki dan 8–20h, termini od 75 min, u primarnoj teretani. Obriši ili blokiraj dane i sate kad ne radiš.',
-            'A new week starts on Sunday at 22:00. If you have no slots then, you automatically get a schedule: every day 8–20h, 75-minute slots, at your primary gym. Delete or block the days and hours you don’t work.'
+            'U nedelju u 22h počinje nova nedelja. Ako tada nemaš nijedan termin, automatski dobijaš raspored: svaki dan 8–20h, termini od 75 min, u primarnoj teretani. Obriši ili blokiraj dane i sate kad ne radiš. Termine možeš da napraviš i do mesec dana unapred (npr. za paket od 10 treninga) — za te nedelje se automatski raspored ne pravi.',
+            'A new week starts on Sunday at 22:00. If you have no slots then, you automatically get a schedule: every day 8–20h, 75-minute slots, at your primary gym. Delete or block the days and hours you don’t work. You can also create slots up to a month ahead (e.g. for a 10-session package) — no automatic schedule is made for those weeks.'
           )}
         </p>
       </div>
@@ -139,7 +147,7 @@ export default function Schedule({ userId, week, onAddClick }) {
 
       {slots.length === 0 && (
         <div className="card empty-week">
-          <strong>{L('Još nemaš raspored za ovu nedelju.', 'You have no schedule for this week yet.')}</strong>
+          <strong>{L('Još nemaš termine za ovu nedelju.', 'You have no slots for this week yet.')}</strong>
           <p className="small muted">{L('Klikni „Dodaj termine”: izaberi dane i radno vreme, a termini se prave sami.', 'Click “Add time slots”: choose the days and working hours, and the slots are created automatically.')}</p>
         </div>
       )}

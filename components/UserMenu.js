@@ -63,7 +63,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
       ]
     : [
         { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
-        { href: '/moji-termini', label: L('Moji termini', 'My sessions'), icon: FiBookmark },
+        { href: '/?pogled=raspored', label: L('Moj raspored', 'My schedule'), icon: FiBookmark },
       ];
   if (profile?.is_admin) items.push({ href: '/admin', label: L('Administracija', 'Admin'), icon: FiShield, hint: L('odobravanje trenera', 'trainer approvals'), badge: pending });
 

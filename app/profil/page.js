@@ -80,8 +80,8 @@ export default function MyProfilePage() {
               <Link href="/istorija" className="btn btn-small">
                 <FiClock aria-hidden="true" /> {L('Istorija treninga', 'Session history')}
               </Link>
-              <Link href="/moji-termini" className="btn btn-small">
-                <FiBookmark aria-hidden="true" /> {L('Moji termini', 'My sessions')}
+              <Link href="/?pogled=raspored" className="btn btn-small">
+                <FiBookmark aria-hidden="true" /> {L('Moj raspored', 'My schedule')}
               </Link>
             </div>
           </div>
