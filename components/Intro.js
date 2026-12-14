@@ -13,7 +13,7 @@ import {
 import { LogoMark } from './Logo';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
-import Guide from './Guide';
+import Guide, { GUIDE_EVENT } from './Guide';
 import { useSession } from '@/lib/useSession';
 import { StickFlex, StickScale, StickWalk } from './Stickmen';
 import { tr, useT } from '@/lib/i18n';
@@ -161,6 +161,14 @@ export default function Intro() {
   // strelica dole vodi na sledeću sekciju — Uputstvo
   const goAnim = useCallback(() => scrollToEl(document.getElementById('uputstvo') || animRef.current), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
+  // gost klikne karticu „Za vežbače” / „Za trenere” → spusti se na uputstvo, na tu stranu
+  const goGuide = useCallback(
+    (a) => {
+      window.dispatchEvent(new CustomEvent(GUIDE_EVENT, { detail: a }));
+      goAnim();
+    },
+    [goAnim]
+  );
 
   if (!phase) return <div className="home" />;
 
@@ -170,7 +178,7 @@ export default function Intro() {
              zatim naslov, tekst, kartice za vežbače i trenere i „Registruj se” */}
       <section className="hs-hero" aria-label="FitMapa">
         <div className={`hs-hero-content ${phase === 'logo' ? 'is-logo' : 'is-welcome'}`}>
-          <Welcome phase={phase} instant={instant} user={user} profile={profile} onFind={goMap} />
+          <Welcome phase={phase} instant={instant} user={user} profile={profile} onFind={goMap} onPick={goGuide} />
         </div>
         {phase === 'welcome' && (
           <div className="home-intro-foot">
@@ -254,10 +262,29 @@ const FOR_TRAINERS = [
   ['Spisak vežbača i istorija treninga uvek pri ruci', 'Your client list and session history always at hand'],
 ];
 
-function Welcome({ phase, instant, user, profile, onFind }) {
+function Welcome({ phase, instant, user, profile, onFind, onPick }) {
   const L = useT();
   const isTrainer = profile?.role === 'trainer';
   const logo = phase === 'logo';
+  // neprijavljeni: cela kartica je dugme ka uputstvu (na tu stranu)
+  const pickable = !user && Boolean(onPick);
+  const cardProps = (a) =>
+    pickable
+      ? {
+          role: 'button',
+          tabIndex: 0,
+          onClick: (e) => {
+            if (e.target.closest('a')) return;
+            onPick(a);
+          },
+          onKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onPick(a);
+            }
+          },
+        }
+      : {};
   const brandRef = useRef(null);
   const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
   const [zoom, setZoom] = useState(1.25); // uvećanje loga na sredini — na uskom ekranu manje, da slogan ne izađe van
@@ -308,7 +335,12 @@ function Welcome({ phase, instant, user, profile, onFind }) {
       </header>
 
       <div className="hs-cards">
-        <article className="hs-card hs-card-client" onMouseEnter={() => setBrand('client')} onMouseLeave={() => setBrand(null)}>
+        <article
+          className={`hs-card hs-card-client${pickable ? ' hs-card-link' : ''}`}
+          onMouseEnter={() => setBrand('client')}
+          onMouseLeave={() => setBrand(null)}
+          {...cardProps('client')}
+        >
           <span className="hs-card-eyebrow">
             <FiUser aria-hidden="true" /> {L('Za vežbače', 'For clients')}
           </span>
@@ -331,7 +363,12 @@ function Welcome({ phase, instant, user, profile, onFind }) {
           </ul>
         </article>
 
-        <article className="hs-card hs-card-trainer" onMouseEnter={() => setBrand('trainer')} onMouseLeave={() => setBrand(null)}>
+        <article
+          className={`hs-card hs-card-trainer${pickable ? ' hs-card-link' : ''}`}
+          onMouseEnter={() => setBrand('trainer')}
+          onMouseLeave={() => setBrand(null)}
+          {...cardProps('trainer')}
+        >
           <span className="hs-card-eyebrow">
             <FiCalendar aria-hidden="true" /> {L('Za trenere', 'For trainers')}
           </span>

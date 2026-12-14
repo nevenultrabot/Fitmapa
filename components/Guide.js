@@ -90,6 +90,9 @@ export const GUIDES = {
 
 const AUDS = ['client', 'trainer'];
 
+// Drugi delovi stranice (kartice u uvodu) traže stranu uputstva: window.dispatchEvent(new CustomEvent(GUIDE_EVENT, { detail: 'trainer' }))
+export const GUIDE_EVENT = 'fitmapa-guide';
+
 export default function Guide({ id = 'uputstvo' }) {
   const { loading, user, profile } = useSession();
   const L = useT();
@@ -190,6 +193,21 @@ export default function Guide({ id = 'uputstvo' }) {
     },
     [interact, aud]
   );
+
+  // klik na karticu „Za vežbače” / „Za trenere” u uvodu → ova strana uputstva, od prvog koraka
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
+  useEffect(() => {
+    const on = (e) => {
+      const a = e.detail;
+      if (a === 'client' || a === 'trainer') {
+        goToRef.current(a);
+        setStep(0);
+      }
+    };
+    window.addEventListener(GUIDE_EVENT, on);
+    return () => window.removeEventListener(GUIDE_EVENT, on);
+  }, []);
 
   const pickStep = (i) => {
     if (suppressClick.current) return;
