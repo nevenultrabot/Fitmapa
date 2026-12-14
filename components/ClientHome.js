@@ -60,6 +60,39 @@ export function vocative(name) {
   return n + 'e';
 }
 
+// tamna pozadina iza cele strane: kad se na telefonu povuče nadole, ne vidi se bela traka
+export function useDarkPage() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = [html.style.backgroundColor, document.body.style.backgroundColor];
+    html.style.backgroundColor = '#14161a';
+    document.body.style.backgroundColor = '#14161a';
+    return () => {
+      html.style.backgroundColor = prev[0];
+      document.body.style.backgroundColor = prev[1];
+    };
+  }, []);
+}
+
+// spusti stranu do dela i kratko ga osvetli (dugmad na vrhu početne)
+export function useFocusGlow(refs) {
+  const [glow, setGlow] = useState(null);
+  const focus = useCallback((key) => {
+    const el = refs[key]?.current;
+    if (!el) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX - 16, behavior: 'smooth' });
+    setGlow(null);
+    requestAnimationFrame(() => setGlow(key));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!glow) return undefined;
+    const t = setTimeout(() => setGlow(null), GLOW_MS);
+    return () => clearTimeout(t);
+  }, [glow]);
+  return { focus, glowCls: (key) => (glow === key ? ' ch-glow' : '') };
+}
+
 const gymOf = (b) => b.place || b.slots?.gyms || null;
 const trainerName = (b) => b.trainers?.profiles?.full_name || '';
 
@@ -107,17 +140,7 @@ export default function ClientHome({ user, profile }) {
     );
   }, [user.id, loadBookings]);
 
-  // tamna pozadina iza cele strane: kad se na telefonu povuče nadole, ne vidi se bela traka
-  useEffect(() => {
-    const html = document.documentElement;
-    const prev = [html.style.backgroundColor, document.body.style.backgroundColor];
-    html.style.backgroundColor = '#14161a';
-    document.body.style.backgroundColor = '#14161a';
-    return () => {
-      html.style.backgroundColor = prev[0];
-      document.body.style.backgroundColor = prev[1];
-    };
-  }, []);
+  useDarkPage();
 
   // spusti stranu do dela i kratko ga osvetli, da korisnik vidi gde je
   const focus = useCallback((key) => {
@@ -587,8 +610,8 @@ function SessionDialog({ booking: b, onClose, onCancelled }) {
   );
 }
 
-// Slajder izdvojenih teretana: sam se pomera za jednu karticu, staje dok ga korisnik dira
-function FeaturedGyms({ gyms }) {
+// Slajder izdvojenih teretana: sam se pomera za jednu karticu, staje dok ga korisnik dira (koristi ga i TrainerHome)
+export function FeaturedGyms({ gyms }) {
   const L = useT();
   const trackRef = useRef(null);
   const pausedUntil = useRef(0);

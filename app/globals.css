@@ -2848,6 +2848,24 @@ html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color:
 .ch-gym-body span { color: var(--ch-muted); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ch .ch-map { scroll-margin-top: 70px; }
+/* trener: zahtevi koji čekaju, slobodni termini po danu, primarna teretana */
+.ch-waiting {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 7px 13px; border-radius: 999px;
+  background: rgba(255, 196, 0, 0.14); border: 1px solid rgba(255, 196, 0, 0.4); color: #ffd35c;
+  font-size: 0.88rem; font-weight: 700; text-decoration: none;
+}
+.ch-waiting:hover { background: rgba(255, 196, 0, 0.22); }
+.ch-waiting-sm { margin: 0 0 10px; font-size: 0.8rem; padding: 5px 11px; }
+.ch-waiting-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd35c; animation: ch-dot 1.6s ease-in-out infinite; }
+@keyframes ch-dot { 50% { opacity: 0.35; } }
+.ch-day-free {
+  margin-top: auto; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+  border: 1px dashed rgba(var(--accent-rgb), 0.6); color: var(--accent); text-decoration: none;
+}
+.ch-day-free:hover { background: rgba(var(--accent-rgb), 0.12); }
+.ch-primary {
+  display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; font-style: normal; font-weight: 700; color: var(--accent);
+}
 /* mapa i lista teretana su svetli paneli — tekst u njima taman (ne nasleđuje beli tekst strane) */
 .ch .ch-map, .ch .gym-browse { color: var(--ink); }
 .ch .guide { border-top-color: rgba(var(--accent-rgb), 0.25); }
@@ -2912,6 +2930,7 @@ html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color:
   .ch-day-today { margin: 3px 0 0; }
   .ch-day-body { justify-content: center; padding: 7px 8px; }
   .ch-day-empty { margin: 0; text-align: left; }
+  .ch-day-free { margin-top: 0; }
   .ch-body { padding: 18px 0 26px; }
   .ch-panel, .ch-featured { padding: 14px; border-radius: 16px; }
   .ch-gym-card { flex-basis: 78%; }
