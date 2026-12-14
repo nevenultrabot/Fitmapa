@@ -9,6 +9,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiClock,
+  FiHelpCircle,
   FiMapPin,
   FiPlus,
   FiUser,
@@ -78,6 +79,7 @@ export default function ClientHome({ user, profile }) {
   const rasporedRef = useRef(null);
   const historyRef = useRef(null);
   const mapRef = useRef(null);
+  const guideRef = useRef(null);
 
   const loadBookings = useCallback(() => {
     getSupabase()
@@ -107,7 +109,7 @@ export default function ClientHome({ user, profile }) {
 
   // spusti stranu do dela i kratko ga osvetli, da korisnik vidi gde je
   const focus = useCallback((key) => {
-    const el = { trainers: trainersRef, raspored: rasporedRef, history: historyRef, map: mapRef }[key]?.current;
+    const el = { trainers: trainersRef, raspored: rasporedRef, history: historyRef, map: mapRef, guide: guideRef }[key]?.current;
     if (!el) return;
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX - 16, behavior: 'smooth' });
     setGlow(null);
@@ -256,6 +258,9 @@ export default function ClientHome({ user, profile }) {
                 <FiMapPin aria-hidden="true" /> {L('Mapa', 'Map')}
               </button>
             </nav>
+            <button type="button" className="ch-help" onClick={() => focus('guide')}>
+              <FiHelpCircle aria-hidden="true" /> {L('Kako se koristi FitMapa?', 'How does FitMapa work?')}
+            </button>
           </header>
 
           <div className={`ch-week-card${glowCls('raspored')}`} ref={rasporedRef} id="raspored">
@@ -473,8 +478,10 @@ export default function ClientHome({ user, profile }) {
       </section>
       <GymBrowse />
 
-      {/* 6. UPUTSTVO — na kraju, za one koji ne znaju kako se koristi */}
-      <Guide />
+      {/* 6. UPUTSTVO — na kraju, za one koji ne znaju kako se koristi (link „Kako se koristi FitMapa?” gore vodi ovde) */}
+      <div ref={guideRef} className="ch-guide">
+        <Guide />
+      </div>
 
       {openBooking && (
         <SessionDialog

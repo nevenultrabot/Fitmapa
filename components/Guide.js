@@ -417,7 +417,9 @@ export default function Guide({ id = 'uputstvo' }) {
                       <div className="gp-screens">
                         {list.map((s, i) => (
                           <div key={s.screen} className={`gp-screen${i === active ? ' on' : ''}`}>
-                            {i === active && <Screen name={s.screen} />}
+                            {/* svi ekrani su iscrtani, pa se stari i novi pretapaju (telefon nikad nije prazan);
+                                aktivni se iznova postavi (key), da mu animacija krene ispočetka */}
+                            <Screen key={i === active ? 'on' : 'off'} name={s.screen} />
                           </div>
                         ))}
                       </div>

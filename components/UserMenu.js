@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  FiCalendar, FiPlusCircle, FiUsers, FiUser, FiBookmark, FiLogOut, FiShield,
+  FiCalendar,
+  FiPlusCircle,
+  FiUsers,
+  FiUser,
+  FiBookmark,
+  FiLogOut,
+  FiShield,
+  FiHelpCircle,
 } from 'react-icons/fi';
 import Avatar from './Avatar';
 import { getSupabase } from '@/lib/supabase';
@@ -65,6 +72,8 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
         { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i istorija treninga', 'edit and session history') },
         { href: '/?pogled=raspored', label: L('Moj raspored', 'My schedule'), icon: FiBookmark },
       ];
+  // uputstvo sa telefonom (za one koji ne znaju kako se koristi)
+  items.push({ href: '/uputstvo', label: L('Uputstvo', 'Guide'), icon: FiHelpCircle, hint: L('kako se koristi', 'how it works') });
   if (profile?.is_admin) items.push({ href: '/admin', label: L('Administracija', 'Admin'), icon: FiShield, hint: L('odobravanje trenera', 'trainer approvals'), badge: pending });
 
   return (
