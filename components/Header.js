@@ -59,7 +59,7 @@ export default function Header() {
 
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const links = [
-    { href: '/', label: 'Početna' },
+    // Početna nije u meniju — na nju se ide klikom na logo
     { href: '/mapa', label: 'Mapa' },
     { href: '/treneri', label: 'Treneri' },
     { href: '/teretane', label: 'Teretane' },
