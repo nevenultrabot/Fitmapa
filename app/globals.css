@@ -2191,28 +2191,164 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .guide.aud-trainer::after { opacity: 1; }
 .guide-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
 
-/* ── uvod → uputstvo (kao zavesa): uvod ostaje zalepljen, uputstvo izlazi preko njega sa velikim
-      zaobljenim vrhom koji se ispravlja dok se skroluje (--rv 0 → 1 iz Guide.js); uvod ispod tamni i malo se smanji ── */
+/* ── ZAVESA na početnoj: uvod → uputstvo → teretane → mapa. Svaka sekcija ostaje „zalepljena” (top računa Intro.js),
+      a sledeća izlazi preko nje sa velikim zaobljenim vrhom koji se ispravlja (--rv 0 → 1); prethodna tamni i malo
+      se smanji (--cover 0 → 1). Obe promenljive postavlja Intro.js pri skrolu. ── */
 .guide { --rv: 1; }
 .hs-stack { position: relative; }
-.hs-stack > .hs-hero { position: sticky; top: 0; z-index: 0; transform-origin: 50% 100%; transform: scale(calc(1 - 0.05 * var(--guide-rv, 0))); }
-.hs-hero-shade { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: #000; opacity: calc(0.6 * var(--guide-rv, 0)); }
-.hs-stack > .guide {
-  z-index: 2; border-top: 0;
-  border-top-left-radius: 50% calc((1 - var(--rv)) * 26vh);
-  border-top-right-radius: 50% calc((1 - var(--rv)) * 26vh);
+.hs-stack > * { position: relative; }
+.hs-stack > :not(:last-child) {
+  position: sticky; top: 0; transform-origin: 50% 100%; transform: scale(calc(1 - 0.05 * var(--cover, 0)));
+}
+.hs-stack > :not(:first-child) {
+  border-top: 0; overflow: hidden;
+  border-top-left-radius: 50% calc((1 - var(--rv, 1)) * 26vh);
+  border-top-right-radius: 50% calc((1 - var(--rv, 1)) * 26vh);
   box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.6);
 }
+.hs-hero-shade, .stack-shade { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #000; opacity: calc(0.6 * var(--cover, 0)); }
 @media (max-width: 899px) {
-  .hs-stack > .guide {
-    border-top-left-radius: 50% calc((1 - var(--rv)) * 16vh);
-    border-top-right-radius: 50% calc((1 - var(--rv)) * 16vh);
+  .hs-stack > :not(:first-child) {
+    border-top-left-radius: 50% calc((1 - var(--rv, 1)) * 16vh);
+    border-top-right-radius: 50% calc((1 - var(--rv, 1)) * 16vh);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hs-stack > .hs-hero { position: relative; transform: none; }
-  .hs-hero-shade { display: none; }
-  .hs-stack > .guide { border-radius: 0; }
+  .hs-stack > * { position: relative !important; transform: none !important; border-radius: 0 !important; }
+  .hs-hero-shade, .stack-shade { display: none; }
+}
+
+/* ── TERETANE na početnoj (components/HomeGyms.js) ── */
+/* uputstvo brzo nestaje u mraku dok teretane izlaze preko njega */
+.hs-stack > .guide > .stack-shade { opacity: min(1, calc(1.7 * var(--cover, 0))); }
+.home-map .locate-btn { display: none; } /* „Teretane oko mene” samo na stranici Mapa */
+
+.hgym { --hg: #c8f03c; --hg-rgb: 200, 240, 60; color: #fff; background: #08090b; padding: 70px 0 84px; }
+/* svetla (mreža + sjaj) se pale kad stikman doskoči */
+.hgym-lights {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+  background:
+    radial-gradient(900px 460px at 50% 0, rgba(var(--hg-rgb), 0.12), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
+    #121417;
+}
+.hgym.landed .hgym-lights { opacity: 1; }
+.hgym-inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; }
+
+/* naslov pada odozgo (odakle je otišao konopac) tek posle skoka */
+.hgym-head {
+  text-align: center; padding: 0 24px; opacity: 0; transform: translateY(-90px);
+  transition: opacity 0.35s ease, transform 0.75s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+.hgym.show .hgym-head { opacity: 1; transform: none; }
+.hgym-eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hg); }
+.hgym-head h2 { margin: 8px 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+.hgym-accent { color: var(--hg); text-shadow: 0 0 28px rgba(var(--hg-rgb), 0.35); }
+.hgym-head p { margin: 0 auto; max-width: 560px; color: rgba(255, 255, 255, 0.62); line-height: 1.55; }
+
+/* 3D ploča na kojoj klize teretane (veći razmak od naslova — tu stikman šeta) */
+.hgym-stage { perspective: 1600px; padding: 200px 0 10px; }
+.hgym-plate {
+  position: relative; margin: 0 auto; width: min(1180px, 100%); padding: 26px 0 30px; border-radius: 30px;
+  background: linear-gradient(180deg, #1c2026, #16191e); border: 1px solid rgba(255, 255, 255, 0.09);
+  transform: rotateX(16deg); transform-origin: 50% 100%;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 14px 0 #0c0e11, 0 16px 0 rgba(var(--hg-rgb), 0.25), 0 50px 90px rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.hgym-plate::before, .hgym-plate::after { content: ''; position: absolute; top: 0; bottom: 0; width: 10%; z-index: 2; pointer-events: none; }
+.hgym-plate::before { left: 0; border-radius: 30px 0 0 30px; background: linear-gradient(90deg, #1a1d23, transparent); }
+.hgym-plate::after { right: 0; border-radius: 0 30px 30px 0; background: linear-gradient(-90deg, #1a1d23, transparent); }
+.hgym-row { position: relative; z-index: 1; display: flex; overflow-x: clip; overflow-y: visible; }
+.hgym-row:has(.hgym-card:hover), .hgym-row:focus-within { z-index: 3; }
+.hgym-track { display: flex; gap: 14px; padding: 0 7px; width: max-content; animation: hgym-slide calc(var(--n) * 4.5s) linear infinite; }
+.hgym-row.rev .hgym-track { animation-direction: reverse; }
+.hgym-row:hover .hgym-track, .hgym-row:focus-within .hgym-track { animation-play-state: paused; }
+@keyframes hgym-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.hgym-card {
+  position: relative; flex: none; width: 220px; height: 136px; border-radius: 14px; overflow: hidden; display: block;
+  background: #0d0f12; color: #fff; text-decoration: none; z-index: 1; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1), box-shadow 0.32s ease, filter 0.32s ease;
+}
+.hgym-card .gym-cover-img, .hgym-card .gym-cover-empty { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hgym-card .gym-cover-empty { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, rgba(var(--hg-rgb), 0.18), #101216 70%); color: var(--hg); }
+.hgym-card .gym-cover-empty span { display: none; }
+.hgym-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(8, 9, 11, 0.92)); }
+.hgym-card-info { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+.hgym-card-info strong { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hgym-card-info em, .hgym-card-go { display: none; }
+.hgym-card-info em { font-style: normal; font-size: 0.62rem; color: rgba(255, 255, 255, 0.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hgym-card-go { align-items: center; justify-content: space-between; margin-top: 4px; font-size: 0.6rem; color: rgba(255, 255, 255, 0.65); }
+.hgym-card-go b { display: inline-flex; align-items: center; gap: 3px; color: var(--hg); }
+/* prelaz mišem: kartica 1,5× (kao heroji na dota2.com), iznad ostalih */
+.hgym-card:hover, .hgym-card:focus-visible {
+  transform: scale(1.5); z-index: 5; outline: none;
+  box-shadow: 0 0 0 2px var(--hg), 0 24px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(var(--hg-rgb), 0.35);
+}
+.hgym-card:hover .hgym-card-info em, .hgym-card:focus-visible .hgym-card-info em { display: block; }
+.hgym-card:hover .hgym-card-go, .hgym-card:focus-visible .hgym-card-go { display: flex; }
+.hgym-card:hover .hgym-card-info strong { font-size: 0.82rem; }
+.hgym-row:has(.hgym-card:hover) .hgym-card:not(:hover) { filter: brightness(0.55); }
+.hgym-skeleton { justify-content: center; gap: 14px; }
+.hgym-skeleton .hgym-card { animation: hgym-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes hgym-pulse { from { opacity: 0.4; } to { opacity: 0.8; } }
+
+.hgym-cta { display: flex; justify-content: center; margin-top: 44px; opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease 0.25s, transform 0.5s ease 0.25s; }
+.hgym.show .hgym-cta { opacity: 1; transform: none; }
+.hgym-btn {
+  display: inline-flex; align-items: center; gap: 9px; height: 54px; padding: 0 28px; border-radius: 999px;
+  background: var(--hg); color: #14161a; font-weight: 800; font-size: 1.02rem; text-decoration: none;
+  box-shadow: 0 10px 30px -8px var(--hg); transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hgym-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -8px var(--hg); }
+
+/* konopac (po sredini) i stikman: spušta se, skače na ploču, pa šeta */
+.hgym-actor { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #eef0ea; }
+.hgym-rope {
+  position: absolute; left: 50%; top: 0; width: 7px; margin-left: -3.5px; border-radius: 4px;
+  background: repeating-linear-gradient(160deg, #c9b58c 0 5px, #9a8762 5px 10px);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.hgym-stick { position: absolute; left: 50%; top: -150px; width: 94px; height: 150px; margin-left: -47px; will-change: transform; }
+.hgym-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
+.hgym-walker {
+  position: absolute; left: calc(50% - 110px - 47px); width: 94px; height: 150px; margin-top: -150px;
+  transition-property: transform; transition-timing-function: linear;
+}
+.hgym-face { display: block; width: 100%; height: 100%; transition: transform 0.15s ease; }
+.hgym-walker .hgym-leg-a, .hgym-walker .hgym-leg-b, .hgym-walker .hgym-arm-a, .hgym-walker .hgym-arm-b { transform-box: view-box; transform-origin: 30px 63px; }
+.hgym-walker .hgym-arm-a, .hgym-walker .hgym-arm-b { transform-origin: 30px 40px; }
+.hgym-walker.walking .hgym-leg-a, .hgym-walker.walking .hgym-arm-b { animation: hgym-swing 0.5s ease-in-out infinite alternate; }
+.hgym-walker.walking .hgym-leg-b, .hgym-walker.walking .hgym-arm-a { animation: hgym-swing 0.5s ease-in-out infinite alternate-reverse; }
+@keyframes hgym-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+/* oblačić: razmišlja koju teretanu */
+.hgym-think {
+  position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap;
+  padding: 7px 13px; border-radius: 16px; background: #f3f4f1; color: #14161a; font-size: 0.85rem; font-weight: 800;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); animation: hgym-pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.hgym-think b { color: #6b8a00; }
+.hgym-think::before, .hgym-think::after { content: ''; position: absolute; border-radius: 50%; background: #f3f4f1; }
+.hgym-think::before { width: 10px; height: 10px; left: 44%; bottom: -12px; }
+.hgym-think::after { width: 6px; height: 6px; left: 40%; bottom: -20px; }
+@keyframes hgym-pop { from { opacity: 0; transform: translateX(-50%) scale(0.6); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+
+@media (max-width: 899px) {
+  .hgym { padding: 54px 0 64px; }
+  .hgym-stage { padding-top: 150px; }
+  .hgym-plate { width: calc(100% - 20px); padding: 18px 0 20px; gap: 12px; border-radius: 22px; transform: rotateX(12deg); }
+  .hgym-plate::before, .hgym-plate::after { width: 7%; }
+  .hgym-card { width: 158px; height: 100px; border-radius: 12px; }
+  .hgym-card:hover, .hgym-card:focus-visible { transform: scale(1.3); }
+  .hgym-card-info strong { font-size: 0.82rem; }
+  .hgym-stick { width: 65px; height: 104px; top: -104px; margin-left: -32.5px; }
+  .hgym-walker { left: calc(50% - 60px - 32.5px); width: 65px; height: 104px; margin-top: -104px; }
+  .hgym-think { font-size: 0.75rem; padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hgym-track, .hgym-walker * { animation: none !important; }
+  .hgym-row { overflow-x: auto; }
 }
 
 .guide-head { text-align: center; margin-bottom: 0; }

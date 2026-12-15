@@ -14,6 +14,7 @@ import HeroMap from './HeroMap';
 import AudCta from './AudCta';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
+import HomeGyms from './HomeGyms';
 import Guide, { GUIDE_EVENT } from './Guide';
 import { useSession } from '@/lib/useSession';
 import { tr, useT } from '@/lib/i18n';
@@ -121,22 +122,49 @@ export default function Intro() {
     [goAnim]
   );
 
-  // zalepljen uvod: lepi se kad mu dno dođe do dna ekrana (visok uvod na telefonu se ceo vidi)
-  const heroRef = useRef(null);
+  // ZAVESA: svaka sekcija (osim poslednje) se lepi kad joj dno dođe do dna ekrana (visoka se prvo cela vidi);
+  // sledeća izlazi preko nje: --rv (0 → 1) ispravlja njen zaobljen vrh, --cover (0 → 1) tamni prethodnu
+  const stackRef = useRef(null);
   useEffect(() => {
-    const el = heroRef.current;
-    if (!el) return undefined;
+    const stack = stackRef.current;
+    if (!stack) return undefined;
+    const kids = () => [...stack.children];
     const fit = () => {
       const header = parseFloat(getComputedStyle(document.querySelector('.main') || document.body).paddingTop) || 0;
-      el.style.top = `${Math.min(header, window.innerHeight - el.offsetHeight)}px`;
+      const list = kids();
+      list.forEach((el, i) => {
+        el.style.top = i < list.length - 1 ? `${Math.min(header, window.innerHeight - el.offsetHeight)}px` : '';
+      });
+    };
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight || 1;
+      const list = kids();
+      list.forEach((el, i) => {
+        if (i === 0) return;
+        const p = Math.min(1, Math.max(0, (vh - el.getBoundingClientRect().top) / (vh * 0.85)));
+        el.style.setProperty('--rv', p.toFixed(3));
+        list[i - 1].style.setProperty('--cover', p.toFixed(3));
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
     fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    window.addEventListener('resize', fit);
+    update();
+    const ro = new ResizeObserver(() => {
+      fit();
+      onScroll();
+    });
+    kids().forEach((el) => ro.observe(el));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener('resize', fit);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [phase]);
 
@@ -147,9 +175,9 @@ export default function Intro() {
     <div className={`home home4 ${instant ? 'instant' : ''}`}>
       {/* 1. UVOD: logo + „FitMapa” se zavrte na sredini (bez skrolovanja), pa kliznu gore na svoje mesto;
              zatim naslov, tekst, kartice za vežbače i trenere i „Registruj se” */}
-      {/* uvod ostaje „zalepljen”, a uputstvo izlazi preko njega sa zaobljenim vrhom (kao zavesa) */}
-      <div className="hs-stack">
-      <section className="hs-hero" ref={heroRef} aria-label="FitMapa">
+      {/* ZAVESA: svaka sekcija ostaje „zalepljena”, a sledeća izlazi preko nje sa zaobljenim vrhom */}
+      <div className="hs-stack" ref={stackRef}>
+      <section className="hs-hero" aria-label="FitMapa">
         <span className="hs-hero-shade" aria-hidden="true" />
         <div className={`hs-hero-content ${phase === 'logo' ? 'is-logo' : 'is-welcome'}`}>
           <Welcome phase={phase} instant={instant} user={user} profile={profile} onFind={goMap} onPick={goGuide} />
@@ -165,12 +193,15 @@ export default function Intro() {
 
       {/* 2. UPUTSTVO odmah ispod uvoda: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
       <Guide />
-      </div>
 
-      {/* 3. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 3. TERETANE: slajder na 3D ploči + stikman na konopcu */}
+      <HomeGyms />
+
+      {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
+      </div>
       {/* telefon: pretraga i slajder teretana ispod mape */}
       <GymBrowse />
 

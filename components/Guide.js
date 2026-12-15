@@ -327,6 +327,7 @@ export default function Guide({ id = 'uputstvo' }) {
 
   return (
     <section className={`guide aud-${current}`} id={id} ref={rootRef} aria-label={L('Uputstvo', 'Guide')}>
+      <span className="stack-shade" aria-hidden="true" />
       <div className="guide-inner">
         <header className="guide-head">
           <span className="guide-eyebrow">{L('Uputstvo', 'Guide')}</span>
