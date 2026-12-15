@@ -123,7 +123,9 @@ export default function Intro() {
   );
 
   // ZAVESA: svaka sekcija (osim poslednje) se lepi kad joj dno dođe do dna ekrana (visoka se prvo cela vidi);
-  // sledeća izlazi preko nje: --rv (0 → 1) ispravlja njen zaobljen vrh, --cover (0 → 1) tamni prethodnu
+  // sledeća izlazi preko nje: --rv (0 → 1) ispravlja njen zaobljen vrh, --cover (0 → 1) tamni prethodnu.
+  // Zaobljen vrh samo unapred: kad se jednom ispravi, skrol nagore ga ne vraća — dok sekcija ne ode
+  // skroz ispod ekrana (tada se prethodna opet vidi cela) i ponovo krene nadole.
   const stackRef = useRef(null);
   useEffect(() => {
     const stack = stackRef.current;
@@ -137,6 +139,7 @@ export default function Intro() {
       });
     };
     let raf = 0;
+    const done = new WeakSet();
     const update = () => {
       raf = 0;
       const vh = window.innerHeight || 1;
@@ -144,7 +147,9 @@ export default function Intro() {
       list.forEach((el, i) => {
         if (i === 0) return;
         const p = Math.min(1, Math.max(0, (vh - el.getBoundingClientRect().top) / (vh * 0.85)));
-        el.style.setProperty('--rv', p.toFixed(3));
+        if (p <= 0) done.delete(el);
+        else if (p >= 1) done.add(el);
+        el.style.setProperty('--rv', (done.has(el) ? 1 : p).toFixed(3));
         list[i - 1].style.setProperty('--cover', p.toFixed(3));
       });
     };

@@ -68,7 +68,10 @@ export default function HomeGyms() {
     });
   }, [gyms]);
 
-  // stikman i konopac prema skrolu (sve u koordinatama ekrana; posle doskoka prelazi u sekciju)
+  // stikman i konopac prema skrolu (sve u koordinatama ekrana; posle doskoka prelazi u sekciju).
+  // Samo unapred: kad jednom doskoči, skrol nagore ga ne vraća; ponovo kreće tek kad se sekcija
+  // ceo put spusti ispod ekrana (uputstvo se opet vidi celo), pa se opet ide nadole.
+  const doneRef = useRef(false);
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return undefined;
@@ -79,7 +82,10 @@ export default function HomeGyms() {
       const vh = window.innerHeight || 1;
       const phone = window.innerWidth < 900;
       const hb = parseFloat(getComputedStyle(document.querySelector('.main') || document.body).paddingTop) || 0;
-      const p = clamp01((vh - r.top) / vh);
+      const live = clamp01((vh - r.top) / vh);
+      if (live <= 0) doneRef.current = false; // sekcija je skroz ispod ekrana → sledeći put iznova
+      else if (live >= P_LAND) doneRef.current = true;
+      const p = doneRef.current ? 1 : live;
       const H = phone ? 116 : 210; // visina stikmana
       const board = clamp01((p - P_HANG) / (P_LAND - P_HANG - 0.03)); // ploča se pojavi kad se pusti
       const plate = plateRef.current;
