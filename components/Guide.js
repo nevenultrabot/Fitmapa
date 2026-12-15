@@ -19,6 +19,7 @@ import {
 } from 'react-icons/fi';
 import { MdSwipe } from 'react-icons/md';
 import { LogoMark } from './Logo';
+import AudCta from './AudCta';
 import { useSession } from '@/lib/useSession';
 import { useT } from '@/lib/i18n';
 
@@ -467,6 +468,8 @@ export default function Guide({ id = 'uputstvo' }) {
                     {!swiped && <MdSwipe className="guide-swipe-hint" aria-hidden="true" />}
                     </div>
                   </div>
+                  {/* telefon: dugme ispod teksta koraka (gost: Registruj se; vežbač: Zakaži termin; trener: Napravi raspored) */}
+                  {!loading && (!user || locked) && <AudCta aud={a} role={locked} className="guide-cta" />}
                   </div>
                 </div>
               );

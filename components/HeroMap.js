@@ -129,8 +129,29 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
     if (!v) elapsed.current = Math.min(elapsed.current, (audRef.current === 'client' ? CLIENT_MS : TRAINER_MS) - 3000);
   }, []);
 
+  // telefon: prevlačenje levo/desno preko ploče menja stranu (kao uputstvo)
+  const touch = useRef(null);
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e) => {
+    const s = touch.current;
+    touch.current = null;
+    if (!s) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    const next = dx < 0 ? 'trainer' : 'client';
+    if (next === aud) return;
+    interact();
+    elapsed.current = 0;
+    onAud?.(next);
+  };
+
   return (
-    <div className={`hb-wrap aud-${aud}`}>
+    <div className={`hb-wrap aud-${aud}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className={`guide-switch hb-switch on-${aud}`} role="tablist" aria-label={L('Prikaži za', 'Show for')}>
         {['client', 'trainer'].map((a) => (
           <button
@@ -538,6 +559,11 @@ function TrainerBoard({ start, onInteract, onHold }) {
   // otvorena istorija: mišem izabran termin, inače (u 2. koraku) označeni termin
   const active = hp.hovered >= 0 ? hp.hovered : start && scene === 1 ? PICK : -1;
   const client = active >= 0 ? clients[active] : null;
+  // telefon: ploča je niža dok se prvi put ne otvori istorija, posle ostaje visoka (bez praznog prostora i skakanja)
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    if (active >= 0) setTall(true);
+  }, [active]);
 
   useEffect(() => {
     if (!start) return undefined;
@@ -593,7 +619,7 @@ function TrainerBoard({ start, onInteract, onHold }) {
   ];
 
   return (
-    <div className={`hb hb-trainer scene-${scene}${start ? ' go' : ''}`}>
+    <div className={`hb hb-trainer scene-${scene}${start ? ' go' : ''}${tall ? ' tall' : ''}`}>
       <div className="hb-float" ref={floatRef}>
         <Plate
           faceClass="hb-face-week"

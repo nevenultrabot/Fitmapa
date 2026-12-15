@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fi';
 import { LogoMark } from './Logo';
 import HeroMap from './HeroMap';
+import AudCta from './AudCta';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
 import Guide, { GUIDE_EVENT } from './Guide';
@@ -330,6 +331,9 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
       <div className="hs-stage">
         <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} hold={hold} />
       </div>
+
+      {/* telefon: dugmad odmah ispod ploče, pre naslova (da se primete) */}
+      <AudCta aud={aud} role={user ? (isTrainer ? 'trainer' : 'client') : null} onFind={onFind} login className="hs-cta-m" />
 
       {/* levo: naslov, dve kartice, „Registruj se” */}
       <div className="hs-copy">
