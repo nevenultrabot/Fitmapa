@@ -130,7 +130,7 @@ export default function Intro() {
   useEffect(() => {
     const stack = stackRef.current;
     if (!stack) return undefined;
-    const kids = () => [...stack.children];
+    const kids = () => [...stack.children].filter((el) => !el.classList.contains('hs-dwell'));
     const fit = () => {
       const header = parseFloat(getComputedStyle(document.querySelector('.main') || document.body).paddingTop) || 0;
       const list = kids();
@@ -139,18 +139,25 @@ export default function Intro() {
       });
     };
     let raf = 0;
-    const done = new WeakSet();
+    const done = new WeakSet(); // sekcija je jednom skroz izašla
+    const back = new WeakSet(); // posle toga se skroluje nagore → prethodna se odmah vidi (bez tamnjenja)
+    let lastY = window.scrollY;
     const update = () => {
       raf = 0;
       const vh = window.innerHeight || 1;
+      const up = window.scrollY < lastY;
+      lastY = window.scrollY;
       const list = kids();
       list.forEach((el, i) => {
         if (i === 0) return;
         const p = Math.min(1, Math.max(0, (vh - el.getBoundingClientRect().top) / (vh * 0.85)));
-        if (p <= 0) done.delete(el);
-        else if (p >= 1) done.add(el);
+        if (p <= 0) {
+          done.delete(el);
+          back.delete(el);
+        } else if (p >= 1) done.add(el);
+        if (up && done.has(el)) back.add(el);
         el.style.setProperty('--rv', (done.has(el) ? 1 : p).toFixed(3));
-        list[i - 1].style.setProperty('--cover', p.toFixed(3));
+        list[i - 1].style.setProperty('--cover', (back.has(el) ? 0 : p).toFixed(3));
       });
     };
     const onScroll = () => {
@@ -198,6 +205,9 @@ export default function Intro() {
 
       {/* 2. UPUTSTVO odmah ispod uvoda: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
       <Guide />
+
+      {/* „produžetak”: uputstvo ostaje na mestu još pola ekrana skrolovanja, da se ne preskoči odmah */}
+      <div className="hs-dwell" aria-hidden="true" />
 
       {/* 3. TERETANE: slajder na 3D ploči + stikman na konopcu */}
       <HomeGyms />

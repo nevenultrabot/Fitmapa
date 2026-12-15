@@ -2206,7 +2206,14 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   border-top-right-radius: 50% calc((1 - var(--rv, 1)) * 26vh);
   box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.6);
 }
-.hs-hero-shade, .stack-shade { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #000; opacity: calc(0.6 * var(--cover, 0)); }
+/* produžetak posle uputstva: prazan, providan razmak dok uputstvo stoji (nije sekcija zavese) */
+.hs-stack > .hs-dwell {
+  position: relative; height: 50vh; transform: none; border-radius: 0; box-shadow: none; overflow: visible;
+  background: none; pointer-events: none;
+}
+@media (max-width: 899px) { .hs-stack > .hs-dwell { height: 40vh; } }
+.hs-hero-shade, .stack-shade { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #000; opacity: calc(0.6 * var(--cover, 0)); transition: opacity 0.3s ease; }
+.hs-stack > * { transition: transform 0.3s ease; }
 @media (max-width: 899px) {
   .hs-stack > :not(:first-child) {
     border-top-left-radius: 50% calc((1 - var(--rv, 1)) * 16vh);
