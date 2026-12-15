@@ -16,16 +16,17 @@ import GymCover from './GymCover';
 import Avatar from './Avatar';
 import { getSupabase } from '@/lib/supabase';
 import { loadTrainers, withGymFields } from '@/lib/data';
-import { formatDayShort, formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 /*
   Uvod za goste: iskošena „ploča” koja lebdi (kao 3D mapa), iznad nje prekidač Vežbači | Treneri.
-  Vežbači: na ploču padaju pinovi teretana (7 običnih), 8. padne poslednji i otvori brzi pregled:
-           teretana + treneri koji tamo rade (i prvi slobodan termin). Ostali pinovi: klik/miš → njihov pregled.
-  Treneri: na ploči nedeljni raspored u koji padaju termini, pa istorija klijenta iz označenog termina
-           (svaki korak ~4 s; klik na korak ispod ploče ga prikaže).
-  Teretane i treneri su pravi (iz baze); mesta pinova su za sada nasumična. Primeri za trenere su izmišljeni.
+  Vežbači: na ploču padaju pinovi teretana (7 običnih), 8. padne poslednji i otvori brzi pregled
+           teretane i trenera (linija od pina do pregleda).
+  Treneri: na ploči nedeljni raspored u koji padaju termini, pa istorija klijenta iz označenog termina.
+  Miš: pin / rezervisan termin → njegov pregled; kad miš ode sa pina pregled stoji još 1,5 s,
+       dok je miš na pregledu on stoji, kad ode sa pregleda — zatvara se i animacija nastavlja.
+  PRIVATNOST: gost ne vidi prave ljude ni rasporede — imena trenera i vežbača i termini su uvek
+  nasumično izmišljeni. Pravi su samo nazivi i adrese teretana i broj trenera.
 */
 
 const PIN_COUNT = 8;
@@ -35,15 +36,50 @@ const SCENE_MS = 4400; // koliko traje jedan korak animacije za trenere
 const PAUSE_MS = 9000; // posle klika automatika staje
 const CLIENT_MS = 10000; // vežbači: pinovi padnu, pregled stoji par sekundi → prelazi na trenere
 const TRAINER_MS = SCENE_MS * 2; // treneri: dva koraka (raspored, istorija) → nazad na vežbače
+const LINGER_MS = 1500; // pregled ostaje posle odlaska miša sa pina / termina
+
+/* ---------- izmišljeni ljudi i termini (za goste) ---------- */
+const FIRST = ['Marko', 'Jovana', 'Nikola', 'Ana', 'Stefan', 'Milica', 'Luka', 'Teodora', 'Nemanja', 'Sara', 'Filip', 'Katarina', 'Vuk', 'Ivana', 'Aleksa', 'Mina', 'Đorđe', 'Tamara'];
+const LAST = ['Petrović', 'Jovanović', 'Ilić', 'Nikolić', 'Marković', 'Đorđević', 'Stojanović', 'Pavlović', 'Kovačević', 'Popović', 'Simić', 'Lukić', 'Tomić', 'Savić'];
+const KINDS = [
+  ['Snaga', 'Strength'],
+  ['Kardio', 'Cardio'],
+  ['Mobilnost', 'Mobility'],
+  ['HIIT', 'HIIT'],
+  ['Funkcionalni', 'Functional'],
+];
+const DAY_SR = ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'];
+const DAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const rnd = (n) => Math.floor(Math.random() * n);
+const pickOne = (a) => a[rnd(a.length)];
+function fakeNames(n) {
+  const set = new Set();
+  while (set.size < n) set.add(`${pickOne(FIRST)} ${pickOne(LAST)}`);
+  return [...set];
+}
+const initials = (name) => name.split(' ').map((w) => w[0]).join('');
+// datum pomeren za `days` dana od danas, u nasumičan sat
+function fakeDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(pickOne([7, 8, 9, 10, 17, 18, 19, 20]), 0, 0, 0);
+  return d;
+}
+const fmtDay = (L, d) => L(`${DAY_SR[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.`, `${DAY_EN[d.getDay()]} ${d.getDate()} ${MON_EN[d.getMonth()]}`);
+const fmtTime = (d) => `${String(d.getHours()).padStart(2, '0')}:00`;
 
 export default function HeroMap({ start = true, aud = 'client', onAud, hold = false }) {
   const L = useT();
   const label = (a) => (a === 'client' ? L('Vežbači', 'Clients') : L('Treneri', 'Trainers'));
-  const [data, setData] = useState(null); // teretane + njihovi treneri (učita se jednom)
+  const [data, setData] = useState(null); // teretane + broj trenera (učita se jednom)
   const pausedUntil = useRef(0);
   const elapsed = useRef(0);
   const holdRef = useRef(hold);
   holdRef.current = hold;
+  const boardHold = useRef(false); // miš na pinu / terminu / pregledu
+  const audRef = useRef(aud);
+  audRef.current = aud;
 
   useEffect(() => {
     let alive = true;
@@ -52,13 +88,11 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
       loadTrainers().catch(() => []),
     ]).then(([{ data: rows }, trainers]) => {
       if (!alive) return;
+      // od trenera uzimamo samo BROJ po teretani — imena se gostu ne prikazuju
       setData(
         (rows || []).map((g) => ({
           ...g,
-          // prvo treneri sa slobodnim terminom
-          trainers: trainers
-            .filter((t) => t.gyms.some((x) => x.id === g.id))
-            .sort((a, b) => Boolean(b.nextSlot) - Boolean(a.nextSlot)),
+          trainerCount: trainers.filter((t) => t.gyms.some((x) => x.id === g.id)).length,
         }))
       );
     });
@@ -68,14 +102,15 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
   }, []);
 
   // smenjuju se same: vežbači → treneri → vežbači … (kao uputstvo);
-  // staje dok je miš na kartici levo, posle klika na prekidač/pin/korak i kad je tab skriven
+  // staje dok je miš na kartici levo ili na pinu/terminu/pregledu, posle klika na prekidač/korak i kad je tab skriven
   useEffect(() => {
     elapsed.current = 0;
+    boardHold.current = false;
   }, [aud]);
   useEffect(() => {
     if (!start) return undefined;
     const t = setInterval(() => {
-      if (holdRef.current || document.hidden || Date.now() < pausedUntil.current) return;
+      if (holdRef.current || boardHold.current || document.hidden || Date.now() < pausedUntil.current) return;
       elapsed.current += 250;
       if (elapsed.current >= (aud === 'client' ? CLIENT_MS : TRAINER_MS)) {
         elapsed.current = 0;
@@ -87,6 +122,11 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
 
   const interact = useCallback(() => {
     pausedUntil.current = Date.now() + PAUSE_MS;
+  }, []);
+  const onBoardHold = useCallback((v) => {
+    boardHold.current = v;
+    // posle hovera ostavi bar još 3 s pre prelaska na drugu stranu
+    if (!v) elapsed.current = Math.min(elapsed.current, (audRef.current === 'client' ? CLIENT_MS : TRAINER_MS) - 3000);
   }, []);
 
   return (
@@ -117,12 +157,44 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
       </div>
 
       {aud === 'client' ? (
-        <ClientBoard key="c" start={start} data={data} onInteract={interact} />
+        <ClientBoard key="c" start={start} data={data} onHold={onBoardHold} />
       ) : (
-        <TrainerBoard key="t" start={start} onInteract={interact} />
+        <TrainerBoard key="t" start={start} onInteract={interact} onHold={onBoardHold} />
       )}
     </div>
   );
+}
+
+/* pregled koji se otvara mišem: ostaje 1,5 s posle odlaska sa izvora, stoji dok je miš na njemu,
+   zatvara se čim miš ode sa njega; onClosed → animacija nastavlja */
+function useHoverPanel(onHold, onClosed) {
+  const closeT = useRef(null);
+  const [hovered, setHovered] = useState(-1);
+  const close = useCallback(() => {
+    clearTimeout(closeT.current);
+    setHovered(-1);
+    onHold?.(false);
+    onClosed?.();
+  }, [onHold, onClosed]);
+  useEffect(() => () => clearTimeout(closeT.current), []);
+  return {
+    hovered,
+    enterSource: (i) => {
+      clearTimeout(closeT.current);
+      setHovered(i);
+      onHold?.(true);
+    },
+    leaveSource: () => {
+      clearTimeout(closeT.current);
+      closeT.current = setTimeout(close, LINGER_MS);
+    },
+    enterPanel: (i) => {
+      clearTimeout(closeT.current);
+      setHovered(i);
+      onHold?.(true);
+    },
+    leavePanel: () => close(),
+  };
 }
 
 /* Ploča: lice + debljina (nekoliko slojeva ispod lica) — sve u 3D */
@@ -171,30 +243,49 @@ function randomSpots(n) {
   return [...spots, main];
 }
 
-function ClientBoard({ start, data, onInteract }) {
+function ClientBoard({ start, data, onHold }) {
   const L = useT();
   const [dropped, setDropped] = useState(0);
-  const [open, setOpen] = useState(-1);
+  const [auto, setAuto] = useState(-1); // pregled koji otvara animacija
   const [pos, setPos] = useState(null);
   const [phone, setPhone] = useState(false);
   const [link, setLink] = useState(null); // linija od pina do pregleda
   const floatRef = useRef(null);
   const cardRef = useRef(null);
   const pinRefs = useRef([]);
+  const lastHover = useRef(-1);
+  const autoT = useRef(null);
 
-  // svaki put drugi raspored pinova (glavni = teretana sa trenerima, po mogućstvu sa slobodnim terminom)
+  // svaki put drugi raspored pinova (glavni = teretana sa najviše trenera); treneri su izmišljeni
   const gyms = useMemo(() => {
     if (!data) return null;
     if (!data.length) return [];
-    const score = (g) => g.trainers.length * 2 + (g.trainers.some((t) => t.nextSlot) ? 5 : 0);
-    const best = data.reduce((a, b) => (score(b) > score(a) ? b : score(b) === score(a) && Math.random() < 0.5 ? b : a));
+    const best = data.reduce((a, b) => (b.trainerCount > a.trainerCount || (b.trainerCount === a.trainerCount && Math.random() < 0.5) ? b : a));
     const rest = data.filter((g) => g !== best).sort(() => Math.random() - 0.5);
     const shown = [...rest.slice(0, PIN_COUNT - 1), best];
     const spots = randomSpots(shown.length);
-    return shown.map((g, i) => ({ ...g, spot: spots[i] }));
+    return shown.map((g, i) => ({
+      ...g,
+      spot: spots[i],
+      fakes: fakeNames(Math.min(2, g.trainerCount)).map((name) => ({ name, at: fakeDate(1 + rnd(6)) })),
+    }));
   }, [data]);
 
   const count = gyms?.length || 0;
+
+  // kad se pregled zatvori posle hovera, animacija nastavlja: posle kratke pauze otvori neki drugi pin
+  const onClosed = useCallback(() => {
+    clearTimeout(autoT.current);
+    setAuto(-1);
+    autoT.current = setTimeout(() => {
+      const others = [...Array(count).keys()].filter((i) => i !== lastHover.current);
+      if (others.length) setAuto(pickOne(others));
+    }, 1100);
+  }, [count]);
+  const hp = useHoverPanel(onHold, onClosed);
+  useEffect(() => () => clearTimeout(autoT.current), []);
+
+  const open = hp.hovered >= 0 ? hp.hovered : auto;
 
   // pinovi padaju jedan po jedan; poslednji malo kasnije
   useEffect(() => {
@@ -207,7 +298,7 @@ function ClientBoard({ start, data, onInteract }) {
   // poslednji je pao → otvori njegov pregled
   useEffect(() => {
     if (!count || dropped < count) return undefined;
-    const t = setTimeout(() => setOpen((o) => (o < 0 ? count - 1 : o)), 750);
+    const t = setTimeout(() => setAuto((o) => (o < 0 ? count - 1 : o)), 750);
     return () => clearTimeout(t);
   }, [count, dropped]);
 
@@ -226,8 +317,7 @@ function ClientBoard({ start, data, onInteract }) {
     setPos({ x, y: r.top - fr.top - 34 });
   }, [open]);
 
-
-  // poveznica: od vrha pina do pregleda (računar: levo/desno od pina; telefon: kartica ispod ploče)
+  // poveznica: od pina do pregleda (računar: levo/desno od pina; telefon: kartica ispod ploče)
   const measureLink = useCallback(() => {
     const f = floatRef.current;
     const p = pinRefs.current[open];
@@ -239,7 +329,6 @@ function ClientBoard({ start, data, onInteract }) {
     const cx = c.offsetLeft;
     const cy = c.offsetTop;
     if (phone) {
-      // od vrha pina, kroz ploču, do vrha kartice
       setLink({ x1: px, y1: r.bottom - fr.top, x2: Math.min(Math.max(px, cx + 30), cx + c.offsetWidth - 30), y2: cy, v: true });
     } else {
       const right = cx > px;
@@ -265,6 +354,12 @@ function ClientBoard({ start, data, onInteract }) {
   }, [open, place, measureLink]);
 
   const g = open >= 0 && gyms ? gyms[open] : null;
+  const enterPin = (i) => {
+    if (dropped < count) return;
+    clearTimeout(autoT.current);
+    lastHover.current = i;
+    hp.enterSource(i);
+  };
 
   return (
     <div className="hb hb-client">
@@ -282,16 +377,11 @@ function ClientBoard({ start, data, onInteract }) {
                 ref={(el) => (pinRefs.current[i] = el)}
                 type="button"
                 className="hb-pin-body"
-                onMouseEnter={() => {
-                  if (dropped < count) return;
-                  onInteract?.();
-                  setOpen(i);
-                }}
-                onFocus={() => setOpen(i)}
-                onClick={() => {
-                  onInteract?.();
-                  setOpen(i);
-                }}
+                onMouseEnter={() => enterPin(i)}
+                onMouseLeave={hp.leaveSource}
+                onFocus={() => enterPin(i)}
+                onBlur={hp.leaveSource}
+                onClick={() => enterPin(i)}
                 aria-label={gym.name}
               >
                 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -315,7 +405,11 @@ function ClientBoard({ start, data, onInteract }) {
             href={`/teretane/${g.id}`}
             className="hb-card"
             style={pos ? { left: pos.x, top: pos.y } : undefined}
-            onMouseEnter={onInteract}
+            onMouseEnter={() => {
+              clearTimeout(autoT.current);
+              hp.enterPanel(open);
+            }}
+            onMouseLeave={hp.leavePanel}
           >
             <span className="hb-card-head">
               <span className="hb-card-cover">
@@ -330,17 +424,15 @@ function ClientBoard({ start, data, onInteract }) {
                 )}
               </span>
             </span>
-            {g.trainers.length > 0 ? (
+            {g.fakes.length > 0 ? (
               <ul className="hb-trainers">
-                {g.trainers.slice(0, 2).map((t) => (
-                  <li key={t.id}>
-                    <Avatar url={t.avatar_url} name={t.name} size="sm" />
+                {g.fakes.map((t) => (
+                  <li key={t.name}>
+                    <Avatar url={null} name={t.name} size="sm" />
                     <span>
                       <strong>{t.name}</strong>
                       <em>
-                        {t.nextSlot
-                          ? `${L('slobodan', 'free')} ${formatDayShort(t.nextSlot)} ${formatTime(t.nextSlot)}`
-                          : t.specialties?.[0] || L('personalni trener', 'personal trainer')}
+                        {L('slobodan', 'free')} {fmtDay(L, t.at)} {fmtTime(t.at)}
                       </em>
                     </span>
                   </li>
@@ -350,9 +442,7 @@ function ClientBoard({ start, data, onInteract }) {
               <p className="hb-none">{L('Treneri uskoro', 'Trainers coming soon')}</p>
             )}
             <span className="hb-card-go">
-              {g.trainers.length === 1
-                ? L('1 trener', '1 trainer')
-                : L(`${g.trainers.length} trenera`, `${g.trainers.length} trainers`)}
+              {g.trainerCount === 1 ? L('1 trener', '1 trainer') : L(`${g.trainerCount} trenera`, `${g.trainerCount} trainers`)}
               <span>
                 {L('Pogledaj', 'View')} <FiArrowRight aria-hidden="true" />
               </span>
@@ -362,7 +452,7 @@ function ClientBoard({ start, data, onInteract }) {
       </div>
       <span className="hb-ground" aria-hidden="true" />
       <p className="hb-hint">
-        <FiMapPin aria-hidden="true" /> {L('Teretane i treneri Novog Sada — klikni na pin', 'Novi Sad gyms and trainers — tap a pin')}
+        <FiMapPin aria-hidden="true" /> {L('Teretane Novog Sada — izaberi pin', 'Novi Sad gyms — pick a pin')}
       </p>
     </div>
   );
@@ -405,54 +495,54 @@ function BoardMap() {
 
 /* ---------------------------------- TRENERI ---------------------------------- */
 
-const PICK = 10; // termin (MP, subota 10h) iz kog se otvara istorija klijenta
+const PICK = 10; // rezervisan termin (subota 10h) iz kog animacija otvara istoriju klijenta
+// [kolona (dan), red (vreme), rezervisan?]
 const SLOTS = [
-  [0, 0], [0, 3, 'MP'], [1, 1], [1, 4], [2, 0, 'AN'], [2, 3], [3, 1], [3, 2, 'JS'], [4, 0], [4, 3], [5, 1, 'MP'], [6, 2],
+  [0, 0], [0, 3, true], [1, 1], [1, 4], [2, 0, true], [2, 3], [3, 1], [3, 2, true], [4, 0], [4, 3], [5, 1, true], [6, 2],
 ];
 
-function TrainerBoard({ start, onInteract }) {
+// izmišljeni klijenti za rezervisane termine + njihova istorija
+function fakeClients() {
+  const booked = SLOTS.map((s, i) => (s[2] ? i : -1)).filter((i) => i >= 0);
+  const names = fakeNames(booked.length);
+  const out = {};
+  booked.forEach((slot, k) => {
+    const past = [-9, -6, -3].map((d) => fakeDate(d - rnd(2)));
+    out[slot] = {
+      name: names[k],
+      ini: initials(names[k]),
+      total: 6 + rnd(30),
+      rows: [
+        ...past.map((d) => ({ d, kind: pickOne(KINDS), done: true })),
+        { d: fakeDate(1 + rnd(5)), kind: pickOne(KINDS), done: false },
+      ],
+    };
+  });
+  return out;
+}
+
+function TrainerBoard({ start, onInteract, onHold }) {
   const L = useT();
   const [scene, setScene] = useState(0);
   const [round, setRound] = useState(0); // novi krug → raspored se ponovo „puni”
   const pausedUntil = useRef(0);
   const floatRef = useRef(null);
-  const pickRef = useRef(null);
+  const slotRefs = useRef([]);
   const histRef = useRef(null);
   const [link, setLink] = useState(null);
+  const clients = useMemo(fakeClients, []);
+  const hp = useHoverPanel(onHold);
+  const hoverRef = useRef(false);
+  hoverRef.current = hp.hovered >= 0;
 
-  // istorija: linija od označenog termina do kartice (posle pomeranja ploče u stranu)
-  useEffect(() => {
-    setLink(null);
-    if (!start || scene !== 1) return undefined;
-    const measure = () => {
-      const f = floatRef.current;
-      const s = pickRef.current;
-      const c = histRef.current;
-      if (!f || !s || !c) return;
-      const fr = f.getBoundingClientRect();
-      const r = s.getBoundingClientRect();
-      const x1 = r.left - fr.left + r.width / 2;
-      const y1 = r.top - fr.top + r.height / 2;
-      if (window.matchMedia('(max-width: 899px)').matches) {
-        // od donje ivice termina naniže do kartice
-        setLink({ x1, y1: r.bottom - fr.top - 2, x2: Math.min(Math.max(x1, c.offsetLeft + 30), c.offsetLeft + c.offsetWidth - 30), y2: c.offsetTop, v: true });
-      } else {
-        // od desne ivice termina do kartice
-        setLink({ x1: r.right - fr.left - 2, y1, x2: c.offsetLeft, y2: c.offsetTop + 30, v: false });
-      }
-    };
-    const t = setTimeout(measure, 650);
-    window.addEventListener('resize', measure);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('resize', measure);
-    };
-  }, [scene, start]);
+  // otvorena istorija: mišem izabran termin, inače (u 2. koraku) označeni termin
+  const active = hp.hovered >= 0 ? hp.hovered : start && scene === 1 ? PICK : -1;
+  const client = active >= 0 ? clients[active] : null;
 
   useEffect(() => {
     if (!start) return undefined;
     const t = setInterval(() => {
-      if (document.hidden || Date.now() < pausedUntil.current) return;
+      if (document.hidden || hoverRef.current || Date.now() < pausedUntil.current) return;
       setScene((s) => (s + 1) % 2);
     }, SCENE_MS);
     return () => clearInterval(t);
@@ -462,6 +552,32 @@ function TrainerBoard({ start, onInteract }) {
   useEffect(() => {
     if (scene === 0) setRound((r) => r + 1);
   }, [scene]);
+
+  // linija od termina do kartice istorije
+  const measure = useCallback(() => {
+    const f = floatRef.current;
+    const s = slotRefs.current[active];
+    const c = histRef.current;
+    if (!f || !s || !c) return setLink(null);
+    const fr = f.getBoundingClientRect();
+    const r = s.getBoundingClientRect();
+    const x1 = r.left - fr.left + r.width / 2;
+    const y1 = r.top - fr.top + r.height / 2;
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      // od donje ivice termina naniže do kartice
+      setLink({ x1, y1: r.bottom - fr.top - 2, x2: Math.min(Math.max(x1, c.offsetLeft + 30), c.offsetLeft + c.offsetWidth - 30), y2: c.offsetTop, v: true });
+    } else {
+      // od desne ivice termina do kartice
+      setLink({ x1: r.right - fr.left - 2, y1, x2: c.offsetLeft, y2: c.offsetTop + 30, v: false });
+    }
+  }, [active]);
+
+  useLayoutEffect(() => {
+    if (active < 0) return setLink(null);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [active, measure]);
 
   const pick = (i) => {
     pausedUntil.current = Date.now() + PAUSE_MS;
@@ -495,58 +611,65 @@ function TrainerBoard({ start, onInteract }) {
                 </span>
               ))}
               {start &&
-                SLOTS.map(([c, r, who], i) => (
+                SLOTS.map(([c, r, booked], i) => (
                   <span
                     key={`${c}-${r}`}
-                    ref={i === PICK ? pickRef : undefined}
-                    className={`hb-slot${who ? ' booked' : ''}${i === PICK && scene === 1 ? ' pick' : ''}`}
+                    ref={(el) => (slotRefs.current[i] = el)}
+                    className={`hb-slot${booked ? ' booked' : ''}${i === active ? ' pick' : ''}`}
                     style={{ gridColumn: c + 2, gridRow: r + 2, '--d': `${0.5 + i * 0.16}s`, '--b': `${2.6 + i * 0.05}s` }}
+                    {...(booked
+                      ? {
+                          onMouseEnter: () => hp.enterSource(i),
+                          onMouseLeave: hp.leaveSource,
+                          onClick: () => hp.enterSource(i),
+                        }
+                      : {})}
                   >
-                    {who && <b>{who}</b>}
+                    {booked && <b>{clients[i].ini}</b>}
                   </span>
                 ))}
             </div>
           }
         />
 
-        {start && scene === 0 && (
+        {start && scene === 0 && active < 0 && (
           <div key={`s0-${round}`} className="hb-pop hb-toast">
             <FiCheck aria-hidden="true" /> {L('12 termina dodato za ovu nedelju', '12 slots added this week')}
           </div>
         )}
 
-        {start && scene === 1 && (
-          <div key="s1" ref={histRef} className="hb-pop hb-hist">
+        {client && (
+          <div
+            key={`h${active}`}
+            ref={histRef}
+            className="hb-pop hb-hist"
+            onMouseEnter={() => hp.enterPanel(active)}
+            onMouseLeave={hp.leavePanel}
+          >
             <div className="hb-pop-head">
-              <span className="hb-ava">MP</span>
+              <span className="hb-ava">{client.ini}</span>
               <span className="hb-pop-who">
-                <strong>Marko Petrović</strong>
+                <strong>{client.name}</strong>
                 <em>{L('Istorija treninga', 'Training history')}</em>
               </span>
               <span className="hb-count">
-                <b>12</b>
+                <b>{client.total}</b>
                 {L('treninga', 'sessions')}
               </span>
             </div>
             <ul>
-              {[
-                [L('pon 8. 12.', 'Mon 8 Dec'), L('Snaga', 'Strength'), true],
-                [L('sre 10. 12.', 'Wed 10 Dec'), L('Kardio', 'Cardio'), true],
-                [L('pet 12. 12.', 'Fri 12 Dec'), L('Snaga', 'Strength'), true],
-                [L('pon 15. 12.', 'Mon 15 Dec'), L('Mobilnost', 'Mobility'), false],
-              ].map(([d, w, done], i) => (
-                <li key={i} style={{ '--d': `${0.35 + i * 0.22}s` }} className={done ? 'done' : 'next'}>
-                  <span>{d}</span>
-                  <span>{w}</span>
-                  {done ? <FiCheck aria-label={L('odrađen', 'done')} /> : <FiClock aria-label={L('zakazan', 'booked')} />}
+              {client.rows.map((row, i) => (
+                <li key={i} style={{ '--d': `${0.35 + i * 0.22}s` }} className={row.done ? 'done' : 'next'}>
+                  <span>{fmtDay(L, row.d)}</span>
+                  <span>{L(...row.kind)}</span>
+                  {row.done ? <FiCheck aria-label={L('odrađen', 'done')} /> : <FiClock aria-label={L('zakazan', 'booked')} />}
                 </li>
               ))}
             </ul>
           </div>
         )}
 
-        {start && scene === 1 && <Connector link={link} />}
-
+        {active >= 0 && <Connector key={`l${active}`} link={link} />}
       </div>
       <span className="hb-ground" aria-hidden="true" />
       <ol className="hb-steps">

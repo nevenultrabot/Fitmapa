@@ -3178,7 +3178,8 @@ html.theme-guest[data-brand="trainer"] .hs-hero { --accent: #6ea8ff; --accent-st
 /* istorija i profil: ploča se pomeri levo, kartica stoji desno — raspored ostaje vidljiv */
 .hs-hero { overflow-x: clip; }
 .hb-plate { transition: transform 0.6s cubic-bezier(0.3, 1, 0.4, 1); }
-.hb-trainer.scene-1 .hb-plate { transform: translateX(-80px) rotateX(54deg) rotateZ(-32deg); }
+.hb-trainer .hb-plate { transform: translateX(-80px) rotateX(54deg) rotateZ(-32deg); }
+.hb-slot.booked { cursor: pointer; }
 .hb-trainer .hb-hist { top: 16%; right: -64px; animation-delay: 0.45s; }
 .hb-trainer .hb-link path { animation-delay: 0.1s; }
 /* označen termin iz kog se otvara istorija: beo, pulsira */
@@ -3217,7 +3218,7 @@ html.theme-guest[data-brand="trainer"] .hs-hero { --accent: #6ea8ff; --accent-st
   .hb-hist { right: 0; top: auto; bottom: 4px; }
   .hb-toast { right: 0; top: auto; bottom: 16px; }
   .hb-trainer { height: 470px; }
-  .hb-trainer.scene-1 .hb-plate { transform: rotateX(54deg) rotateZ(-32deg); }
+  .hb-trainer .hb-plate { transform: rotateX(54deg) rotateZ(-32deg); }
   .hb-trainer .hb-hist { top: auto; bottom: 0; right: auto; left: 50%; margin-left: -129px; }
   .hb-steps button span { display: none; }
   .hs-swap { display: block; }
