@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { FiEdit3, FiClock, FiEye } from 'react-icons/fi';
+import { FiEdit3, FiClock, FiEye, FiChevronRight } from 'react-icons/fi';
+import GymCover from '@/components/GymCover';
 import Avatar from '@/components/Avatar';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
@@ -51,7 +52,7 @@ export default function TrainerProfilePage() {
     const supabase = getSupabase();
     supabase
       .from('trainers')
-      .select('*, profiles!trainers_id_fkey(full_name), trainer_gyms(gyms(id, name, address))')
+      .select('*, profiles!trainers_id_fkey(full_name), trainer_gyms(gyms(id, name, address, image_url))')
       .eq('id', id)
       .maybeSingle()
       .then(({ data }) => setTrainer(data || null));
@@ -125,9 +126,16 @@ export default function TrainerProfilePage() {
           <FiEye aria-hidden="true" />
           <span>
             <strong>{L('Ovako tvoj profil vide drugi.', 'This is how others see your profile.')}</strong>
-            <span className="small"> {L('Dugmad za uređivanje su sakrivena.', 'Edit buttons are hidden.')}</span>
+            <span className="small"> {L('Ovde se ništa ne menja — za izmene klikni „Uredi profil”.', 'Nothing changes here — to make changes, click “Edit profile”.')}</span>
           </span>
-          <Link href={`/trener/${id}`} className="btn btn-small">{L('Izađi iz pregleda', 'Exit preview')}</Link>
+          <span className="preview-actions">
+            <Link href="/panel?tab=profile" className="btn btn-small">
+              <FiEdit3 aria-hidden="true" /> {L('Uredi profil', 'Edit profile')}
+            </Link>
+            <Link href={`/trener/${id}`} className="btn btn-small preview-exit">
+              {L('Izađi iz pregleda', 'Exit preview')}
+            </Link>
+          </span>
         </div>
       )}
 
@@ -355,13 +363,19 @@ export default function TrainerProfilePage() {
           {gyms.length > 0 && (
             <section className="card">
               <h2 className="section-title">{L('Gde trenira', 'Where they train')}</h2>
-              <ul className="plain-list">
+              <ul className="where-gyms">
                 {gyms.map((g) => (
                   <li key={g.id}>
-                    <Link href={`/teretane/${g.id}`}>
-                      <strong>{g.name}</strong>
+                    <Link href={`/teretane/${g.id}`} className="where-gym">
+                      <span className="where-gym-cover">
+                        <GymCover gym={g} />
+                      </span>
+                      <span className="where-gym-text">
+                        <strong>{g.name}</strong>
+                        {g.address && <span>{g.address}</span>}
+                      </span>
+                      <FiChevronRight className="where-gym-go" aria-hidden="true" />
                     </Link>
-                    {g.address && <div className="small muted">{g.address}</div>}
                   </li>
                 ))}
               </ul>

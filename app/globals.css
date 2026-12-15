@@ -1774,6 +1774,31 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .preview-bar .small { color: rgba(255, 255, 255, 0.7); }
 .preview-bar .btn { flex: none; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .preview-bar .btn:hover:not(:disabled) { background: var(--accent-strong); }
+.preview-bar > .preview-actions { flex: none; margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.preview-bar .btn.preview-exit { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.preview-bar .btn.preview-exit:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+@media (max-width: 720px) {
+  .preview-bar { flex-wrap: wrap; }
+  .preview-bar > .preview-actions { width: 100%; margin-left: 0; }
+  .preview-actions .btn { flex: 1; justify-content: center; }
+}
+
+/* profil trenera: „Gde trenira” sa slikom teretane */
+.where-gyms { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.where-gym {
+  display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; border: 1px solid var(--line);
+  color: inherit; text-decoration: none; transition: border-color 0.15s, background 0.15s;
+}
+.where-gym:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
+.where-gym-cover { flex: none; width: 52px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--ink); }
+.where-gym-cover .gym-cover-img, .where-gym-cover .gym-cover-empty { width: 100%; height: 100%; }
+.where-gym-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
+.where-gym-cover .gym-cover-empty span { display: none; }
+.where-gym-cover .gym-cover-empty svg { width: 24px; height: 24px; }
+.where-gym-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.where-gym-text strong, .where-gym-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.where-gym-text span { color: var(--muted); font-size: 0.82rem; }
+.where-gym-go { flex: none; color: var(--muted); }
 .preview-note { color: var(--warn); font-weight: 600; }
 
 /* =====================================================================
