@@ -33,9 +33,9 @@ export default function LoginPage() {
     setRemember(getRememberMe());
   }, []);
 
-  async function goAfterLogin(userId) {
-    const { data } = await getSupabase().from('profiles').select('role').eq('id', userId).maybeSingle();
-    router.push(next || (data?.role === 'trainer' ? '/panel' : '/mapa'));
+  // posle prijave: početna (vežbač i trener imaju svoju početnu), osim ako je tražena druga stranica (?next=)
+  async function goAfterLogin() {
+    router.push(next || '/');
   }
 
   function switchMode(m) {

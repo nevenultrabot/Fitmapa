@@ -57,8 +57,8 @@ export default function NewPasswordPage() {
       return;
     }
     setStatus('done');
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-    setTimeout(() => router.push(profile?.role === 'trainer' ? '/panel' : '/mapa'), 1200);
+    // posle nove lozinke: početna (vežbač i trener imaju svoju početnu)
+    setTimeout(() => router.push('/'), 1200);
   }
 
   return (
