@@ -5,12 +5,12 @@ import Link from 'next/link';
 import {
   FiArrowRight,
   FiCalendar,
-  FiCheck,
   FiChevronDown,
   FiMapPin,
   FiUser,
 } from 'react-icons/fi';
 import { LogoMark } from './Logo';
+import HeroMap from './HeroMap';
 import MapExplorer from './MapExplorer';
 import GymBrowse from './GymBrowse';
 import Guide, { GUIDE_EVENT } from './Guide';
@@ -249,18 +249,6 @@ function setBrand(b) {
 }
 
 /* Uvod posle logoa: dve kartice (vežbači i treneri) + Registruj se */
-const FOR_CLIENTS = [
-  ['Profili trenera sa iskustvom, specijalnostima i cenom', 'Trainer profiles with experience, specialties and prices'],
-  ['Slobodni termini uživo — zakazuješ bez poziva i čekanja', 'Live free slots — book without calls or waiting'],
-  ['Obaveštenje odmah ako trener otkaže trening', 'Instant notice if your trainer cancels'],
-  ['Plaćaš na licu mesta, ništa unapred', 'Pay on site, nothing up front'],
-];
-const FOR_TRAINERS = [
-  ['Raspored za celu nedelju na jedan klik', 'Your whole week’s schedule in one click'],
-  ['Klijenti sami zakazuju — bez poruka i dogovaranja', 'Clients book themselves — no messages or back-and-forth'],
-  ['Obaveštenje za svaki novi ili otkazan trening', 'A notification for every new or cancelled session'],
-  ['Spisak vežbača i prethodni treninzi uvek pri ruci', 'Your client list and past sessions always at hand'],
-];
 
 function Welcome({ phase, instant, user, profile, onFind, onPick }) {
   const L = useT();
@@ -285,6 +273,20 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           },
         }
       : {};
+  const [aud, setAud] = useState('client'); // prekidač iznad ploče: vežbači | treneri (smenjuju se sami)
+  const [hold, setHold] = useState(false); // miš na kartici → ta strana stoji
+  // boja prati stranu: logo, naslov, sjaj i dugme su zeleni (vežbači) ili plavi (treneri)
+  useEffect(() => {
+    setBrand(phase === 'welcome' ? aud : null);
+  }, [phase, aud]);
+  useEffect(() => () => setBrand(null), []);
+  const hover = (a) => ({
+    onMouseEnter: () => {
+      setAud(a);
+      setHold(true);
+    },
+    onMouseLeave: () => setHold(false),
+  });
   const brandRef = useRef(null);
   const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
   const [zoom, setZoom] = useState(1.25); // uvećanje loga na sredini — na uskom ekranu manje, da slogan ne izađe van
@@ -322,23 +324,47 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           </span>
           <span className="hs-brand-tag">{L('Teretane i treneri Novog Sada na jednoj mapi', 'Novi Sad gyms and trainers on one map')}</span>
         </div>
+      </header>
+
+      {/* desno (telefon: odmah posle loga): iskošena ploča — pinovi teretana ili animacija za trenere */}
+      <div className="hs-stage">
+        <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} hold={hold} />
+      </div>
+
+      {/* levo: naslov, dve kartice, „Registruj se” */}
+      <div className="hs-copy">
+      <div className="hs-headline">
         <h1 className="hs-intro-title">
-          {L('Spajamo vežbače i personalne trenere', 'We connect clients and personal trainers')}{' '}
-          <span className="onb-accent">{L('na jednoj mapi.', 'on one map.')}</span>
+          {aud === 'client' ? (
+            <span key="c" className="hs-swap">
+              {L('Pronađi trenera.', 'Find a trainer.')} <span className="onb-accent">{L('Zakaži trening.', 'Book a session.')}</span>
+            </span>
+          ) : (
+            <span key="t" className="hs-swap">
+              {L('Napravi raspored.', 'Set your schedule.')}{' '}
+              <span className="onb-accent">{L('Klijenti zakazuju sami.', 'Clients book themselves.')}</span>
+            </span>
+          )}
         </h1>
         <p className="hs-intro-text">
-          {L(
-            'FitMapa je platforma iz Novog Sada koja na jednom mestu okuplja teretane i personalne trenere. Vežbačima pomažemo da brzo pronađu trenera po svojoj meri i zakažu trening bez poziva i dopisivanja, a trenerima dajemo jednostavan alat za raspored i klijente — da manje vremena troše na dogovaranje, a više na treninge.',
-            'FitMapa is a Novi Sad platform that brings gyms and personal trainers together in one place. We help clients quickly find the right trainer and book a session without calls or messaging, and we give trainers a simple tool for their schedule and clients — so they spend less time arranging and more time training.'
-          )}
+          <span key={aud} className="hs-swap">
+          {aud === 'client'
+            ? L(
+                'Klikni na teretanu, pogledaj trenere i rezerviši slobodan termin — bez poziva i dopisivanja.',
+                'Pick a gym, see its trainers and book a free slot — no calls or messages.'
+              )
+            : L(
+                'Tvoji termini i istorija svakog klijenta — sve na jednom mestu.',
+                'Your slots and every client’s history — all in one place.'
+              )}
+          </span>
         </p>
-      </header>
+      </div>
 
       <div className="hs-cards">
         <article
-          className={`hs-card hs-card-client${pickable ? ' hs-card-link' : ''}`}
-          onMouseEnter={() => setBrand('client')}
-          onMouseLeave={() => setBrand(null)}
+          className={`hs-card hs-card-client${pickable ? ' hs-card-link' : ''}${aud === 'client' ? ' is-on' : ''}`}
+          {...hover('client')}
           {...cardProps('client')}
         >
           <span className="hs-card-eyebrow">
@@ -349,24 +375,13 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
             <span className="onb-accent">{L('bliže nego što misliš', 'closer than you think')}</span>
           </h2>
           <p>
-            {L(
-              'Pogledaj personalne trenere u najbližoj ili omiljenoj teretani, uporedi ih i zakaži prvi trening u par klikova.',
-              'See the personal trainers at your nearest or favourite gym, compare them and book your first session in a few taps.'
-            )}
+            {L('Uporedi trenere u svojoj teretani i zakaži u par klikova.', 'Compare the trainers at your gym and book in a few taps.')}
           </p>
-          <ul>
-            {FOR_CLIENTS.map((t) => (
-              <li key={t[0]}>
-                <FiCheck aria-hidden="true" /> {L(...t)}
-              </li>
-            ))}
-          </ul>
         </article>
 
         <article
-          className={`hs-card hs-card-trainer${pickable ? ' hs-card-link' : ''}`}
-          onMouseEnter={() => setBrand('trainer')}
-          onMouseLeave={() => setBrand(null)}
+          className={`hs-card hs-card-trainer${pickable ? ' hs-card-link' : ''}${aud === 'trainer' ? ' is-on' : ''}`}
+          {...hover('trainer')}
           {...cardProps('trainer')}
         >
           <span className="hs-card-eyebrow">
@@ -376,18 +391,8 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
             {L('Manje dogovaranja,', 'Less arranging,')} <span className="onb-accent">{L('više treninga', 'more training')}</span>
           </h2>
           <p>
-            {L(
-              'Prebaci sve svoje klijente na FitMapu i uštedi sate dogovaranja — raspored napraviš jednom, a klijenti sami biraju slobodan termin.',
-              'Move all your clients to FitMapa and save hours of arranging — set your schedule once and clients pick a free slot themselves.'
-            )}
+            {L('Raspored napraviš jednom — klijenti sami biraju termin.', 'Set your schedule once — clients pick a slot themselves.')}
           </p>
-          <ul>
-            {FOR_TRAINERS.map((t) => (
-              <li key={t[0]}>
-                <FiCheck aria-hidden="true" /> {L(...t)}
-              </li>
-            ))}
-          </ul>
         </article>
       </div>
 
@@ -410,6 +415,7 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
             {L('Pronađi svog trenera', 'Find your trainer')} <FiArrowRight aria-hidden="true" />
           </button>
         )}
+      </div>
       </div>
     </div>
   );

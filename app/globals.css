@@ -2960,3 +2960,273 @@ html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color:
   .ch-panel, .ch-featured { padding: 14px; border-radius: 16px; }
   .ch-gym-card { flex-basis: 78%; }
 }
+
+/* =====================================================================
+   UVOD ZA GOSTE (v6): logo → levo naslov + kartice + „Registruj se”, desno ISKOŠENA PLOČA koja lebdi
+   (components/HeroMap.js): prekidač Vežbači | Treneri; vežbači = pinovi teretana, treneri = raspored/istorija/profil
+   telefon: logo → ploča → naslov → kartice → dugme. Ploča se ne vidi dok traje animacija loga.
+   ===================================================================== */
+.hs-welcome {
+  display: grid; max-width: 1160px; gap: 8px 48px; align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas: 'intro intro' 'copy stage';
+}
+.hs-welcome > .hs-intro { grid-area: intro; margin: 0 auto 6px; }
+.hs-copy { grid-area: copy; display: flex; flex-direction: column; gap: 18px; text-align: left; min-width: 0; }
+.hs-headline .hs-intro-title { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.hs-headline .hs-intro-text { margin: 10px 0 0; max-width: 470px; font-size: 0.98rem; }
+.hs-copy .hs-cards { grid-template-columns: 1fr; gap: 10px; }
+.hs-copy .hs-card { padding: 14px 16px; gap: 5px; border-radius: 16px; }
+.hs-copy .hs-card h2 { margin-top: 2px; font-size: clamp(1.02rem, 1.4vw, 1.18rem); }
+.hs-copy .hs-card p { font-size: 0.86rem; line-height: 1.45; }
+.hs-copy .hs-card-eyebrow { font-size: 0.64rem; padding: 3px 9px; }
+.hs-copy .hs-card.is-on { border-color: rgba(var(--accent-rgb), 0.55); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35), 0 14px 36px rgba(0, 0, 0, 0.35); }
+.hs-copy .hs-welcome-cta { margin-top: 4px; align-items: flex-start; }
+/* boja prati stranu (vežbači zeleno, treneri plavo): logo, naslov, sjaj, dugme */
+html.theme-guest[data-brand="client"] .hs-hero { --accent: #c8f03c; --accent-strong: #b5dc2c; --accent-rgb: 200, 240, 60; --on-accent: #14161a; }
+html.theme-guest[data-brand="trainer"] .hs-hero { --accent: #6ea8ff; --accent-strong: #4f8ff0; --accent-rgb: 110, 168, 255; --on-accent: #14161a; }
+.hs-brand-mark path, .hs-brand-mark rect, .logo-word-accent, .hs-hero .onb-accent { transition: fill 0.5s ease, color 0.5s ease, text-shadow 0.5s ease; }
+.hs-swap { display: inline; animation: hs-swap 0.45s ease both; }
+@keyframes hs-swap { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+
+/* ploča se pojavljuje tek posle loga */
+.hs-stage { grid-area: stage; min-width: 0; opacity: 0; }
+.hs-hero-content.is-logo .hs-stage { visibility: hidden; }
+.hs-welcome.go .hs-stage { animation: onb-up 0.7s ease 0.35s forwards; }
+.hs-welcome.instant .hs-stage { animation: none; opacity: 1; }
+
+.hb-wrap { --hb: #c8f03c; --hb-rgb: 200, 240, 60; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hb-wrap.aud-trainer { --hb: #6ea8ff; --hb-rgb: 110, 168, 255; }
+.hb-switch { --g-accent: var(--hb); width: min(280px, 100%); padding: 4px; }
+.hb-switch .guide-switch-side { height: 38px; font-size: 0.92rem; }
+.hb-switch .guide-switch-knob { top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); cursor: default; pointer-events: none; }
+
+/* scena: perspektiva, lebdenje, senka na „podu” */
+.hb { position: relative; width: 100%; height: 390px; text-align: left; }
+.hb-float {
+  position: absolute; inset: 0 0 34px; display: grid; place-items: center;
+  perspective: 1300px; animation: hb-bob 5s ease-in-out infinite;
+}
+@keyframes hb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.hb-ground {
+  position: absolute; left: 50%; bottom: 30px; width: 62%; height: 34px; margin-left: -31%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent); animation: hb-ground 5s ease-in-out infinite;
+}
+@keyframes hb-ground { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.9); opacity: 0.75; } }
+
+.hb-plate {
+  position: relative; width: clamp(220px, 64vw, 330px); aspect-ratio: 5 / 4; border-radius: 22px;
+  transform-style: preserve-3d; transform: rotateX(54deg) rotateZ(-32deg);
+}
+.hb-edge {
+  position: absolute; inset: 0; border-radius: inherit; background: #2d323b; transform: translateZ(var(--z));
+}
+.hb-edge.last { background: #1a1d22; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.hb-face {
+  position: absolute; inset: 0; border-radius: inherit; background: #1b1f25; transform-style: preserve-3d;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14), inset 0 0 0 4px rgba(var(--hb-rgb), 0.12);
+}
+.hb-face-map { overflow: hidden; transform-style: flat; }
+.hb-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb-bg { fill: #1b1f25; }
+.hb-block { fill: rgba(var(--hb-rgb), 0.07); }
+.hb-park { fill: rgba(var(--hb-rgb), 0.13); }
+.hb-road { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 7; stroke-linecap: round; }
+.hb-road.main { stroke: rgba(var(--hb-rgb), 0.26); stroke-width: 10; }
+.hb-river { fill: rgba(var(--hb-rgb), 0.1); }
+.hb-river-edge { fill: none; stroke: rgba(var(--hb-rgb), 0.35); stroke-width: 2.5; }
+.hb-bridge { stroke: rgba(255, 255, 255, 0.12); stroke-width: 7; }
+
+/* pin stoji uspravno na ploči (kontra-rotacija), pada odozgo */
+.hb-pin { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(1px) rotateZ(32deg) rotateX(-54deg); }
+.hb-pin.on { z-index: 3; }
+.hb-pin-body {
+  position: absolute; left: -15px; bottom: 0; width: 30px; height: 38px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 100%; animation: hb-drop 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.hb-pin.hb-pin-main .hb-pin-body { left: -20px; width: 40px; height: 50px; animation-duration: 0.9s; }
+.hb-pin-body svg { width: 100%; height: 100%; display: block; overflow: visible; transition: transform 0.25s, filter 0.25s; }
+.hb-pin-body path { fill: #f3f4f1; }
+.hb-pin-body rect { fill: #16181c; }
+.hb-pin.hb-pin-main .hb-pin-body path, .hb-pin.on .hb-pin-body path { fill: var(--hb); }
+.hb-pin.on .hb-pin-body svg { transform: scale(1.12); transform-origin: 50% 100%; filter: drop-shadow(0 0 12px rgba(var(--hb-rgb), 0.7)); }
+@keyframes hb-drop {
+  0% { transform: translateY(-230px); opacity: 0; }
+  12% { opacity: 1; }
+  58% { transform: translateY(0) scaleY(0.8); }
+  78% { transform: translateY(-10px) scaleY(1.05); }
+  100% { transform: none; opacity: 1; }
+}
+.hb-pin-label {
+  position: absolute; left: 0; bottom: 48px; white-space: nowrap; padding: 4px 10px; border-radius: 999px; pointer-events: none;
+  font-size: 0.76rem; font-weight: 700; color: #fff; background: rgba(20, 22, 26, 0.95); border: 1px solid rgba(var(--hb-rgb), 0.5);
+  transform: translateX(-50%); animation: hb-fade 0.35s ease 0.2s both;
+}
+/* na ploči (ravno): senka i talas na mestu pada */
+.hb-pin-ground { position: absolute; width: 0; height: 0; }
+.hb-pin-shadow {
+  position: absolute; left: -9px; top: -5px; width: 18px; height: 10px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55); animation: hb-shadow 0.7s ease both;
+}
+@keyframes hb-shadow { 0% { transform: scale(0.2); opacity: 0; } 58% { transform: scale(1.15); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.hb-pin-ring {
+  position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--hb); opacity: 0; animation: hb-ring 0.9s ease-out 0.4s both;
+}
+.hb-pin-ground.on .hb-pin-ring { animation: hb-ring 1.8s ease-out 0.3s infinite; }
+@keyframes hb-ring { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes hb-fade { from { opacity: 0; } to { opacity: 1; } }
+.hb-pin.hb-pin-main .hb-pin-label { bottom: 64px; }
+
+/* poveznica: linija od pina do pregleda, iscrta se kad se pregled otvori */
+.hb-link { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hb-link path {
+  fill: none; stroke: var(--hb); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 6px rgba(var(--hb-rgb), 0.6)); animation: hb-line 0.5s ease 0.05s forwards;
+}
+.hb-link circle { fill: var(--hb); opacity: 0; animation: hb-fade 0.2s ease forwards; }
+.hb-link circle.end { fill: #181b21; stroke: var(--hb); stroke-width: 2; animation-delay: 0.5s; }
+@keyframes hb-line { to { stroke-dashoffset: 0; } }
+
+/* brzi pregled teretane */
+.hb-card {
+  position: absolute; z-index: 5; margin: 0; width: 262px; display: flex; flex-direction: column; gap: 9px; padding: 12px;
+  border-radius: 16px; background: rgba(24, 27, 33, 0.97); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; text-decoration: none;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); animation: hb-card 0.45s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+.hb-card:hover { border-color: rgba(var(--hb-rgb), 0.7); }
+@keyframes hb-card { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+.hb-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hb-card-cover { flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 10px; background: #0c0d10; }
+.hb-card-cover .gym-cover-img, .hb-card-cover .gym-cover-empty { width: 100%; height: 100%; }
+.hb-card-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
+.hb-card-cover .gym-cover-empty span { display: none; }
+.hb-card-cover .gym-cover-empty svg { width: 22px; height: 22px; }
+.hb-card-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hb-card-title strong { font-size: 0.94rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-card-title span { font-size: 0.74rem; color: rgba(255, 255, 255, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-trainers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.hb-trainers li { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hb-trainers li > span { min-width: 0; display: flex; flex-direction: column; }
+.hb-trainers strong { font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-trainers em { font-style: normal; font-size: 0.72rem; color: var(--hb); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-none { margin: 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.6); }
+.hb-card-go {
+  display: flex; align-items: center; justify-content: space-between; padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.76rem; color: rgba(255, 255, 255, 0.6);
+}
+.hb-card-go span { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--hb); }
+
+.hb-hint, .hb-steps { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+.hb-hint { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); }
+
+/* TRENERI: nedeljni raspored na ploči, termini padaju u polja */
+.hb-face-week { padding: 14px 14px 12px 8px; }
+.hb-week {
+  position: relative; height: 100%; display: grid; gap: 5px; transform-style: preserve-3d;
+  grid-template-columns: 20px repeat(7, 1fr); grid-template-rows: 16px repeat(5, 1fr);
+}
+.hb-week-day, .hb-week-time { display: grid; place-items: center; font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, 0.45); }
+.hb-week-day { grid-row: 1; }
+.hb-week-time { grid-column: 1; font-size: 9px; }
+.hb-week::before {
+  content: ''; position: absolute; left: 25px; right: 0; top: 21px; bottom: 0; border-radius: 6px; pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: calc(100% / 7) 20%;
+}
+.hb-slot {
+  position: relative; display: grid; place-items: center; border-radius: 5px;
+  background: rgba(var(--hb-rgb), 0.18); border: 1.5px solid rgba(var(--hb-rgb), 0.75);
+  transform: translateZ(2px); animation: hb-slot 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) both;
+}
+.hb-slot.booked { animation: hb-slot 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) both, hb-book 0.5s ease var(--b) forwards; }
+.hb-slot b { font-size: 8px; font-weight: 900; color: #14161a; opacity: 0; animation: hb-fade 0.3s ease var(--b) forwards; }
+@keyframes hb-slot { 0% { transform: translateZ(70px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateZ(0); } 100% { transform: translateZ(2px); opacity: 1; } }
+@keyframes hb-book { to { background: var(--hb); box-shadow: 0 0 10px rgba(var(--hb-rgb), 0.6); } }
+
+/* kartice koje „iskoče” iznad ploče */
+.hb-pop {
+  position: absolute; z-index: 5; color: #fff; border-radius: 16px; background: rgba(24, 27, 33, 0.97);
+  border: 1px solid rgba(var(--hb-rgb), 0.35); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  animation: hb-card 0.5s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+.hb-toast {
+  top: 6%; right: 4%; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 0.82rem; font-weight: 700;
+  animation-delay: 2.7s;
+}
+.hb-toast svg { color: var(--hb); }
+.hb-hist { top: 8%; right: 2%; width: 258px; padding: 12px; }
+.hb-pop-head { display: flex; align-items: center; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.hb-ava {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(var(--hb-rgb), 0.2); color: var(--hb); font-size: 0.78rem; font-weight: 900;
+}
+.hb-pop-who { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.hb-pop-who strong { font-size: 0.88rem; }
+.hb-pop-who em { font-style: normal; font-size: 0.72rem; color: rgba(255, 255, 255, 0.55); }
+.hb-count { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.66rem; color: rgba(255, 255, 255, 0.55); }
+.hb-count b { font-size: 1.05rem; color: var(--hb); line-height: 1.1; }
+.hb-hist ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hb-hist li {
+  display: grid; grid-template-columns: 1fr 1fr 18px; align-items: center; gap: 6px; font-size: 0.76rem; color: rgba(255, 255, 255, 0.8);
+  animation: hb-row 0.4s ease var(--d) both;
+}
+.hb-hist li svg { width: 16px; height: 16px; padding: 2px; border-radius: 50%; }
+.hb-hist li.done svg { background: var(--hb); color: #14161a; }
+.hb-hist li.next { color: var(--hb); }
+@keyframes hb-row { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+/* istorija i profil: ploča se pomeri levo, kartica stoji desno — raspored ostaje vidljiv */
+.hs-hero { overflow-x: clip; }
+.hb-plate { transition: transform 0.6s cubic-bezier(0.3, 1, 0.4, 1); }
+.hb-trainer.scene-1 .hb-plate { transform: translateX(-80px) rotateX(54deg) rotateZ(-32deg); }
+.hb-trainer .hb-hist { top: 16%; right: -64px; animation-delay: 0.45s; }
+.hb-trainer .hb-link path { animation-delay: 0.1s; }
+/* označen termin iz kog se otvara istorija: beo, pulsira */
+.hb-slot.pick { z-index: 2; }
+.hb-slot.pick::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 6px; background: #fff;
+  box-shadow: 0 0 0 2px var(--hb), 0 0 18px rgba(255, 255, 255, 0.75); animation: hb-pick 0.35s ease both;
+}
+.hb-slot.pick::before {
+  content: ''; position: absolute; inset: -2px; border-radius: 8px; border: 2px solid #fff; animation: hb-pulse 1.4s ease-out 0.3s infinite;
+}
+.hb-slot.pick b { position: relative; z-index: 1; color: #14161a; }
+@keyframes hb-pick { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes hb-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+
+/* koraci ispod ploče (treneri) */
+.hb-steps { list-style: none; padding: 0; display: flex; justify-content: center; gap: 6px; }
+.hb-steps button {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.55);
+  font: inherit; font-size: 0.76rem; font-weight: 700; transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.hb-steps button.on { background: rgba(var(--hb-rgb), 0.16); border-color: rgba(var(--hb-rgb), 0.6); color: var(--hb); }
+
+@media (max-width: 899px) {
+  .hs-welcome { grid-template-columns: 1fr; grid-template-areas: 'intro' 'stage' 'copy'; gap: 14px; }
+  .hs-copy { text-align: center; align-items: center; }
+  .hs-headline .hs-intro-text { margin-left: auto; margin-right: auto; }
+  .hs-copy .hs-welcome-cta { align-items: center; }
+  .hb { height: 400px; }
+  .hb-client { height: 450px; }
+  .hb-float { inset: 0 0 34px; place-items: start center; padding-top: 30px; }
+  .hb-plate { width: min(72vw, 290px); }
+  /* telefon: pregled teretane ispod ploče, preko cele širine */
+  .hb-card { left: 4px; right: 4px; bottom: 0; width: auto; padding: 10px 12px; gap: 8px; }
+  .hb-hist { right: 0; top: auto; bottom: 4px; }
+  .hb-toast { right: 0; top: auto; bottom: 16px; }
+  .hb-trainer { height: 470px; }
+  .hb-trainer.scene-1 .hb-plate { transform: rotateX(54deg) rotateZ(-32deg); }
+  .hb-trainer .hb-hist { top: auto; bottom: 0; right: auto; left: 50%; margin-left: -129px; }
+  .hb-steps button span { display: none; }
+  .hs-swap { display: block; }
+  .hb-steps button.on span { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb-link path { animation: none; stroke-dashoffset: 0; }
+  .hb-link circle { animation: none; opacity: 1; }
+  .hb-float, .hb-ground, .hb-pin-body, .hb-pin-shadow, .hb-pin-ring, .hb-pin-label, .hb-card, .hb-slot, .hb-slot b,
+  .hb-pop, .hb-hist li { animation: none !important; opacity: 1; }
+  .hb-slot.booked { background: var(--hb); }
+}
