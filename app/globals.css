@@ -2191,6 +2191,30 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .guide.aud-trainer::after { opacity: 1; }
 .guide-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
 
+/* ── uvod → uputstvo (kao zavesa): uvod ostaje zalepljen, uputstvo izlazi preko njega sa velikim
+      zaobljenim vrhom koji se ispravlja dok se skroluje (--rv 0 → 1 iz Guide.js); uvod ispod tamni i malo se smanji ── */
+.guide { --rv: 1; }
+.hs-stack { position: relative; }
+.hs-stack > .hs-hero { position: sticky; top: 0; z-index: 0; transform-origin: 50% 100%; transform: scale(calc(1 - 0.05 * var(--guide-rv, 0))); }
+.hs-hero-shade { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: #000; opacity: calc(0.6 * var(--guide-rv, 0)); }
+.hs-stack > .guide {
+  z-index: 2; border-top: 0;
+  border-top-left-radius: 50% calc((1 - var(--rv)) * 26vh);
+  border-top-right-radius: 50% calc((1 - var(--rv)) * 26vh);
+  box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 899px) {
+  .hs-stack > .guide {
+    border-top-left-radius: 50% calc((1 - var(--rv)) * 16vh);
+    border-top-right-radius: 50% calc((1 - var(--rv)) * 16vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-stack > .hs-hero { position: relative; transform: none; }
+  .hs-hero-shade { display: none; }
+  .hs-stack > .guide { border-radius: 0; }
+}
+
 .guide-head { text-align: center; margin-bottom: 0; }
 .guide-eyebrow {
   display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;

@@ -171,13 +171,36 @@ export default function Intro() {
     [goAnim]
   );
 
+  // zalepljen uvod: lepi se kad mu dno dođe do dna ekrana (visok uvod na telefonu se ceo vidi)
+  const heroRef = useRef(null);
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const header = parseFloat(getComputedStyle(document.querySelector('.main') || document.body).paddingTop) || 0;
+      el.style.top = `${Math.min(header, window.innerHeight - el.offsetHeight)}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [phase]);
+
   if (!phase) return <div className="home" />;
+
 
   return (
     <div className={`home home4 ${instant ? 'instant' : ''}`}>
       {/* 1. UVOD: logo + „FitMapa” se zavrte na sredini (bez skrolovanja), pa kliznu gore na svoje mesto;
              zatim naslov, tekst, kartice za vežbače i trenere i „Registruj se” */}
-      <section className="hs-hero" aria-label="FitMapa">
+      {/* uvod ostaje „zalepljen”, a uputstvo izlazi preko njega sa zaobljenim vrhom (kao zavesa) */}
+      <div className="hs-stack">
+      <section className="hs-hero" ref={heroRef} aria-label="FitMapa">
+        <span className="hs-hero-shade" aria-hidden="true" />
         <div className={`hs-hero-content ${phase === 'logo' ? 'is-logo' : 'is-welcome'}`}>
           <Welcome phase={phase} instant={instant} user={user} profile={profile} onFind={goMap} onPick={goGuide} />
         </div>
@@ -192,6 +215,7 @@ export default function Intro() {
 
       {/* 2. UPUTSTVO odmah ispod uvoda: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
       <Guide />
+      </div>
 
       {/* 3. ANIMACIJE (računar: 2 kolone — levo 3 koraka, desno „Želiš da …” sa stickmanima u krug;
              telefon: jedno ispod drugog). Kreću kad se dođe do sekcije. */}

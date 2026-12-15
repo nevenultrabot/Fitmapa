@@ -33,7 +33,7 @@ export default function AudCta({ aud = 'client', role = null, onFind, login = fa
   } else {
     btn = (
       <Link href={aud === 'trainer' ? '/prijava?registracija=1&uloga=trener' : '/prijava?registracija=1'} className="aud-cta-main">
-        <FiUserPlus aria-hidden="true" /> {aud === 'trainer' ? L('Registruj se kao trener', 'Sign up as a trainer') : L('Registruj se', 'Sign up')}
+        <FiUserPlus aria-hidden="true" /> {L('Registruj se', 'Sign up')}
       </Link>
     );
   }

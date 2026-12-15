@@ -33,7 +33,7 @@ import { useT } from '@/lib/i18n';
 
 const AUD_MS = 8000; // smena Vežbači ↔ Treneri
 const LOCKED_STEP_MS = 4000; // prijavljeni: koliko traje jedan korak
-const RESUME_MS = 20000; // posle dodira, auto smena se vraća za 20 s
+const RESUME_MS = 10000; // posle dodira/klika, auto smena se vraća posle 10 s mirovanja
 
 export const GUIDES = {
   client: {
@@ -177,6 +177,37 @@ export default function Guide({ id = 'uputstvo' }) {
     }, stepMs);
     return () => clearTimeout(t);
   }, [running, step, steps.length, stepMs, locked, current]);
+
+  // skrol: kako sekcija ulazi u ekran, --rv ide 0 → 1; u uvodu: zaobljen vrh se ispravlja, a uvod ispod tamni (--guide-rv)
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.setProperty('--rv', '1');
+      return undefined;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.85)));
+      el.style.setProperty('--rv', p.toFixed(3));
+      document.documentElement.style.setProperty('--guide-rv', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      document.documentElement.style.removeProperty('--guide-rv');
+    };
+  }, []);
 
   const interact = useCallback(() => {
     setPaused(true);
