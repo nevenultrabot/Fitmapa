@@ -197,11 +197,12 @@ export default function Intro() {
       {/* 3. TERETANE: slajder na 3D ploči + stikman na konopcu */}
       <HomeGyms />
 
-      {/* 4. MAPA — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      </div>
+
+      {/* 4. MAPA (obična, bez zavese) — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
-      </div>
       {/* telefon: pretraga i slajder teretana ispod mape */}
       <GymBrowse />
 

@@ -2220,18 +2220,21 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 
 /* ── TERETANE na početnoj (components/HomeGyms.js) ── */
 /* uputstvo brzo nestaje u mraku dok teretane izlaze preko njega */
-.hs-stack > .guide > .stack-shade { opacity: min(1, calc(1.7 * var(--cover, 0))); }
+.hs-stack > .guide > .stack-shade { background: #121417; opacity: min(1, calc(2.8 * var(--cover, 0))); }
 .home-map .locate-btn { display: none; } /* „Teretane oko mene” samo na stranici Mapa */
 
-.hgym { --hg: #c8f03c; --hg-rgb: 200, 240, 60; color: #fff; background: #08090b; padding: 70px 0 84px; }
+.hgym {
+  --hg: #c8f03c; --hg-rgb: 200, 240, 60; color: #fff; padding: 70px 0 84px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
+    #121417;
+}
 /* svetla (mreža + sjaj) se pale kad stikman doskoči */
 .hgym-lights {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
   background:
-    radial-gradient(900px 460px at 50% 0, rgba(var(--hg-rgb), 0.12), transparent 70%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 44px 44px,
-    #121417;
+    radial-gradient(900px 460px at 50% 0, rgba(var(--hg-rgb), 0.12), transparent 70%);
 }
 .hgym.landed .hgym-lights { opacity: 1; }
 .hgym-inner { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; }
@@ -2248,7 +2251,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .hgym-head p { margin: 0 auto; max-width: 560px; color: rgba(255, 255, 255, 0.62); line-height: 1.55; }
 
 /* 3D ploča na kojoj klize teretane (veći razmak od naslova — tu stikman šeta) */
-.hgym-stage { perspective: 1600px; padding: 200px 0 10px; }
+.hgym-stage { perspective: 1600px; padding: 250px 0 10px; }
 .hgym-plate {
   position: relative; margin: 0 auto; width: min(1180px, 100%); padding: 26px 0 30px; border-radius: 30px;
   background: linear-gradient(180deg, #1c2026, #16191e); border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2305,15 +2308,17 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 
 /* konopac (po sredini) i stikman: spušta se, skače na ploču, pa šeta */
 .hgym-actor { position: absolute; inset: 0; z-index: 4; pointer-events: none; color: #eef0ea; }
+/* dok visi: sloj preko cele strane (ispod zaglavlja), konopac kreće od vrha ekrana */
+.hgym-fly { position: fixed; inset: 0; z-index: 45; pointer-events: none; color: #eef0ea; }
 .hgym-rope {
-  position: absolute; left: 50%; top: 0; width: 7px; margin-left: -3.5px; border-radius: 4px;
+  position: absolute; left: 50%; top: 0; width: 8px; margin-left: -4px; border-radius: 4px;
   background: repeating-linear-gradient(160deg, #c9b58c 0 5px, #9a8762 5px 10px);
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
 }
-.hgym-stick { position: absolute; left: 50%; top: -150px; width: 94px; height: 150px; margin-left: -47px; will-change: transform; }
+.hgym-stick { position: absolute; left: 50%; top: -210px; width: 131px; height: 210px; margin-left: -65.5px; will-change: transform; }
 .hgym-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
 .hgym-walker {
-  position: absolute; left: calc(50% - 110px - 47px); width: 94px; height: 150px; margin-top: -150px;
+  position: absolute; left: calc(50% - 120px - 65.5px); width: 131px; height: 210px; margin-top: -210px;
   transition-property: transform; transition-timing-function: linear;
 }
 .hgym-face { display: block; width: 100%; height: 100%; transition: transform 0.15s ease; }
@@ -2322,29 +2327,20 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .hgym-walker.walking .hgym-leg-a, .hgym-walker.walking .hgym-arm-b { animation: hgym-swing 0.5s ease-in-out infinite alternate; }
 .hgym-walker.walking .hgym-leg-b, .hgym-walker.walking .hgym-arm-a { animation: hgym-swing 0.5s ease-in-out infinite alternate-reverse; }
 @keyframes hgym-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
-/* oblačić: razmišlja koju teretanu */
-.hgym-think {
-  position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap;
-  padding: 7px 13px; border-radius: 16px; background: #f3f4f1; color: #14161a; font-size: 0.85rem; font-weight: 800;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); animation: hgym-pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-}
-.hgym-think b { color: #6b8a00; }
-.hgym-think::before, .hgym-think::after { content: ''; position: absolute; border-radius: 50%; background: #f3f4f1; }
-.hgym-think::before { width: 10px; height: 10px; left: 44%; bottom: -12px; }
-.hgym-think::after { width: 6px; height: 6px; left: 40%; bottom: -20px; }
-@keyframes hgym-pop { from { opacity: 0; transform: translateX(-50%) scale(0.6); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+/* zastane i uhvati se za glavu: blago klima glavom */
+.hgym-walker.thinking .hgym-svg { transform-origin: 50% 100%; animation: hgym-ponder 0.7s ease-in-out infinite alternate; }
+@keyframes hgym-ponder { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 
 @media (max-width: 899px) {
   .hgym { padding: 54px 0 64px; }
-  .hgym-stage { padding-top: 150px; }
+  .hgym-stage { padding-top: 165px; }
   .hgym-plate { width: calc(100% - 20px); padding: 18px 0 20px; gap: 12px; border-radius: 22px; transform: rotateX(12deg); }
   .hgym-plate::before, .hgym-plate::after { width: 7%; }
   .hgym-card { width: 158px; height: 100px; border-radius: 12px; }
   .hgym-card:hover, .hgym-card:focus-visible { transform: scale(1.3); }
   .hgym-card-info strong { font-size: 0.82rem; }
-  .hgym-stick { width: 65px; height: 104px; top: -104px; margin-left: -32.5px; }
-  .hgym-walker { left: calc(50% - 60px - 32.5px); width: 65px; height: 104px; margin-top: -104px; }
-  .hgym-think { font-size: 0.75rem; padding: 6px 10px; }
+  .hgym-stick { width: 72.5px; height: 116px; top: -116px; margin-left: -36.25px; }
+  .hgym-walker { left: calc(50% - 60px - 36.25px); width: 72.5px; height: 116px; margin-top: -116px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hgym-track, .hgym-walker * { animation: none !important; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { FiArrowRight, FiMapPin } from 'react-icons/fi';
 import GymCover from './GymCover';
@@ -9,19 +10,23 @@ import { loadTrainers, withGymFields } from '@/lib/data';
 import { useT } from '@/lib/i18n';
 
 /*
-  Početna, posle uputstva: TERETANE.
-  Skrol (p: 0 = sekcija tek ulazi odozdo, 1 = vrh sekcije na vrhu ekrana):
-  - prazno i tamno; po sredini konopac, niz koji se stikman spušta (nazad gore → penje se)
-  - pojavi se ploča sa teretanama; stikman skoči na nju, konopac se povuče gore i nestane,
-    a naslov padne odozgo (odakle je otišao konopac)
-  - na ploči stikman šeta levo-desno i razmišlja koju teretanu da izabere (oblačić)
+  Početna, posle uputstva: TERETANE. Skrol (p: 0 = sekcija tek ulazi odozdo, 1 = vrh sekcije na vrhu ekrana):
+  1. uputstvo se zatamni u boju sajta (sve je tamno)
+  2. sa vrha ekrana se spusti konopac, a niz njega stikman — ruku preko ruke (nazad gore → penje se)
+  3. pusti se → pojavi se ploča sa teretanama i on doskoči na nju; konopac se povuče gore i nestane,
+     naslov padne odozgo
+  4. na ploči šeta levo-desno i povremeno se uhvati za glavu (razmišlja)
+  Konopac i stikman dok visi su u sloju preko cele strane (fixed), jer konopac kreće od vrha ekrana.
   Ploča: dva reda teretana klize sami; prelaz mišem → kartica 1,5× (kao heroji na dota2.com).
   „Vidi sve teretane” → /teretane (pretraga).
 */
 
 const MIN_PER_ROW = 8; // red mora da bude širi od ekrana da bi klizanje bilo bez praznine
-const P_HANG = 0.6; // do ovde se spušta niz konopac
-const P_LAND = 0.78; // skok završen
+const P_ROPE = 0.34; // sve je tamno → spušta se konopac
+const P_CLIMB = 0.42; // stikman kreće niz konopac
+const P_HANG = 0.66; // dno — pušta se
+const P_LAND = 0.76; // doskočio na ploču
+const P_PULL = 0.9; // konopac se povukao gore
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 export default function HomeGyms() {
@@ -29,7 +34,9 @@ export default function HomeGyms() {
   const [gyms, setGyms] = useState(null);
   const rootRef = useRef(null);
   const plateRef = useRef(null);
-  const [s, setS] = useState({ p: 0, x: 0, y: -200, land: 400, rope: 0, ropeO: 1, jump: false, landed: false, frame: 0 });
+  const [s, setS] = useState({ p: 0, vis: false, rope: 0, ropeTop: 0, x: 0, feet: 0, fall: false, landed: false, frame: 0, board: 0, land: 400 });
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     let alive = true;
@@ -61,7 +68,7 @@ export default function HomeGyms() {
     });
   }, [gyms]);
 
-  // stikman i konopac prema skrolu
+  // stikman i konopac prema skrolu (sve u koordinatama ekrana; posle doskoka prelazi u sekciju)
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return undefined;
@@ -71,35 +78,39 @@ export default function HomeGyms() {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const phone = window.innerWidth < 900;
+      const hb = parseFloat(getComputedStyle(document.querySelector('.main') || document.body).paddingTop) || 0;
       const p = clamp01((vh - r.top) / vh);
+      const H = phone ? 116 : 210; // visina stikmana
+      const board = clamp01((p - P_HANG) / (P_LAND - P_HANG - 0.03)); // ploča se pojavi kad se pusti
       const plate = plateRef.current;
-      const land = plate ? plate.getBoundingClientRect().top - r.top + 4 : 420; // stopala na vrhu ploče
-      const H = phone ? 104 : 150; // visina stikmana
-      const hang = land - (phone ? 150 : 210); // stopala dok visi na dnu konopca
-      const landX = phone ? -60 : -110;
+      // vrh ploče u odnosu na sekciju (bez pomeranja dok izranja)
+      const land = plate ? plate.getBoundingClientRect().top - r.top - (1 - board) * 60 + 4 : 420;
+      const hang = hb + (vh - hb) * (phone ? 0.42 : 0.38); // stopala kad je na dnu konopca (ekran)
+      const ropeEnd = hang - H * 0.5; // konopac visi malo ispod ruku
+      const climbK = clamp01((p - P_CLIMB) / (P_HANG - P_CLIMB));
+      const dropK = clamp01((p - P_ROPE) / (P_CLIMB - P_ROPE));
+      let feet = hb + (hang - hb) * climbK; // kreće ispod zaglavlja (glava „izađe” iz vrha)
       let x = 0;
-      let y;
-      let jump = false;
-      if (p <= P_HANG) {
-        y = -H + (hang + H) * (p / P_HANG);
-      } else {
+      let fall = false;
+      if (p > P_HANG) {
         const k = clamp01((p - P_HANG) / (P_LAND - P_HANG));
-        jump = k < 1;
-        x = landX * k;
-        y = hang + (land - hang) * k - Math.sin(Math.PI * k) * (phone ? 60 : 90);
+        fall = k < 1;
+        x = (phone ? -60 : -120) * k;
+        feet = hang + (r.top + land - hang) * k * k; // pada (ubrzava)
       }
-      const hands = Math.min(y, hang) - H * 0.94;
-      const pull = clamp01((p - (P_HANG + 0.03)) / 0.2); // konopac se povlači gore
+      const pull = clamp01((p - P_LAND) / (P_PULL - P_LAND));
       setS({
         p,
+        vis: p > P_ROPE && p < 1.5,
+        ropeTop: hb,
+        rope: Math.max(0, (ropeEnd - hb) * dropK * (1 - pull)),
         x,
-        y,
-        land,
-        rope: Math.max(0, hands * (1 - pull)),
-        ropeO: 1 - pull,
-        jump,
+        feet,
+        fall,
         landed: p >= P_LAND,
-        frame: Math.floor(y / 22) % 2,
+        frame: Math.floor(feet / 30) % 2,
+        board,
+        land,
       });
     };
     const onScroll = () => {
@@ -115,25 +126,35 @@ export default function HomeGyms() {
     };
   }, [gyms]);
 
-  const show = s.p >= P_LAND + 0.02; // naslov i dugme
-  const board = clamp01((s.p - 0.3) / 0.25); // ploča izranja iz mraka
+  const show = s.p >= P_LAND + 0.04; // naslov i dugme
+  const board = s.board;
 
   return (
     <section className={`hgym${s.landed ? ' landed' : ''}${show ? ' show' : ''}`} ref={rootRef} aria-label={L('Teretane', 'Gyms')}>
       <span className="stack-shade" aria-hidden="true" />
       <span className="hgym-lights" aria-hidden="true" />
 
-      {/* konopac + stikman (spušta se, skače, pa šeta po ploči) */}
-      <div className="hgym-actor" aria-hidden="true">
-        <span className="hgym-rope" style={{ height: s.rope, opacity: s.ropeO }} />
-        {s.landed ? (
-          <Walker top={s.land} names={(gyms || []).map((g) => g.name)} />
-        ) : (
-          <span className="hgym-stick" style={{ transform: `translate(${s.x}px, ${s.y}px)` }}>
-            {s.jump ? <StickJump /> : <StickClimb frame={s.frame} />}
-          </span>
+      {/* posle doskoka: šeta po ploči (u sekciji, ide sa njom) */}
+      {s.landed && (
+        <div className="hgym-actor" aria-hidden="true">
+          <Walker top={s.land} />
+        </div>
+      )}
+
+      {/* konopac sa vrha ekrana + stikman dok se spušta i pada (sloj preko cele strane) */}
+      {mounted &&
+        s.vis &&
+        createPortal(
+          <div className="hgym-fly" aria-hidden="true">
+            <span className="hgym-rope" style={{ top: s.ropeTop, height: s.rope }} />
+            {!s.landed && s.p >= P_CLIMB && (
+              <span className="hgym-stick" style={{ transform: `translate(${s.x}px, ${s.feet}px)` }}>
+                {s.fall ? <StickJump /> : <StickClimb frame={s.frame} />}
+              </span>
+            )}
+          </div>,
+          document.body
         )}
-      </div>
 
       <div className="hgym-inner">
         <header className="hgym-head">
@@ -144,7 +165,7 @@ export default function HomeGyms() {
           <p>{L('Izaberi teretanu i vidi njene trenere i slobodne termine.', 'Pick a gym to see its trainers and free slots.')}</p>
         </header>
 
-        <div className="hgym-stage" style={{ opacity: board, transform: `translateY(${(1 - board) * 40}px)` }}>
+        <div className="hgym-stage" style={{ opacity: board, transform: `translateY(${(1 - board) * 60}px)` }}>
           <div className="hgym-plate" ref={plateRef}>
             {gyms === null ? (
               <div className="hgym-row hgym-skeleton">
@@ -201,21 +222,19 @@ export default function HomeGyms() {
   );
 }
 
-/* Šeta po ploči levo-desno, zastane i razmišlja (oblačić sa nazivom teretane i „?”) */
-function Walker({ top, names }) {
-  const [st, setSt] = useState({ x: 0, dir: 1, walk: false, think: '', ms: 0 });
-  const namesRef = useRef(names);
-  namesRef.current = names;
+/* Šeta po ploči levo-desno, zastane i uhvati se za glavu (razmišlja koju teretanu) */
+function Walker({ top }) {
+  const [st, setSt] = useState({ x: 0, dir: 1, walk: false, think: false, ms: 0 });
   useEffect(() => {
     const phone = window.innerWidth < 900;
-    const far = phone ? 110 : 320;
+    const far = phone ? 110 : 340;
     const plan = [
-      { x: far * 0.9, ms: phone ? 1800 : 2600 },
-      { think: true, ms: 1700 },
-      { x: -far * 0.75, ms: phone ? 2600 : 3800 },
-      { think: true, ms: 1700 },
-      { x: far * 0.3, ms: phone ? 1500 : 2200 },
-      { think: true, ms: 1500 },
+      { x: far * 0.9, ms: phone ? 1900 : 2800 },
+      { think: true, ms: 1600 },
+      { x: -far * 0.75, ms: phone ? 2700 : 4000 },
+      { think: true, ms: 1600 },
+      { x: far * 0.3, ms: phone ? 1500 : 2300 },
+      { think: true, ms: 1400 },
     ];
     let i = 0;
     let cur = 0;
@@ -223,32 +242,24 @@ function Walker({ top, names }) {
     const step = () => {
       const s = plan[i % plan.length];
       i++;
-      if (s.think) {
-        const list = namesRef.current;
-        const name = list.length ? list[Math.floor(Math.random() * list.length)] : '';
-        setSt((o) => ({ ...o, walk: false, think: name || '?', ms: 0 }));
-      } else {
+      if (s.think) setSt((o) => ({ ...o, walk: false, think: true, ms: 0 }));
+      else {
         const dir = s.x > cur ? 1 : -1;
         cur = s.x;
-        setSt({ x: s.x, dir, walk: true, think: '', ms: s.ms });
+        setSt({ x: s.x, dir, walk: true, think: false, ms: s.ms });
       }
       t = setTimeout(step, s.ms);
     };
-    t = setTimeout(step, 450); // prvo se pribere posle skoka
+    t = setTimeout(step, 500); // prvo se pribere posle doskoka
     return () => clearTimeout(t);
   }, []);
   return (
     <span
-      className={`hgym-walker${st.walk ? ' walking' : ''}`}
+      className={`hgym-walker${st.walk ? ' walking' : ''}${st.think ? ' thinking' : ''}`}
       style={{ top, transform: `translateX(${st.x}px)`, transitionDuration: `${st.ms}ms` }}
     >
-      {st.think && (
-        <span className="hgym-think">
-          {st.think} <b>?</b>
-        </span>
-      )}
       <span className="hgym-face" style={{ transform: `scaleX(${st.dir})` }}>
-        <StickWalk thinking={Boolean(st.think)} />
+        <StickWalk thinking={st.think} />
       </span>
     </span>
   );
@@ -290,10 +301,10 @@ function StickWalk({ thinking }) {
       <circle cx="30" cy="24" r="7" {...S} />
       <path d="M30 31v32" {...S} />
       {thinking ? (
-        <>
-          <path d="M30 40l-10 14" {...S} />
-          <path d="M30 40l9 8-5-18" {...S} />
-        </>
+        <g className="hgym-head-hold">
+          <path d="M30 40l-12-6-4-12" {...S} />
+          <path d="M30 40l12-6 4-12" {...S} />
+        </g>
       ) : (
         <>
           <path className="hgym-arm-a" d="M30 40l-10 14" {...S} />
