@@ -2207,7 +2207,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.6);
 }
 /* nagore posle završenog prelaza: sekcija nije zalepljena, skroluje se normalno (Intro.js dodaje .unpin) */
-.hs-stack > .unpin { position: relative !important; transform: none !important; }
+.hs-stack > .unpin { position: relative !important; top: auto !important; transform: none !important; }
 .hs-stack > .unpin + .hs-dwell { background: #121417; }
 /* produžetak posle uputstva: prazan, providan razmak dok uputstvo stoji (nije sekcija zavese) */
 .hs-stack > .hs-dwell {
@@ -2215,6 +2215,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   background: none; pointer-events: none;
 }
 @media (max-width: 899px) { .hs-stack > .hs-dwell { height: 40vh; } }
+.hs-stack > .hs-dwell.collapsed { height: 0; }
 .hs-hero-shade, .stack-shade { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: #000; opacity: calc(0.6 * var(--cover, 0)); transition: opacity 0.3s ease; }
 .hs-stack > * { transition: transform 0.3s ease; }
 @media (max-width: 899px) {

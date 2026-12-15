@@ -151,11 +151,25 @@ export default function Intro() {
       list.forEach((el, i) => {
         if (i === 0) return;
         const p = Math.min(1, Math.max(0, (vh - el.getBoundingClientRect().top) / (vh * 0.85)));
+        const dwell = el.previousElementSibling?.classList.contains('hs-dwell') ? el.previousElementSibling : null;
         if (p <= 0) {
           done.delete(el);
           back.delete(el);
+          // sekcija je skroz ispod ekrana → produžetak se vraća (ispod ekrana, ništa se ne pomera)
+          dwell?.classList.remove('collapsed');
         } else if (p >= 1) done.add(el);
-        if (up && done.has(el)) back.add(el);
+        if (up && done.has(el) && !back.has(el)) {
+          back.add(el);
+          // nagore: produžetak (prazan prostor ispod uputstva) se skupi, a skrol pomeri za isto toliko —
+          // ništa ne skoči, a uputstvo je odmah zakačeno za ivicu sledeće sekcije
+          if (dwell && !dwell.classList.contains('collapsed')) {
+            const before = el.getBoundingClientRect().top;
+            dwell.classList.add('collapsed');
+            const after = el.getBoundingClientRect().top;
+            if (after !== before) window.scrollBy({ top: after - before, behavior: 'instant' });
+            lastY = window.scrollY;
+          }
+        }
         el.style.setProperty('--rv', (done.has(el) ? 1 : p).toFixed(3));
         list[i - 1].style.setProperty('--cover', (back.has(el) ? 0 : p).toFixed(3));
         // nagore posle završenog prelaza: prethodna se otkači (nema zaključavanja), skrol je običan;
