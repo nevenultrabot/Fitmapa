@@ -2206,6 +2206,9 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   border-top-right-radius: 50% calc((1 - var(--rv, 1)) * 26vh);
   box-shadow: 0 -30px 90px rgba(0, 0, 0, 0.6);
 }
+/* nagore posle završenog prelaza: sekcija nije zalepljena, skroluje se normalno (Intro.js dodaje .unpin) */
+.hs-stack > .unpin { position: relative !important; transform: none !important; }
+.hs-stack > .unpin + .hs-dwell { background: #121417; }
 /* produžetak posle uputstva: prazan, providan razmak dok uputstvo stoji (nije sekcija zavese) */
 .hs-stack > .hs-dwell {
   position: relative; height: 50vh; transform: none; border-radius: 0; box-shadow: none; overflow: visible;

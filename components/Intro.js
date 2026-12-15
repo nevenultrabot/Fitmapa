@@ -158,6 +158,9 @@ export default function Intro() {
         if (up && done.has(el)) back.add(el);
         el.style.setProperty('--rv', (done.has(el) ? 1 : p).toFixed(3));
         list[i - 1].style.setProperty('--cover', (back.has(el) ? 0 : p).toFixed(3));
+        // nagore posle završenog prelaza: prethodna se otkači (nema zaključavanja), skrol je običan;
+        // ponovo se lepi tek kad sledeća ode skroz ispod ekrana (tada nema skoka)
+        list[i - 1].classList.toggle('unpin', back.has(el));
       });
     };
     const onScroll = () => {
