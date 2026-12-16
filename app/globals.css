@@ -1,4 +1,5 @@
 :root {
+import { useT } from '@/lib/i18n';
   --bg: #f4f4ef;
   --surface: #ffffff;
   --ink: #14161a;
@@ -3520,3 +3521,14 @@ body {
 
 /* prijava, registracija i nova lozinka: uvek neutralno (belo), bez boje uloge */
 .auth-neutral { --accent: #f2f2ec; --accent-strong: #ffffff; --accent-rgb: 242, 242, 236; --on-accent: #14161a; }
+
+/* uvod: okvir kartice levo se puni ukrug dok traje animacija te strane (zeleno vežbači, plavo treneri) */
+.hs-copy .hs-card { border-width: 2px; }
+.hs-copy .hs-card.is-on { border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); }
+.hs-card-ring { position: absolute; inset: -0.5px; width: calc(100% + 1px); height: calc(100% + 1px); overflow: visible; pointer-events: none; z-index: 2; }
+.hs-card-ring rect {
+  fill: none; stroke: var(--accent); stroke-width: 3px; stroke-linecap: butt;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.25s linear;
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.7));
+}
+@media (max-width: 899px) { .hs-card-ring rect { rx: 16.5px; ry: 16.5px; } }

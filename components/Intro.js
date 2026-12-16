@@ -288,6 +288,17 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
     },
     onMouseLeave: () => setHold(false),
   });
+  // okvir kartice „Za vežbače” / „Za trenere” se puni ukrug dok traje animacija te strane (druga je prazna)
+  const ringRefs = useRef({ client: null, trainer: null });
+  const onProg = useCallback((p, side) => {
+    ['client', 'trainer'].forEach((s) => {
+      const el = ringRefs.current[s];
+      if (!el) return;
+      const v = s === side ? p : 0;
+      el.style.transition = v === 0 ? 'none' : '';
+      el.style.strokeDashoffset = String(1 - v);
+    });
+  }, []);
   const brandRef = useRef(null);
   const [dy, setDy] = useState(null); // koliko je brend spušten na sredinu ekrana dok traje logo
   const [zoom, setZoom] = useState(1.25); // uvećanje loga na sredini — na uskom ekranu manje, da slogan ne izađe van
@@ -329,7 +340,7 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
 
       {/* desno (telefon: odmah posle loga): iskošena ploča — pinovi teretana ili animacija za trenere */}
       <div className="hs-stage">
-        <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} hold={hold} />
+        <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} hold={hold} onProg={onProg} />
       </div>
 
       {/* telefon: dugmad odmah ispod ploče, pre naslova (da se primete) */}
@@ -371,6 +382,9 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           {...hover('client')}
           {...cardProps('client')}
         >
+          <svg className="hs-card-ring" aria-hidden="true">
+            <rect ref={(el) => (ringRefs.current.client = el)} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
+          </svg>
           <span className="hs-card-eyebrow">
             <FiUser aria-hidden="true" /> {L('Za vežbače', 'For clients')}
           </span>
@@ -388,6 +402,9 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           {...hover('trainer')}
           {...cardProps('trainer')}
         >
+          <svg className="hs-card-ring" aria-hidden="true">
+            <rect ref={(el) => (ringRefs.current.trainer = el)} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
+          </svg>
           <span className="hs-card-eyebrow">
             <FiCalendar aria-hidden="true" /> {L('Za trenere', 'For trainers')}
           </span>

@@ -69,7 +69,7 @@ function fakeDate(days) {
 const fmtDay = (L, d) => L(`${DAY_SR[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.`, `${DAY_EN[d.getDay()]} ${d.getDate()} ${MON_EN[d.getMonth()]}`);
 const fmtTime = (d) => `${String(d.getHours()).padStart(2, '0')}:00`;
 
-export default function HeroMap({ start = true, aud = 'client', onAud, hold = false }) {
+export default function HeroMap({ start = true, aud = 'client', onAud, hold = false, onProg }) {
   const L = useT();
   const label = (a) => (a === 'client' ? L('Vežbači', 'Clients') : L('Treneri', 'Trainers'));
   const [data, setData] = useState(null); // teretane + broj trenera (učita se jednom)
@@ -103,16 +103,22 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
 
   // smenjuju se same: vežbači → treneri → vežbači … (kao uputstvo);
   // staje dok je miš na kartici levo ili na pinu/terminu/pregledu, posle klika na prekidač/korak i kad je tab skriven
+  // onProg(0 → 1, strana): koliko je prošlo od animacije te strane — okvir kartice levo se puni ukrug
+  const progRef = useRef(onProg);
+  progRef.current = onProg;
   useEffect(() => {
     elapsed.current = 0;
     boardHold.current = false;
+    progRef.current?.(0, aud);
   }, [aud]);
   useEffect(() => {
     if (!start) return undefined;
+    const dur = aud === 'client' ? CLIENT_MS : TRAINER_MS;
     const t = setInterval(() => {
       if (holdRef.current || boardHold.current || document.hidden || Date.now() < pausedUntil.current) return;
       elapsed.current += 250;
-      if (elapsed.current >= (aud === 'client' ? CLIENT_MS : TRAINER_MS)) {
+      progRef.current?.(Math.min(1, elapsed.current / dur), aud);
+      if (elapsed.current >= dur) {
         elapsed.current = 0;
         onAud?.(aud === 'client' ? 'trainer' : 'client');
       }
