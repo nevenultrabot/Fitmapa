@@ -383,7 +383,7 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           {...cardProps('client')}
         >
           <svg className="hs-card-ring" aria-hidden="true">
-            <rect ref={(el) => (ringRefs.current.client = el)} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
+            <rect ref={(el) => { ringRefs.current.client = el; }} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
           </svg>
           <span className="hs-card-eyebrow">
             <FiUser aria-hidden="true" /> {L('Za vežbače', 'For clients')}
@@ -403,7 +403,7 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           {...cardProps('trainer')}
         >
           <svg className="hs-card-ring" aria-hidden="true">
-            <rect ref={(el) => (ringRefs.current.trainer = el)} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
+            <rect ref={(el) => { ringRefs.current.trainer = el; }} x="0" y="0" width="100%" height="100%" rx="20.5" ry="20.5" pathLength="1" />
           </svg>
           <span className="hs-card-eyebrow">
             <FiCalendar aria-hidden="true" /> {L('Za trenere', 'For trainers')}
