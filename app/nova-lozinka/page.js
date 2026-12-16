@@ -62,7 +62,7 @@ export default function NewPasswordPage() {
   }
 
   return (
-    <div className="page narrow">
+    <div className="page narrow auth-neutral">
       <div className="card">
         <h1 className="section-title">{L('Nova lozinka', 'New password')}</h1>
 

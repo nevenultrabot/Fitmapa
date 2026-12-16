@@ -125,7 +125,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="page narrow">
+    <div className="page narrow auth-neutral">
       <div className="card">
         <div className="tabs">
           <button className={mode !== 'signup' ? 'tab active' : 'tab'} onClick={() => switchMode('login')}>

@@ -44,7 +44,7 @@ legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; padding: 0; }
   height: var(--header);
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 16px;
-  background: var(--ink); color: #fff;
+  background: var(--dark); color: #fff;
 }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; text-decoration: none; letter-spacing: -0.02em; }
 .logo-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.25); }
@@ -73,7 +73,7 @@ legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; padding: 0; }
 }
 .btn:hover:not(:disabled) { background: #f0f0ea; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
-.btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .btn-primary:hover:not(:disabled) { background: #2a2d33; }
 .btn-accent { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .btn-accent:hover:not(:disabled) { background: var(--accent-strong); }
@@ -89,7 +89,7 @@ legend { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; padding: 0; }
   width: 100%; padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--line); background: #fff; font: inherit; color: inherit;
 }
-.input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+.input:focus { outline: 2px solid var(--edge); outline-offset: -1px; }
 textarea.input { resize: vertical; }
 .form { display: flex; flex-direction: column; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
@@ -106,7 +106,7 @@ textarea.input { resize: vertical; }
 .pill-muted { background: #ececE6; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chip { padding: 4px 12px; border-radius: 999px; background: #efefe8; font-size: 0.85rem; font-weight: 600; border: 1px solid transparent; }
-.chip-btn.active { background: var(--ink); color: #fff; }
+.chip-btn.active { background: var(--accent); color: var(--on-accent); }
 
 .tabs { display: flex; gap: 4px; background: #ebebe4; padding: 4px; border-radius: 12px; margin-bottom: 16px; }
 .tab { flex: 1; border: 0; background: transparent; padding: 9px 10px; border-radius: 9px; font-weight: 700; color: var(--muted); }
@@ -121,7 +121,7 @@ textarea.input { resize: vertical; }
 
 .locate-btn {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5;
-  background: var(--ink); color: #fff; border: 0; border-radius: 999px;
+  background: var(--dark); color: #fff; border: 0; border-radius: 999px;
   padding: 10px 18px; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap;
 }
 .map-notice {
@@ -133,19 +133,19 @@ textarea.input { resize: vertical; }
 .gym-pin { position: relative; width: 26px; height: 26px; padding: 0; border: 0; background: none; }
 .gym-pin-dot {
   position: absolute; inset: 0; border-radius: 50%;
-  background: var(--accent); border: 3px solid var(--ink);
+  background: var(--accent); border: 3px solid var(--edge);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); transition: transform 0.15s;
 }
 .gym-pin-label {
   position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-  background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 8px;
+  background: var(--dark); color: #fff; padding: 4px 10px; border-radius: 8px;
   font-size: 0.8rem; font-weight: 700; white-space: nowrap; pointer-events: none;
   opacity: 0; transition: opacity 0.15s;
 }
 .gym-pin:hover .gym-pin-label, .gym-pin:focus-visible .gym-pin-label, .gym-pin.selected .gym-pin-label { opacity: 1; }
 .gym-pin:hover .gym-pin-dot { transform: scale(1.15); }
 .gym-pin.selected { z-index: 3; }
-.gym-pin.selected .gym-pin-dot { background: var(--ink); border-color: var(--accent); transform: scale(1.3); }
+.gym-pin.selected .gym-pin-dot { background: var(--accent); border-color: var(--accent); transform: scale(1.3); }
 .user-dot { width: 16px; height: 16px; border-radius: 50%; background: #2f7cf6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 124, 246, 0.25); }
 
 /* Bottom sheet (telefon) / bočni panel (računar) */
@@ -178,14 +178,14 @@ textarea.input { resize: vertical; }
 .gym-row:hover strong { text-decoration: underline; }
 .gym-row-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .gym-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; }
-.gym-thumb-empty { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--accent); font-weight: 800; }
+.gym-thumb-empty { display: flex; align-items: center; justify-content: center; background: var(--dark); color: var(--accent); font-weight: 800; }
 .gym-cover { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
 
 .trainer-card {
   display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px;
   border: 1px solid var(--line); border-radius: 12px; text-decoration: none; background: #fff;
 }
-.trainer-card:hover { border-color: var(--ink); }
+.trainer-card:hover { border-color: var(--edge); }
 .trainer-card-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .next-slot { color: var(--ok); font-weight: 600; }
 .chev { font-size: 1.6rem; color: var(--muted); }
@@ -193,7 +193,7 @@ textarea.input { resize: vertical; }
 .avatar { border-radius: 50%; object-fit: cover; flex: none; }
 .avatar-md { width: 56px; height: 56px; }
 .avatar-lg { width: 96px; height: 96px; }
-.avatar-empty { display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--accent); font-weight: 800; }
+.avatar-empty { display: inline-flex; align-items: center; justify-content: center; background: var(--dark); color: var(--accent); font-weight: 800; }
 .avatar-md.avatar-empty { font-size: 1.1rem; }
 .avatar-lg.avatar-empty { font-size: 1.8rem; }
 
@@ -221,7 +221,7 @@ textarea.input { resize: vertical; }
   flex: none; display: flex; flex-direction: column; align-items: center; min-width: 76px;
   padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 0.9rem;
 }
-.day-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.day-tab.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .day-tab .small { font-weight: 500; opacity: 0.75; }
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .slot { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--line); text-align: center; }
@@ -236,7 +236,7 @@ textarea.input { resize: vertical; }
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
 .gallery-remove { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.65); color: #fff; }
 .gallery-add { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border: 2px dashed var(--line); border-radius: 10px; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center; padding: 8px; }
-.gallery-add:hover { border-color: var(--ink); color: var(--ink); }
+.gallery-add:hover { border-color: var(--edge); color: var(--ink); }
 
 .reviews li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .reviews li:last-child { border-bottom: 0; }
@@ -262,7 +262,7 @@ textarea.input { resize: vertical; }
 .role-pick legend { grid-column: 1 / -1; }
 .role-option { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
 .role-option input { position: absolute; opacity: 0; pointer-events: none; }
-.role-option.active { border-color: var(--ink); background: #fbfdf2; }
+.role-option.active { border-color: var(--accent); background: #fbfdf2; }
 
 /* ---------- Bookings ---------- */
 .booking-card { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -303,7 +303,7 @@ textarea.input { resize: vertical; }
 .toggle input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink); }
 .gym-checks { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; }
 .gym-check { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
-.gym-check.active { border-color: var(--ink); background: #fbfdf2; }
+.gym-check.active { border-color: var(--accent); background: #fbfdf2; }
 .gym-check input { width: 18px; height: 18px; accent-color: var(--ink); }
 .add-gym { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 
@@ -360,13 +360,13 @@ textarea.input { resize: vertical; }
   padding: 8px 2px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
   min-width: 0;
 }
-.week-day:hover:not(:disabled) { border-color: var(--ink); }
+.week-day:hover:not(:disabled) { border-color: var(--edge); }
 .week-day-name { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .week-day-num { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
 .week-day-count { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
 .week-day.has-free .week-day-count { color: var(--ok); }
 .week-day.past { opacity: 0.35; background: transparent; }
-.week-day.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.week-day.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .week-day.active .week-day-name, .week-day.active .week-day-count { color: var(--accent); }
 .week-pick .week-day.active { background: var(--accent); border-color: var(--accent-strong); color: var(--on-accent); }
 .week-pick .week-day.active .week-day-name { color: var(--ink); }
@@ -376,7 +376,7 @@ textarea.input { resize: vertical; }
 
 /* Panel trenera */
 .week-banner {
-  background: var(--ink); color: #fff; border-radius: var(--radius);
+  background: var(--dark); color: #fff; border-radius: var(--radius);
   padding: 16px 18px; margin-bottom: 16px;
 }
 .week-banner > div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
@@ -391,7 +391,7 @@ textarea.input { resize: vertical; }
   border: 1px dashed var(--line); color: var(--muted);
 }
 .day-past-name { text-transform: capitalize; font-weight: 600; }
-.day-card.is-today { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.day-card.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .day-card-actions { display: flex; gap: 4px; flex-wrap: wrap; }
 .day-empty { margin: 10px 0 0; }
 .preset-row { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -442,7 +442,7 @@ textarea.input { resize: vertical; }
   .nav {
     display: none; position: fixed; top: var(--header); left: 0; right: 0; z-index: 60;
     flex-direction: column; align-items: stretch; gap: 8px;
-    background: var(--ink); padding: 8px 16px 18px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+    background: var(--dark); padding: 8px 16px 18px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
   }
   .nav.open { display: flex; }
   .nav-pages, .nav-account { flex-direction: column; align-items: stretch; margin: 0; gap: 2px; }
@@ -454,7 +454,7 @@ textarea.input { resize: vertical; }
 
 /* Uvodna animacija */
 .intro {
-  position: fixed; inset: 0; z-index: 200; background: var(--ink);
+  position: fixed; inset: 0; z-index: 200; background: var(--dark);
   display: flex; align-items: center; justify-content: center;
   animation: intro-bg 2.3s ease forwards;
 }
@@ -512,21 +512,21 @@ textarea.input { resize: vertical; }
 .contact-icon {
   width: 42px; height: 42px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 1.25rem; color: #fff; background: var(--ink);
+  font-size: 1.25rem; color: #fff; background: var(--dark);
   transition: transform 0.12s, filter 0.12s;
 }
 .contact-icon:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .ci-wa { background: #25d366; }
 .ci-viber { background: #7360f2; }
 .ci-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
-.ci-tel { background: var(--ink); font-size: 1.05rem; }
+.ci-tel { background: var(--dark); font-size: 1.05rem; }
 .ci-mail { background: #5b6170; font-size: 1.05rem; }
 
 /* Teretane: slika ili zamena */
 .gym-cover-img { object-fit: cover; }
 .gym-cover-empty {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  background: radial-gradient(circle at 20% 20%, #2b3038, var(--ink));
+  background: radial-gradient(circle at 20% 20%, #2b3038, var(--dark));
   color: rgba(255, 255, 255, 0.85); font-weight: 700; text-align: center; padding: 8px;
 }
 .gym-thumb.gym-cover-empty span { display: none; }
@@ -548,7 +548,7 @@ img.gym-details-cover { display: block; }
   display: flex; align-items: center; gap: 10px; background: #fff;
   border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; margin-bottom: 12px;
 }
-.search-box:focus-within { outline: 2px solid var(--ink); }
+.search-box:focus-within { outline: 2px solid var(--edge); }
 .search-box svg { color: var(--muted); flex: none; }
 .search-box input { flex: 1; border: 0; outline: 0; padding: 13px 0; font: inherit; background: transparent; min-width: 0; }
 .filter-chips { margin-bottom: 18px; }
@@ -584,7 +584,7 @@ img.gym-details-cover { display: block; }
 
 /* Panel: moje teretane + pretraga */
 .my-gyms { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 6px; }
-.my-gyms li { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--ink); border-radius: 12px; background: #fbfdf2; }
+.my-gyms li { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 12px; background: #fbfdf2; }
 .my-gyms-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .gym-search { position: relative; margin-bottom: 10px; }
 .gym-search-results {
@@ -617,11 +617,10 @@ img.gym-details-cover { display: block; }
   display: flex; flex-direction: column;
   container-type: inline-size;
   color: #fff;
-  background:
-    radial-gradient(900px 520px at 50% -8%, rgba(var(--accent-rgb), 0.16), transparent 62%),
+  background: radial-gradient(900px 520px at 50% -8%, rgba(var(--accent-rgb), 0.16), transparent 62%),
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    var(--ink);
+    var(--dark);
   transition: flex-basis 1.2s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .home-intro-content {
@@ -696,7 +695,7 @@ img.gym-details-cover { display: block; }
 
 .about-eyebrow {
   align-self: flex-start; padding: 5px 12px; border-radius: 999px;
-  background: var(--ink); color: var(--accent);
+  background: var(--dark); color: var(--accent);
   font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .about-title { font-size: clamp(1.8rem, 2.5vw, 2.7rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; margin: 16px 0 14px; }
@@ -706,12 +705,12 @@ img.gym-details-cover { display: block; }
 .about-list li { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.95rem; }
 .about-list svg {
   flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 10px;
-  background: var(--ink); color: var(--accent);
+  background: var(--dark); color: var(--accent);
 }
 .about-cta {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 14px;
   padding: 8px 8px 8px 24px; border: 0; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 1.08rem; font-weight: 800;
+  background: var(--dark); color: #fff; font-size: 1.08rem; font-weight: 800;
   box-shadow: 0 12px 30px rgba(20, 22, 26, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1012,7 +1011,7 @@ img.gym-details-cover { display: block; }
   position: absolute; top: 50%; right: -18px; z-index: 2;
   width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 2px solid var(--accent); background: var(--ink); color: var(--accent); font-size: 1.2rem;
+  border: 2px solid var(--accent); background: var(--dark); color: var(--accent); font-size: 1.2rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease;
 }
@@ -1026,7 +1025,7 @@ img.gym-details-cover { display: block; }
   position: absolute; left: 12px; top: 12px; z-index: 15;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 11px 16px; border-radius: 999px;
-  border: 1px solid rgba(var(--accent-rgb), 0.6); background: var(--ink); color: #fff; font-weight: 800;
+  border: 1px solid rgba(var(--accent-rgb), 0.6); background: var(--dark); color: #fff; font-weight: 800;
   box-shadow: var(--shadow);
   animation: onb-skip-pulse 1s ease-in-out infinite;
   transition: opacity 0.3s ease 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
@@ -1131,7 +1130,7 @@ img.gym-details-cover { display: block; }
   border: 1px solid var(--line); border-radius: 16px; background: #fff; text-decoration: none;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.tsc:hover { border-color: var(--ink); box-shadow: var(--shadow); transform: translateY(-1px); }
+.tsc:hover { border-color: var(--edge); box-shadow: var(--shadow); transform: translateY(-1px); }
 .tsc .avatar-xl { width: 96px; height: 96px; }
 .tsc .avatar-xl.avatar-empty { font-size: 1.9rem; }
 .tsc-body { flex: 1; min-width: 0; }
@@ -1167,7 +1166,7 @@ img.gym-details-cover { display: block; }
 .price-option svg { font-size: 1.3rem; margin-bottom: 4px; color: var(--muted); }
 .price-option span { font-size: 0.8rem; color: var(--muted); }
 .price-option:hover { border-color: #c9c9c0; }
-.price-option.active { border-color: var(--ink); background: #fbfdf2; }
+.price-option.active { border-color: var(--accent); background: #fbfdf2; }
 .price-option.active svg { color: var(--ink); }
 @media (max-width: 480px) { .price-mode-options { grid-template-columns: 1fr; } }
 
@@ -1200,7 +1199,7 @@ img.gym-details-cover { display: block; }
 .gym-actions .btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
 .gym-price-btn:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.35), 0 0 0 2px var(--accent); }
 .gym-page-btn svg { transition: transform 0.2s ease; }
-.gym-page-btn:hover { border-color: var(--ink); }
+.gym-page-btn:hover { border-color: var(--edge); }
 .gym-page-btn:hover svg { transform: translate(2px, -2px); }
 
 .gym-row { border-radius: 10px; transition: background 0.15s ease, padding 0.2s ease; }
@@ -1231,7 +1230,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 }
 .chat-avatar-btn:hover { transform: scale(1.06); animation-play-state: paused; }
 .chat-avatar-btn img, .chat-avatar-fallback { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.chat-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--ink); }
+.chat-avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--dark); }
 @keyframes chat-pulse {
   0% { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 0 0 5px rgba(var(--accent-rgb), 0.55), 0 10px 26px rgba(20, 22, 26, 0.3); }
   70%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 0 0 20px rgba(var(--accent-rgb), 0), 0 10px 26px rgba(20, 22, 26, 0.3); }
@@ -1309,7 +1308,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
    v27: primarna teretana, zahtevi za drugu teretanu, push obaveštenja
    ===================================================================== */
 .pill-warn { background: #fff0c2; color: #6b4a0b; }
-.pill-primary { background: var(--ink); color: var(--accent); font-size: 0.7rem; }
+.pill-primary { background: var(--dark); color: var(--accent); font-size: 0.7rem; }
 
 .gym-star {
   flex: none; width: 34px; height: 34px; border-radius: 50%;
@@ -1318,13 +1317,13 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
   transition: color 0.15s, background 0.15s, transform 0.15s;
 }
 .gym-star:hover { color: var(--ink); transform: scale(1.08); }
-.gym-star.on { background: var(--ink); border-color: var(--ink); color: var(--accent); cursor: default; transform: none; }
+.gym-star.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: default; transform: none; }
 
 /* Push kartica u Panelu */
 .push-card {
   display: flex; align-items: center; gap: 14px; margin: 0 0 18px;
   padding: 14px 16px; border-radius: 14px;
-  background: var(--ink); color: #fff;
+  background: var(--dark); color: #fff;
   box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.35);
 }
 .push-card-icon {
@@ -1364,7 +1363,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
   border: 2px solid var(--line); border-radius: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
 .gym-choice-opt > span { display: flex; flex-direction: column; }
-.gym-choice-opt.on { border-color: var(--ink); background: #fbfdf2; }
+.gym-choice-opt.on { border-color: var(--accent); background: #fbfdf2; }
 .gym-choice-opt.disabled { opacity: 0.5; cursor: not-allowed; }
 .gym-choice-opt input { accent-color: var(--ink); }
 .my-gyms li .gym-star { margin-right: 6px; }
@@ -1430,7 +1429,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 /* profil trenera */
 .add-trainer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .add-trainer .btn { display: inline-flex; align-items: center; gap: 7px; }
-.add-trainer-on { background: #fbfdf2; border-color: var(--ink); }
+.add-trainer-on { background: #fbfdf2; border-color: var(--edge); }
 .add-trainer-error { color: var(--danger); }
 .hero2-stat-btn {
   display: flex; flex-direction: column; align-items: inherit; gap: inherit;
@@ -1447,7 +1446,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 .clients-initial {
   flex: none; width: 36px; height: 36px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--ink); color: var(--accent); font-weight: 800;
+  background: var(--dark); color: var(--accent); font-weight: 800;
 }
 .client-rows-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .clients-panel { display: flex; flex-direction: column; gap: 16px; }
@@ -1474,7 +1473,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 .history-who { display: flex; flex-direction: column; min-width: 0; }
 .my-trainers ul { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .my-trainers a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 700; background: #fff; }
-.my-trainers a:hover { border-color: var(--ink); }
+.my-trainers a:hover { border-color: var(--edge); }
 .my-trainers .pill { margin-left: 0; }
 @media (max-width: 520px) {
   .history-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -1501,7 +1500,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 .user-menu-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-menu-chev { transition: transform 0.2s; opacity: 0.8; }
 .user-menu.open .user-menu-chev { transform: rotate(180deg); }
-.user-menu-dot { position: absolute; left: 28px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--ink); }
+.user-menu-dot { position: absolute; left: 28px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--dark); }
 
 .user-menu-list {
   position: absolute; right: 0; top: calc(100% + 10px); z-index: 80; width: 260px;
@@ -1591,7 +1590,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
 .bell-count {
   position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
   background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 0 2px var(--ink);
+  box-shadow: 0 0 0 2px var(--dark);
 }
 .bell-list {
   position: absolute; right: 0; top: calc(100% + 10px); z-index: 80; width: 330px; max-height: min(70vh, 560px); overflow: auto;
@@ -1657,7 +1656,7 @@ body.intro-running .chat-launcher, .chat-launcher.chat-wait { opacity: 0; transf
    ===================================================================== */
 body { display: flex; flex-direction: column; min-height: 100vh; }
 body > .main { flex: 1 0 auto; min-height: 0; }
-.footer { background: var(--ink); color: rgba(255, 255, 255, 0.72); }
+.footer { background: var(--dark); color: rgba(255, 255, 255, 0.72); }
 .footer-inner {
   max-width: 1080px; margin: 0 auto; padding: 36px 16px 28px;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap;
@@ -1767,7 +1766,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 /* profil trenera u režimu "kako ga drugi vide" */
 .preview-bar {
   display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px;
-  border-radius: 14px; background: var(--ink); color: #fff;
+  border-radius: 14px; background: var(--dark); color: #fff;
 }
 .preview-bar > svg { flex: none; color: var(--accent); font-size: 1.2rem; }
 .preview-bar > span { flex: 1; min-width: 0; }
@@ -1790,7 +1789,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   color: inherit; text-decoration: none; transition: border-color 0.15s, background 0.15s;
 }
 .where-gym:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
-.where-gym-cover { flex: none; width: 52px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--ink); }
+.where-gym-cover { flex: none; width: 52px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--dark); }
 .where-gym-cover .gym-cover-img, .where-gym-cover .gym-cover-empty { width: 100%; height: 100%; }
 .where-gym-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
 .where-gym-cover .gym-cover-empty span { display: none; }
@@ -1826,7 +1825,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 }
 .lightbox-nav.prev { left: 10px; }
 .lightbox-nav.next { right: 10px; }
-.lightbox-nav:hover { background: var(--ink); color: var(--accent); }
+.lightbox-nav:hover { background: var(--dark); color: var(--accent); }
 
 
 /* =====================================================================
@@ -1841,7 +1840,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 }
 .gym-hover-popup .maplibregl-popup-tip { border-top-color: #fff; border-bottom-color: #fff; }
 .gym-hover-card { width: 260px; font-family: inherit; color: var(--ink); }
-.gym-hover-cover { position: relative; height: 120px; background: var(--ink); }
+.gym-hover-cover { position: relative; height: 120px; background: var(--dark); }
 .gym-hover-cover img { width: 100%; height: 100%; object-fit: cover; }
 .gym-hover-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .gym-hover-pill {
@@ -1899,7 +1898,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
     background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
     text-decoration: none; color: var(--ink); box-shadow: 0 8px 22px rgba(20, 22, 26, 0.08);
   }
-  .gym-slide-cover { position: relative; display: block; height: 150px; background: var(--ink); }
+  .gym-slide-cover { position: relative; display: block; height: 150px; background: var(--dark); }
   .gym-slide-cover > * { width: 100%; height: 100%; }
   .gym-slide-cover .gym-cover-empty { display: flex; align-items: center; justify-content: center; }
   .gym-slide-cover .gym-cover-empty span { display: none; }
@@ -1913,14 +1912,14 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   .gym-slider-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
   .gym-slider-nav button {
     width: 40px; height: 40px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center;
-    background: var(--ink); color: var(--accent); font-size: 1.3rem;
+    background: var(--dark); color: var(--accent); font-size: 1.3rem;
   }
   .gym-slider-dots { display: flex; gap: 6px; max-width: 60%; overflow: hidden; }
   .gym-slider-dots span { flex: none; width: 7px; height: 7px; border-radius: 999px; background: #cfd1ca; transition: width 0.25s, background 0.25s; }
-  .gym-slider-dots span.on { width: 20px; background: var(--ink); }
+  .gym-slider-dots span.on { width: 20px; background: var(--accent); }
 
   .gym-slide { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .gym-slide:active { border-color: var(--ink); }
+  .gym-slide:active { border-color: var(--edge); }
   .gym-slide-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
   .gym-slide-actions .gym-slide-cta { margin-top: 0; padding-top: 0; }
   .gym-slide-page {
@@ -1929,7 +1928,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
   }
   .gym-browse-all {
     display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding: 14px 18px;
-    border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; text-decoration: none;
+    border-radius: 999px; background: var(--dark); color: #fff; font-weight: 800; text-decoration: none;
   }
   .gym-browse-all svg { color: var(--accent); }
 }
@@ -1953,7 +1952,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
     radial-gradient(900px 520px at 50% -8%, rgba(var(--accent-rgb), 0.16), transparent 62%),
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    var(--ink);
+    var(--dark);
 }
 .hs-hero-content {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -2112,7 +2111,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
     radial-gradient(1100px 420px at 50% 0%, rgba(var(--accent-rgb), 0.22), transparent 66%),
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    var(--ink);
+    var(--dark);
 }
 .hs-anim::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
@@ -2151,7 +2150,7 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .pay-opt.pay-unpaid { color: var(--danger); border-color: #f4c2bc; }
 .pay-opt.pay-unpaid:hover, .pay-opt.pay-unpaid.on { background: var(--danger); border-color: var(--danger); color: #fff; }
 .pay-opt.pay-clear { color: var(--muted); border-color: var(--line); }
-.pay-opt.pay-clear:hover { color: var(--ink); border-color: var(--ink); }
+.pay-opt.pay-clear:hover { color: var(--ink); border-color: var(--edge); }
 
 .pay-owes {
   display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
@@ -2765,7 +2764,7 @@ html.theme-guest .hs-hero {
   background:
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    var(--ink);
+    var(--dark);
 }
 html.theme-guest .hs-hero::before, html.theme-guest .hs-hero::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity 0.6s ease;
@@ -2842,7 +2841,7 @@ html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.05rem;
   transition: border-color 0.15s, background 0.15s, opacity 0.15s;
 }
-.week-nav-btn:hover:not(:disabled) { border-color: var(--ink); }
+.week-nav-btn:hover:not(:disabled) { border-color: var(--edge); }
 .week-nav-btn:disabled { opacity: 0.3; cursor: default; }
 .week-nav-label { display: flex; flex-direction: column; align-items: center; min-width: 168px; line-height: 1.2; text-align: center; }
 .week-nav-label strong { font-size: 0.92rem; }
@@ -2863,8 +2862,8 @@ html.theme-guest .lang-switch button.on { background: #f2f2ec; color: #14161a; }
    POČETNA ZA PRIJAVLJENOG VEŽBAČA (components/ClientHome.js) — ceo ekran tamni, crno-zeleni
    vrh: pozdrav + raspored Pon–Ned; zatim moji treneri, teretane, istorija, izdvojene teretane, mapa, uputstvo
    ===================================================================== */
-.home-wait { min-height: calc(100dvh - var(--header)); background: var(--ink); }
-html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color: var(--ink); }
+.home-wait { min-height: calc(100dvh - var(--header)); background: var(--dark); }
+html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color: var(--dark); }
 .ch {
   --screen: calc(100dvh - var(--header));
   --ch-card: rgba(28, 31, 37, 0.92); --ch-line: rgba(255, 255, 255, 0.1); --ch-muted: rgba(255, 255, 255, 0.6);
@@ -2872,7 +2871,7 @@ html:has(.ch), html:has(.ch) body, html:has(.home-wait) body { background-color:
   background:
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    var(--ink);
+    var(--dark);
 }
 .ch-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
@@ -3445,3 +3444,78 @@ html.theme-guest[data-brand="trainer"] .hs-hero { --accent: #6ea8ff; --accent-st
 .slot-mode-switch button.active { background: var(--accent); color: var(--on-accent, #14161a); box-shadow: 0 6px 18px -6px rgba(var(--accent-rgb), 0.8); }
 .slot-mode-switch button:disabled { cursor: wait; }
 .slot-mode .btn { align-self: flex-start; }
+
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   TAMNA TEMA ZA CEO SAJT (kao početna): tamna pozadina i površine, svetao tekst.
+   Boja naglaska: gost = belo, vežbač = zeleno, trener = plavo (html.theme-*).
+   --ink = boja teksta (svetla), --dark = tamne trake (zaglavlje, footer, oznake).
+   Telefoni u uputstvu ostaju svetli (kao prava aplikacija).
+   ═════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #121417;
+  --surface: #1b1f25;
+  --surface-2: #232830;
+  --ink: #eef0ea;
+  --muted: #9aa1aa;
+  --line: rgba(255, 255, 255, 0.1);
+  --edge: rgba(255, 255, 255, 0.45);
+  --dark: #0d0f12;
+  --danger: #ff6b5e;
+  --ok: #4ade80;
+  --warn: #f5b94a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+html.theme-guest { --accent: #f2f2ec; --accent-strong: #ffffff; --accent-rgb: 242, 242, 236; --on-accent: #14161a; }
+html.theme-guest .lang-switch button.on { background: var(--accent); color: var(--on-accent); }
+body {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--bg);
+  background-attachment: fixed;
+}
+/* telefoni u uputstvu: stara svetla paleta */
+.guide-phone { --bg: #f4f4ef; --surface: #ffffff; --ink: #14161a; --muted: #6b6f76; --line: #e3e3dc; --dark: #14161a; color-scheme: light; }
+
+/* dugmad, polja, kartice */
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn-outline { background: transparent; }
+.btn-outline:hover:not(:disabled) { background: rgba(255, 107, 94, 0.12); }
+.input, select.input, textarea.input, .gym-browse-search .input { background: #15181d; color: var(--ink); border-color: var(--line); }
+.input::placeholder { color: rgba(238, 240, 234, 0.4); }
+.alert-error { background: rgba(255, 107, 94, 0.12); color: #ff9a90; }
+.alert-ok { background: rgba(74, 222, 128, 0.12); color: #86efac; }
+.alert-warn { background: rgba(245, 185, 74, 0.12); color: #f7c96d; }
+.pill-muted, .chip, .field-opt { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.pill-warn { background: rgba(245, 185, 74, 0.15); color: #f7c96d; }
+.tabs { background: var(--surface); border: 1px solid var(--line); }
+.tab { color: var(--muted); }
+.tab.active { background: var(--accent); color: var(--on-accent); }
+.map-notice, .trainer-card, .day-tab, .slot-own, .modal, .stat, .week-day, .search-box, .gym-card, .trainer-tile,
+.gym-search-results, .lightbox-inner, .tsc, .price-option, .chat-bubble, .gym-star, .push-card.is-on, .my-trainers a,
+.user-menu-list, .bell-list, .gym-slide { background: var(--surface); color: var(--ink); }
+.role-option.active, .gym-check.active, .my-gyms li, .price-option.active, .gym-choice-opt.on, .add-trainer-on,
+.bell-item.is-new { background: rgba(var(--accent-rgb), 0.1); }
+.user-menu-item:hover, .bell-item:hover, .client-acc-btn:hover, .user-menu-head:hover, .pay-row:hover,
+.lightbox-close:hover, .gym-search-results button:hover:not(:disabled), .gym-row:hover { background: rgba(255, 255, 255, 0.06); }
+.user-menu-logout:hover { background: rgba(255, 107, 94, 0.12); }
+.pay-row.sel { background: rgba(var(--accent-rgb), 0.12); }
+.slot-booked { background: rgba(255, 255, 255, 0.05); }
+.sheet-handle span { background: rgba(255, 255, 255, 0.25); }
+.lightbox-body { background: #15181d; }
+.admin-gym-img, .gym-gallery-item { background: var(--surface-2); }
+.optional-note { background: rgba(255, 255, 255, 0.04); }
+.requests-card, .slot-row.is-pending { background: rgba(245, 185, 74, 0.1); }
+.pay-paid.pay-badge { background: rgba(74, 222, 128, 0.14); color: #86efac; }
+.pay-unpaid.pay-badge, .pay-owes { background: rgba(255, 107, 94, 0.14); color: #ff9a90; }
+.gym-card-line, .about-text, .admin-bio, .gym-hover-line { color: var(--muted); }
+.push-card.is-on > svg, .bell-push-on, .user-menu-head-text small, .gym-hover-cta, .gym-slide-cta { color: var(--accent); }
+.appbar button:disabled { color: rgba(255, 255, 255, 0.3); }
+.star { color: rgba(255, 255, 255, 0.2); }
+.price-option:hover { border-color: var(--edge); }
+
+/* prijava, registracija i nova lozinka: uvek neutralno (belo), bez boje uloge */
+.auth-neutral { --accent: #f2f2ec; --accent-strong: #ffffff; --accent-rgb: 242, 242, 236; --on-accent: #14161a; }
