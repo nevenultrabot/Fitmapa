@@ -14,6 +14,7 @@ import {
   FiHelpCircle,
 } from 'react-icons/fi';
 import Avatar from './Avatar';
+import LangSwitch from './LangSwitch';
 import { getSupabase } from '@/lib/supabase';
 import { useT } from '@/lib/i18n';
 
@@ -136,6 +137,10 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
             {badge > 0 && <span className="tab-badge">{badge}</span>}
           </Link>
         ))}
+        {/* samo u aplikaciji (tamo nema ☰ menija sa jezikom) */}
+        <div className="user-menu-lang">
+          <LangSwitch userId={user.id} />
+        </div>
         <button type="button" className="user-menu-item user-menu-logout" role="menuitem" onClick={onLogout}>
           <FiLogOut aria-hidden="true" />
           <span>{L('Odjava', 'Sign out')}</span>

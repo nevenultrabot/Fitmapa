@@ -3514,9 +3514,24 @@ body {
 .pay-unpaid.pay-badge, .pay-owes { background: rgba(255, 107, 94, 0.14); color: #ff9a90; }
 .gym-card-line, .about-text, .admin-bio, .gym-hover-line { color: var(--muted); }
 .push-card.is-on > svg, .bell-push-on, .user-menu-head-text small, .gym-hover-cta, .gym-slide-cta { color: var(--accent); }
-/* donja traka Nazad / Napred / Osveži u aplikaciji: tamna, da se strelice vide */
-.appbar { background: rgba(13, 15, 18, 0.92); border-top-color: rgba(255, 255, 255, 0.08); }
-.appbar button { color: var(--ink); }
+/* aplikacija (sa početnog ekrana): donja traka Treneri / Mapa / Teretane / Termini umesto ☰ menija */
+html.is-app { --appbar: calc(58px + env(safe-area-inset-bottom, 0px)); }
+.appbar { background: rgba(13, 15, 18, 0.94); border-top-color: rgba(255, 255, 255, 0.08); align-items: stretch; }
+.appbar-tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 58px; color: var(--muted); text-decoration: none; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent; transition: color 0.15s ease;
+}
+.appbar-tab svg { font-size: 1.4rem; }
+.appbar-tab.on { color: var(--accent); }
+.appbar-tab:active { opacity: 0.6; }
+html.is-app .nav-toggle, html.is-app .header .nav, html.is-app .hdr-cal { display: none !important; }
+html.is-app .header .logo { margin-right: auto; }
+.hdr-app-guest { display: none; }
+html.is-app .hdr-app-guest { display: flex; align-items: center; gap: 10px; }
+html.is-app .hdr-app-guest .lang-switch { margin: 0; }
+.user-menu-lang { display: none; }
+html.is-app .user-menu-lang { display: flex; padding: 8px 12px 4px; border-top: 1px solid var(--line); margin-top: 4px; }
 .appbar button:disabled { color: rgba(255, 255, 255, 0.3); }
 .star { color: rgba(255, 255, 255, 0.2); }
 .price-option:hover { border-color: var(--edge); }

@@ -126,6 +126,15 @@ export default function Header() {
           <FiCalendar aria-hidden="true" />
         </Link>
       )}
+      {/* aplikacija (sa početnog ekrana): nema ☰ menija, pa gost ovde bira jezik i prijavljuje se */}
+      {!loading && !user && (
+        <div className="hdr-app-guest">
+          <LangSwitch />
+          <Link href="/prijava" className="btn btn-small btn-accent">
+            {L('Prijava', 'Sign in')}
+          </Link>
+        </div>
+      )}
       {!loading && user && profile && <NotificationsBell userId={user.id} role={profile.role} />}
       {!loading && user && (
         <UserMenu user={user} profile={profile} onLogout={logout} onNavigate={() => setOpen(false)} />

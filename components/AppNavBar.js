@@ -1,19 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { FiChevronLeft, FiChevronRight, FiRotateCw } from 'react-icons/fi';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { FiUsers, FiMap, FiCalendar } from 'react-icons/fi';
 import { useT } from '@/lib/i18n';
+import { useSession } from '@/lib/useSession';
 
-// Donja traka Nazad / Napred / Osveži — samo kad je FitMapa otvorena kao aplikacija
-// (sa ikonice na početnom ekranu). Tada telefon ne prikazuje traku pregledača,
-// a iPhone šalje push obaveštenja samo u tom režimu, pa traku pravimo sami.
+// teg (bučica) za Teretane — u Feather ikonama ga nema
+function GymIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+    </svg>
+  );
+}
+
+// Donja traka sa karticama Treneri / Mapa / Teretane / Termini — samo kad je FitMapa otvorena
+// kao aplikacija (sa ikonice na početnom ekranu). Tada umesto ☰ menija gore koristi se ova traka,
+// a gore desno ostaje avatar (Moj profil, Odjava). Nazad radi pokretom prsta od leve ivice.
 export default function AppNavBar() {
-  const router = useRouter();
-  const L = useT();
-  const pathname = usePathname() || '/';
   const [standalone, setStandalone] = useState(false);
-  const [can, setCan] = useState({ back: false, forward: false });
 
   useEffect(() => {
     const mq = window.matchMedia?.('(display-mode: standalone)');
@@ -24,41 +31,43 @@ export default function AppNavBar() {
   }, []);
 
   useEffect(() => {
-    if (!standalone) return;
-    // Navigation API (noviji iOS/Android) tačno zna da li ima nazad/napred; inače procena
-    const nav = window.navigation;
-    const update = () =>
-      setCan(
-        nav && typeof nav.canGoBack === 'boolean'
-          ? { back: nav.canGoBack, forward: nav.canGoForward }
-          : { back: window.history.length > 1, forward: true }
-      );
-    update();
-    nav?.addEventListener?.('currententrychange', update);
-    return () => nav?.removeEventListener?.('currententrychange', update);
-  }, [standalone, pathname]);
-
-  useEffect(() => {
     document.documentElement.classList.toggle('is-app', standalone);
   }, [standalone]);
 
-  if (!standalone) return null;
+  return standalone ? <AppTabs /> : null;
+}
 
-  // ako nema kuda nazad (npr. aplikacija otvorena klikom na obaveštenje), Nazad vodi na početnu
-  const backToHome = !can.back && pathname !== '/';
-  const back = () => (can.back ? router.back() : router.push('/'));
+// kartice (sesija se učitava samo u aplikaciji)
+function AppTabs() {
+  const L = useT();
+  const pathname = usePathname() || '/';
+  const { loading, user, profile } = useSession();
+  const [search, setSearch] = useState('');
+
+  // ?pogled=raspored (Moji termini na početnoj) — čita se posle promene stranice
+  useEffect(() => {
+    setSearch(window.location.search || '');
+  }, [pathname]);
+
+  const isTrainer = profile?.role === 'trainer';
+  const terminiHref = loading ? '/' : !user ? '/prijava' : isTrainer ? '/panel' : '/?pogled=raspored';
+  const terminiOn = isTrainer ? pathname.startsWith('/panel') : pathname === '/' && search.includes('pogled=raspored');
+
+  const tabs = [
+    { href: '/treneri', label: L('Treneri', 'Trainers'), Icon: FiUsers, on: pathname.startsWith('/trener') },
+    { href: '/mapa', label: L('Mapa', 'Map'), Icon: FiMap, on: pathname.startsWith('/mapa') },
+    { href: '/teretane', label: L('Teretane', 'Gyms'), Icon: GymIcon, on: pathname.startsWith('/teretane') },
+    { href: terminiHref, label: L('Termini', 'Sessions'), Icon: FiCalendar, on: terminiOn },
+  ];
 
   return (
-    <nav className="appbar" aria-label={L('Kretanje kroz aplikaciju', 'App navigation')}>
-      <button type="button" onClick={back} disabled={!can.back && !backToHome} aria-label={L('Nazad', 'Back')}>
-        <FiChevronLeft aria-hidden="true" />
-      </button>
-      <button type="button" onClick={() => router.forward()} disabled={!can.forward} aria-label={L('Napred', 'Forward')}>
-        <FiChevronRight aria-hidden="true" />
-      </button>
-      <button type="button" onClick={() => window.location.reload()} aria-label={L('Osveži stranicu', 'Reload page')}>
-        <FiRotateCw aria-hidden="true" />
-      </button>
+    <nav className="appbar" aria-label={L('Glavni meni aplikacije', 'App navigation')}>
+      {tabs.map(({ href, label, Icon, on }) => (
+        <Link key={label} href={href} className={`appbar-tab${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
+          <Icon aria-hidden="true" />
+          <span>{label}</span>
+        </Link>
+      ))}
     </nav>
   );
 }
