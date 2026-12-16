@@ -3514,6 +3514,9 @@ body {
 .pay-unpaid.pay-badge, .pay-owes { background: rgba(255, 107, 94, 0.14); color: #ff9a90; }
 .gym-card-line, .about-text, .admin-bio, .gym-hover-line { color: var(--muted); }
 .push-card.is-on > svg, .bell-push-on, .user-menu-head-text small, .gym-hover-cta, .gym-slide-cta { color: var(--accent); }
+/* donja traka Nazad / Napred / Osveži u aplikaciji: tamna, da se strelice vide */
+.appbar { background: rgba(13, 15, 18, 0.92); border-top-color: rgba(255, 255, 255, 0.08); }
+.appbar button { color: var(--ink); }
 .appbar button:disabled { color: rgba(255, 255, 255, 0.3); }
 .star { color: rgba(255, 255, 255, 0.2); }
 .price-option:hover { border-color: var(--edge); }
