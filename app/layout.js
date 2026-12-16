@@ -4,7 +4,6 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import AppNavBar from '@/components/AppNavBar';
-import ChatLauncher from '@/components/ChatLauncher';
 import Cursor from '@/components/Cursor';
 import { LanguageProvider } from '@/lib/i18n';
 
@@ -42,7 +41,6 @@ export default function RootLayout({ children }) {
           <main className="main">{children}</main>
           <Footer />
           <AppNavBar />
-          <ChatLauncher />
           <Cursor />
         </LanguageProvider>
       </body>

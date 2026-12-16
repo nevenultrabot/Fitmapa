@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { FiCalendar, FiMenu, FiX } from 'react-icons/fi';
+import { FiCalendar, FiMenu, FiMessageCircle, FiX } from 'react-icons/fi';
 import Logo from './Logo';
 import UserMenu from './UserMenu';
 import NotificationsBell from './NotificationsBell';
 import LangSwitch from './LangSwitch';
 import { LANG_KEY, useLang, useT } from '@/lib/i18n';
 import { useSession } from '@/lib/useSession';
+import { useUnreadMessages } from '@/lib/chat';
 import { getSupabase } from '@/lib/supabase';
 
 export default function Header() {
@@ -17,6 +18,7 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  const unreadMsgs = useUnreadMessages(user?.id);
   const L = useT();
   const { lang, setLang } = useLang();
 
@@ -134,6 +136,19 @@ export default function Header() {
             {L('Prijava', 'Sign in')}
           </Link>
         </div>
+      )}
+      {/* Poruke (chat) sa brojem nepročitanih — u aplikaciji su u donjoj traci */}
+      {!loading && user && (
+        <Link
+          href="/poruke"
+          className={`bell-btn hdr-msg${pathname.startsWith('/poruke') ? ' active' : ''}`}
+          aria-label={unreadMsgs > 0 ? L(`Poruke (${unreadMsgs} nepročitanih)`, `Messages (${unreadMsgs} unread)`) : L('Poruke', 'Messages')}
+          title={L('Poruke', 'Messages')}
+          onClick={() => setOpen(false)}
+        >
+          <FiMessageCircle aria-hidden="true" />
+          {unreadMsgs > 0 && <span className="bell-count">{unreadMsgs > 99 ? '99+' : unreadMsgs}</span>}
+        </Link>
       )}
       {!loading && user && profile && <NotificationsBell userId={user.id} role={profile.role} />}
       {!loading && user && (
