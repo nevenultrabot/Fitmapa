@@ -2274,9 +2274,12 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .hgym-plate::after { right: 0; border-radius: 0 30px 30px 0; background: linear-gradient(-90deg, #1a1d23, transparent); }
 .hgym-row { position: relative; z-index: 1; display: flex; overflow-x: clip; overflow-y: visible; }
 .hgym-row:has(.hgym-card:hover), .hgym-row:focus-within { z-index: 3; }
-.hgym-track { display: flex; gap: 14px; padding: 0 7px; width: max-content; animation: hgym-slide calc(var(--n) * 4.5s) linear infinite; }
-.hgym-row.rev .hgym-track { animation-direction: reverse; }
-.hgym-row:hover .hgym-track, .hgym-row:focus-within .hgym-track { animation-play-state: paused; }
+.hgym-track { display: flex; gap: 14px; padding: 0 7px; width: max-content; will-change: transform; }
+/* vuče se mišem ili prstom (HomeGyms.js); uspravni skrol strane ostaje */
+.hgym-row { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.hgym-row.dragging { cursor: grabbing; }
+.hgym-row.dragging .hgym-card { pointer-events: none; }
+.hgym-card img { -webkit-user-drag: none; user-select: none; }
 @keyframes hgym-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 .hgym-card {
@@ -2338,8 +2341,6 @@ html.is-app .footer-bottom { padding-bottom: 96px; }
 .hgym-walker.walking .hgym-leg-b, .hgym-walker.walking .hgym-arm-a { animation: hgym-swing 0.5s ease-in-out infinite alternate-reverse; }
 @keyframes hgym-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 /* zastane i uhvati se za glavu: blago klima glavom */
-.hgym-walker.thinking .hgym-svg { transform-origin: 50% 100%; animation: hgym-ponder 0.7s ease-in-out infinite alternate; }
-@keyframes hgym-ponder { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 
 @media (max-width: 899px) {
   .hgym { padding: 54px 0 64px; }

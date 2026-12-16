@@ -5,7 +5,7 @@ import { tr, useT } from '@/lib/i18n';
 
 export const NOVI_SAD = { lng: 19.8335, lat: 45.2551 };
 // Besplatne mape bez API ključa (OpenStreetMap podaci)
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/dark'; // tamna mapa (kao ceo sajt)
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 /**
  * Mapa sa pinovima teretana.

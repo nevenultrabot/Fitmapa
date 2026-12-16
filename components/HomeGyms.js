@@ -180,40 +180,7 @@ export default function HomeGyms() {
                 ))}
               </div>
             ) : (
-              rows.map((row, r) => (
-                <div key={r} className={`hgym-row${r % 2 ? ' rev' : ''}`} style={{ '--n': row.length }}>
-                  <div className="hgym-track">
-                    {/* dva ista niza jedan za drugim → beskonačno klizanje */}
-                    {[0, 1].map((copy) =>
-                      row.map((g, i) => (
-                        <Link
-                          key={`${copy}-${i}-${g.id}`}
-                          href={`/teretane/${g.id}`}
-                          className="hgym-card"
-                          tabIndex={copy ? -1 : 0}
-                          aria-hidden={copy ? true : undefined}
-                        >
-                          <GymCover gym={g.image_url || !g.photos?.[0] ? g : { ...g, image_url: g.photos[0] }} />
-                          <span className="hgym-card-info">
-                            <strong>{g.name}</strong>
-                            {g.address && (
-                              <em>
-                                <FiMapPin aria-hidden="true" /> {g.address}
-                              </em>
-                            )}
-                            <span className="hgym-card-go">
-                              {g.trainerCount === 1 ? L('1 trener', '1 trainer') : L(`${g.trainerCount} trenera`, `${g.trainerCount} trainers`)}
-                              <b>
-                                {L('Pogledaj', 'View')} <FiArrowRight aria-hidden="true" />
-                              </b>
-                            </span>
-                          </span>
-                        </Link>
-                      ))
-                    )}
-                  </div>
-                </div>
-              ))
+              rows.map((row, r) => <GymRow key={r} row={row} rev={r % 2 === 1} />)
             )}
           </div>
         </div>
@@ -228,44 +195,173 @@ export default function HomeGyms() {
   );
 }
 
-/* Šeta po ploči levo-desno, zastane i uhvati se za glavu (razmišlja koju teretanu) */
+/* Red teretana: klizi sam; mišem ili prstom se vuče levo-desno (sa zaletom posle puštanja),
+   pa se teretane brže pretražuju. Pređeš mišem → red stane. Povučeno ≠ klik (ne otvara teretanu). */
+function GymRow({ row, rev }) {
+  const L = useT();
+  const rowRef = useRef(null);
+  const trackRef = useRef(null);
+  const st = useRef({ x: 0, v: 0, drag: false, hover: false, lastX: 0, lastT: 0, moved: 0, id: null });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const speed = (rev ? 1 : -1) * 34; // px/s
+    let raf = 0;
+    let last = performance.now();
+    const tick = (t) => {
+      const s = st.current;
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      if (!s.drag) {
+        if (Math.abs(s.v) > 8) {
+          s.x += s.v * dt; // zalet posle puštanja
+          s.v *= Math.pow(0.03, dt);
+        } else if (!s.hover && !still) {
+          s.x += speed * dt;
+        }
+      }
+      const half = track.scrollWidth / 2 || 1;
+      s.x = ((s.x % half) + half) % half - half; // beskonačno: [-pola, 0)
+      track.style.transform = `translate3d(${s.x}px,0,0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [rev, row]);
+
+  const down = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const s = st.current;
+    s.drag = true;
+    s.v = 0;
+    s.moved = 0;
+    s.lastX = e.clientX;
+    s.lastT = performance.now();
+    s.id = e.pointerId;
+  };
+  const move = (e) => {
+    const s = st.current;
+    if (!s.drag || e.pointerId !== s.id) return;
+    const now = performance.now();
+    const dx = e.clientX - s.lastX;
+    s.x += dx;
+    s.moved += Math.abs(dx);
+    s.v = 0.8 * (dx / Math.max(0.008, (now - s.lastT) / 1000)) + 0.2 * s.v;
+    s.lastX = e.clientX;
+    s.lastT = now;
+    if (s.moved > 6 && !rowRef.current.hasPointerCapture?.(e.pointerId)) {
+      rowRef.current.setPointerCapture?.(e.pointerId);
+      rowRef.current.classList.add('dragging');
+    }
+  };
+  const up = (e) => {
+    const s = st.current;
+    if (!s.drag) return;
+    s.drag = false;
+    if (performance.now() - s.lastT > 90) s.v = 0; // zastao pre puštanja → bez zaleta
+    rowRef.current.classList.remove('dragging');
+    rowRef.current.releasePointerCapture?.(e.pointerId);
+  };
+
+  return (
+    <div
+      ref={rowRef}
+      className={`hgym-row${rev ? ' rev' : ''}`}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && (st.current.hover = true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && (st.current.hover = false)}
+      onClickCapture={(e) => {
+        if (st.current.moved > 6) {
+          e.preventDefault(); // vučeno, ne klik
+          e.stopPropagation();
+        }
+      }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      <div className="hgym-track" ref={trackRef}>
+        {/* dva ista niza jedan za drugim → beskonačno klizanje */}
+        {[0, 1].map((copy) =>
+          row.map((g, i) => (
+            <Link
+              key={`${copy}-${i}-${g.id}`}
+              href={`/teretane/${g.id}`}
+              className="hgym-card"
+              draggable={false}
+              tabIndex={copy ? -1 : 0}
+              aria-hidden={copy ? true : undefined}
+            >
+              <GymCover gym={g.image_url || !g.photos?.[0] ? g : { ...g, image_url: g.photos[0] }} />
+              <span className="hgym-card-info">
+                <strong>{g.name}</strong>
+                {g.address && (
+                  <em>
+                    <FiMapPin aria-hidden="true" /> {g.address}
+                  </em>
+                )}
+                <span className="hgym-card-go">
+                  {g.trainerCount === 1 ? L('1 trener', '1 trainer') : L(`${g.trainerCount} trenera`, `${g.trainerCount} trainers`)}
+                  <b>
+                    {L('Pogledaj', 'View')} <FiArrowRight aria-hidden="true" />
+                  </b>
+                </span>
+              </span>
+            </Link>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* Na ploči: šeta levo-desno, a između šetnji vežba — skokovi, 3 čučnja, 3 skleka (naizmenično) */
+const REP_MS = 420;
+const EXERCISES = [
+  ['crouch', 'air', 'stand', 'crouch', 'air', 'stand'], // 2 skoka
+  ['stand', 'squat', 'stand', 'squat', 'stand', 'squat', 'stand'], // 3 čučnja
+  ['crouch', 'plankUp', 'plankDown', 'plankUp', 'plankDown', 'plankUp', 'plankDown', 'plankUp', 'crouch', 'stand'], // 3 skleka
+];
 function Walker({ top }) {
-  const [st, setSt] = useState({ x: 0, dir: 1, walk: false, think: false, ms: 0 });
+  const [st, setSt] = useState({ x: 0, dir: 1, walk: false, pose: 'stand', ms: 0 });
   useEffect(() => {
     const phone = window.innerWidth < 900;
     const far = phone ? 110 : 340;
-    const plan = [
+    const walks = [
       { x: far * 0.9, ms: phone ? 1900 : 2800 },
-      { think: true, ms: 1600 },
       { x: -far * 0.75, ms: phone ? 2700 : 4000 },
-      { think: true, ms: 1600 },
       { x: far * 0.3, ms: phone ? 1500 : 2300 },
-      { think: true, ms: 1400 },
     ];
     let i = 0;
     let cur = 0;
-    let t = 0;
+    const timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const step = () => {
-      const s = plan[i % plan.length];
+      const w = walks[i % walks.length];
+      const ex = EXERCISES[i % EXERCISES.length];
       i++;
-      if (s.think) setSt((o) => ({ ...o, walk: false, think: true, ms: 0 }));
-      else {
-        const dir = s.x > cur ? 1 : -1;
-        cur = s.x;
-        setSt({ x: s.x, dir, walk: true, think: false, ms: s.ms });
-      }
-      t = setTimeout(step, s.ms);
+      const dir = w.x > cur ? 1 : -1;
+      cur = w.x;
+      setSt({ x: w.x, dir, walk: true, pose: 'stand', ms: w.ms });
+      // posle šetnje: vežba (poza po poza), pa sledeća šetnja
+      later(() => {
+        ex.forEach((pose, k) => later(() => setSt((o) => ({ ...o, walk: false, pose, ms: 0 })), k * REP_MS));
+        later(step, ex.length * REP_MS + 300);
+      }, w.ms);
     };
-    t = setTimeout(step, 500); // prvo se pribere posle doskoka
-    return () => clearTimeout(t);
+    later(step, 500); // prvo se pribere posle doskoka
+    return () => timers.forEach(clearTimeout);
   }, []);
   return (
     <span
-      className={`hgym-walker${st.walk ? ' walking' : ''}${st.think ? ' thinking' : ''}`}
+      className={`hgym-walker${st.walk ? ' walking' : ''}`}
       style={{ top, transform: `translateX(${st.x}px)`, transitionDuration: `${st.ms}ms` }}
     >
       <span className="hgym-face" style={{ transform: `scaleX(${st.dir})` }}>
-        <StickWalk thinking={st.think} />
+        {st.walk ? <StickWalk /> : <StickPose pose={st.pose} />}
       </span>
     </span>
   );
@@ -300,25 +396,37 @@ function StickJump() {
   );
 }
 
-// hoda (noge i ruke se njišu) ili stoji i razmišlja (ruka na bradi)
-function StickWalk({ thinking }) {
+// hoda (noge i ruke se njišu)
+function StickWalk() {
   return (
     <svg viewBox="0 0 60 96" className="hgym-svg" aria-hidden="true">
       <circle cx="30" cy="24" r="7" {...S} />
       <path d="M30 31v32" {...S} />
-      {thinking ? (
-        <g className="hgym-head-hold">
-          <path d="M30 40l-12-6-4-12" {...S} />
-          <path d="M30 40l12-6 4-12" {...S} />
-        </g>
-      ) : (
-        <>
-          <path className="hgym-arm-a" d="M30 40l-10 14" {...S} />
-          <path className="hgym-arm-b" d="M30 40l10 14" {...S} />
-        </>
-      )}
+      <path className="hgym-arm-a" d="M30 40l-10 14" {...S} />
+      <path className="hgym-arm-b" d="M30 40l10 14" {...S} />
       <path className="hgym-leg-a" d="M30 63l-8 28" {...S} />
       <path className="hgym-leg-b" d="M30 63l8 28" {...S} />
+    </svg>
+  );
+}
+
+// poze za vežbe (stopala na dnu crteža, y=91)
+const POSES = {
+  stand: { head: [30, 24], d: ['M30 31v32', 'M30 40l-10 14M30 40l10 14', 'M30 63l-8 28M30 63l8 28'] },
+  crouch: { head: [30, 36], d: ['M30 43l0 22', 'M30 51l-14 6M30 51l14 6', 'M30 65l-9 12 3 14M30 65l9 12-3 14'] },
+  air: { head: [30, 6], d: ['M30 13v32', 'M30 22l-12-14M30 22l12-14', 'M30 45l-6 26M30 45l6 26'] },
+  squat: { head: [30, 44], d: ['M30 51l-2 20', 'M29 57l20 0M29 59l20 2', 'M28 71l-11 3 7 17M28 71l13 3-5 17'] },
+  plankUp: { head: [9, 64], d: ['M15 70L54 88', 'M16 71L16 91', 'M54 88l3 3'] },
+  plankDown: { head: [9, 77], d: ['M15 83L54 89', 'M17 84l9-6-9 13', 'M54 89l3 2'] },
+};
+function StickPose({ pose }) {
+  const p = POSES[pose] || POSES.stand;
+  return (
+    <svg viewBox="0 0 60 96" className="hgym-svg" aria-hidden="true">
+      <circle cx={p.head[0]} cy={p.head[1]} r="7" {...S} />
+      {p.d.map((d, k) => (
+        <path key={k} d={d} {...S} />
+      ))}
     </svg>
   );
 }
