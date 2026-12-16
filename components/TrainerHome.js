@@ -238,7 +238,7 @@ export default function TrainerHome({ user, profile }) {
             )}
             <nav className="ch-actions" aria-label={L('Brze akcije', 'Quick actions')}>
               <Link href="/panel?tab=add" className="ch-btn ch-btn-main">
-                <FiPlus aria-hidden="true" /> {L('Dodaj termine', 'Add slots')}
+                <FiPlus aria-hidden="true" /> {L('Podesi termine', 'Set up slots')}
               </Link>
               <button type="button" className="ch-btn" onClick={() => focus('raspored')}>
                 <FiCalendar aria-hidden="true" /> {L('Moji termini', 'My sessions')}

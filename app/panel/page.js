@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { getSupabase } from '@/lib/supabase';
+import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { useWeek } from '@/lib/useWeek';
 import Schedule from '@/components/panel/Schedule';
@@ -15,7 +15,7 @@ import { useT } from '@/lib/i18n';
 
 const TABS = [
   { id: 'schedule', label: ['Raspored', 'Schedule'] },
-  { id: 'add', label: ['Dodaj termine', 'Add slots'] },
+  { id: 'add', label: ['Pravljenje termina', 'Slot setup'] },
   { id: 'clients', label: ['Vežbači', 'Clients'] },
   { id: 'profile', label: ['Profil', 'Profile'] },
 ];
@@ -50,6 +50,26 @@ function TrainerPanel() {
   const [trainer, setTrainer] = useState(null);
   const [myGyms, setMyGyms] = useState([]);
   const [requestCount, setRequestCount] = useState(0);
+  const [modeBusy, setModeBusy] = useState(false);
+  const [modeMsg, setModeMsg] = useState(null);
+
+  // automatski (aplikacija pravi sve termine do 22h, trener blokira) ili ručno (trener pravi sam)
+  const changeMode = useCallback(
+    async (mode) => {
+      setModeBusy(true);
+      setModeMsg(null);
+      const { data, error } = await getSupabase().rpc('set_slot_mode', { p_mode: mode });
+      setModeBusy(false);
+      if (error) setModeMsg({ type: 'error', text: errorMessage(error) });
+      else {
+        setTrainer((t) => (t ? { ...t, slot_mode: mode } : t));
+        if (mode === 'auto')
+          setModeMsg({ type: 'ok', text: data > 0 ? L(`Napravljeno ${data} novih termina.`, `${data} new slots created.`) : L('Automatski termini su uključeni.', 'Automatic slots are on.') });
+        else setModeMsg({ type: 'ok', text: L('Ručni režim: termine praviš sam ispod.', 'Manual mode: create your slots below.') });
+      }
+    },
+    [L]
+  );
 
   const loadTrainer = useCallback(async () => {
     if (!user) return;
@@ -161,6 +181,7 @@ function TrainerPanel() {
           week={week}
           weekOffset={weekOffset}
           onWeekChange={setWeekOffset}
+          mode={trainer.slot_mode || 'auto'}
           onAddClick={(iso) => {
             setPresetDay(iso || null);
             setTab('add');
@@ -177,6 +198,10 @@ function TrainerPanel() {
           presetDay={presetDay}
           onDone={() => setTab('schedule')}
           onNeedGym={() => setTab('profile')}
+          mode={trainer.slot_mode || 'auto'}
+          onMode={changeMode}
+          modeBusy={modeBusy}
+          modeMsg={modeMsg}
         />
       )}
       {tab === 'clients' && <Clients userId={user.id} onCountChange={setRequestCount} />}

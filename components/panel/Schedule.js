@@ -6,7 +6,7 @@ import { formatDateTime, formatTime, dayKey, whatsappLink, viberLink } from '@/l
 import { useT } from '@/lib/i18n';
 import WeekNav, { useWeekTitle } from '@/components/WeekNav';
 
-export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, onAddClick }) {
+export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, onAddClick, mode = 'auto' }) {
   const L = useT();
   const weekTitle = useWeekTitle();
   const [slots, setSlots] = useState(null);
@@ -97,10 +97,15 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
           )}
         </div>
         <p className="small">
-          {L(
-            'U nedelju u 22h počinje nova nedelja. Ako tada nemaš nijedan termin, automatski dobijaš raspored: svaki dan 8–20h, termini od 75 min, u primarnoj teretani. Obriši ili blokiraj dane i sate kad ne radiš. Termine možeš da napraviš i do mesec dana unapred (npr. za paket od 10 treninga) — za te nedelje se automatski raspored ne pravi.',
-            'A new week starts on Sunday at 22:00. If you have no slots then, you automatically get a schedule: every day 8–20h, 75-minute slots, at your primary gym. Delete or block the days and hours you don’t work. You can also create slots up to a month ahead (e.g. for a 10-session package) — no automatic schedule is made for those weeks.'
-          )}
+          {mode === 'auto'
+            ? L(
+                'Automatski termini: aplikacija sama pravi sve termine svaki dan od 07 do 22h, mesec dana unapred. Blokiraj termine ili cele dane kad ne radiš — blokirani se ne vraćaju. Ručni režim uključuješ u kartici „Pravljenje termina”.',
+                'Automatic slots: the app creates every slot each day from 07:00 to 22:00, a month ahead. Block slots or whole days when you don’t work — blocked ones stay blocked. Switch to manual in the “Slot setup” tab.'
+              )
+            : L(
+                'Ručni režim: termine praviš sam u kartici „Pravljenje termina”, do mesec dana unapred. Obriši ili blokiraj termine kad ne radiš.',
+                'Manual mode: you create slots yourself in the “Slot setup” tab, up to a month ahead. Delete or block slots when you don’t work.'
+              )}
         </p>
       </div>
 
@@ -142,7 +147,9 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
           <span className="stat-num">{free}</span>
           <span className="small muted">{L('slobodno', 'free')}</span>
         </div>
-        <button className="btn btn-primary" onClick={() => onAddClick()}>+ {L('Dodaj termine', 'Add time slots')}</button>
+        {mode === 'manual' && (
+          <button className="btn btn-primary" onClick={() => onAddClick()}>+ {L('Dodaj termine', 'Add time slots')}</button>
+        )}
       </div>
 
       {slots.length === 0 && (
@@ -185,9 +192,11 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
                       {allBlocked ? L('Otvori ceo dan', 'Open whole day') : L('Ne radim ovaj dan', 'Not working this day')}
                     </button>
                   )}
-                  <button className="btn btn-small btn-ghost" onClick={() => onAddClick(day.iso)}>
-                    + {L('Dodaj', 'Add')}
-                  </button>
+                  {mode === 'manual' && (
+                    <button className="btn btn-small btn-ghost" onClick={() => onAddClick(day.iso)}>
+                      + {L('Dodaj', 'Add')}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -274,7 +283,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
                                 {L('Otvori', 'Open')}
                               </button>
                             )}
-                            {s.status !== 'booked' && (
+                            {s.status !== 'booked' && mode === 'manual' && (
                               <button
                                 className="btn btn-small btn-ghost"
                                 disabled={busyId === s.id}

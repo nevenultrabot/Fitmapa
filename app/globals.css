@@ -3431,3 +3431,17 @@ html.theme-guest[data-brand="trainer"] .hs-hero { --accent: #6ea8ff; --accent-st
   .hb-pop, .hb-hist li { animation: none !important; opacity: 1; }
   .hb-slot.booked { background: var(--hb); }
 }
+
+/* panel → Pravljenje termina: automatski (podrazumevano) / ručno */
+.slot-mode { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.slot-mode .section-title { margin: 0; }
+.slot-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px; border-radius: 16px; background: var(--surface-2, rgba(0, 0, 0, 0.05)); }
+.slot-mode-switch button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 0; border-radius: 12px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.slot-mode-switch button strong { font-size: 0.98rem; }
+.slot-mode-switch button span { font-size: 0.75rem; opacity: 0.65; }
+.slot-mode-switch button.active { background: var(--accent); color: var(--on-accent, #14161a); box-shadow: 0 6px 18px -6px rgba(var(--accent-rgb), 0.8); }
+.slot-mode-switch button:disabled { cursor: wait; }
+.slot-mode .btn { align-self: flex-start; }

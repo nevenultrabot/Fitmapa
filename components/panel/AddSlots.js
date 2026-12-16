@@ -10,7 +10,59 @@ function toMinutes(t) {
   return h * 60 + m;
 }
 
-export default function AddSlots({ gyms, week, weekOffset = 0, onWeekChange, presetDay, onDone, onNeedGym }) {
+export default function AddSlots(props) {
+  const { gyms, mode = 'auto', onMode, modeBusy, modeMsg, onDone } = props;
+  const L = useT();
+  if (gyms.length === 0) return <ManualSlots {...props} />;
+  return (
+    <>
+      {/* način pravljenja termina: automatski (podrazumevano) ili ručno */}
+      <div className="card slot-mode">
+        <h2 className="section-title">{L('Kako se prave termini?', 'How are slots created?')}</h2>
+        <div className="slot-mode-switch" role="radiogroup" aria-label={L('Način pravljenja termina', 'Slot mode')}>
+          {[
+            ['auto', L('Automatski', 'Automatic'), L('preporučeno', 'recommended')],
+            ['manual', L('Ručno', 'Manual'), L('praviš sam', 'you create them')],
+          ].map(([id, label, sub]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={mode === id}
+              className={mode === id ? 'active' : ''}
+              disabled={modeBusy}
+              onClick={() => mode !== id && onMode?.(id)}
+            >
+              <strong>{label}</strong>
+              <span>{sub}</span>
+            </button>
+          ))}
+        </div>
+        {mode === 'auto' ? (
+          <>
+            <p className="small">
+              {L(
+                'Aplikacija sama pravi sve termine: svaki dan od 07 do 22h, po 60 minuta, mesec dana unapred, u tvojoj primarnoj teretani. Ti samo blokiraš termine ili cele dane kad ne radiš — u Rasporedu.',
+                'The app creates all slots for you: every day from 07:00 to 22:00, 60 minutes each, a month ahead, at your primary gym. You just block slots or whole days when you don’t work — in Schedule.'
+              )}
+            </p>
+            <button type="button" className="btn btn-primary" onClick={onDone}>
+              {L('Idi na raspored i blokiraj', 'Go to schedule and block')}
+            </button>
+          </>
+        ) : (
+          <p className="small">
+            {L('Ručni režim: aplikacija ne pravi termine — praviš ih sam ispod.', 'Manual mode: the app doesn’t create slots — you create them below.')}
+          </p>
+        )}
+        {modeMsg && <p className={`alert alert-${modeMsg.type}`}>{modeMsg.text}</p>}
+      </div>
+      {mode === 'manual' && <ManualSlots {...props} />}
+    </>
+  );
+}
+
+function ManualSlots({ gyms, week, weekOffset = 0, onWeekChange, presetDay, onDone, onNeedGym }) {
   const L = useT();
   const openDays = (week?.days || []).filter((d) => !d.past).map((d) => d.iso);
   const [gymId, setGymId] = useState(gyms[0]?.id || '');

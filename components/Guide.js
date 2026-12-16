@@ -72,7 +72,7 @@ export const GUIDES = {
       },
       {
         title: ['Postavite raspored', 'Set your schedule'],
-        text: ['Napravite termine za celu nedelju odjednom. Pojedinačne termine ili cele dane možete da blokirate jednim klikom.', 'Create time slots for the whole week at once. Block single slots or entire days with one click.'],
+        text: ['Aplikacija sama napravi sve termine do 22h, mesec dana unapred — vi samo blokirate pojedinačne termine ili cele dane kad ne radite. Ako želite, termine možete da pravite i ručno.', 'The app creates all your slots until 22:00, a month ahead — you just block single slots or whole days when you don’t work. If you prefer, you can create slots manually.'],
         screen: 't-schedule',
       },
       {
