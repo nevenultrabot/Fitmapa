@@ -1,5 +1,6 @@
 // Gymby — slanje push obaveštenja (Supabase Edge Function "push-notify").
 // Treneru: novi trening, zahtev, klijent otkazao. Vežbaču: trener otkazao trening.
+// Obema stranama: nova poruka u chatu (SQL 018, kind = 'message').
 // Tekst je na jeziku primaoca (profiles.language: sr / en).
 //
 // Poziva je baza (okidač na tabeli bookings) sa { event_id }. Funkcija:
@@ -145,6 +146,8 @@ const TEXT = {
     clientCancelledBody: 'Termin je ponovo slobodan.',
     trainerCancelledBody: 'Trener je otkazao termin.',
     booked: (who) => `Novi trening: ${who}`,
+    someone: 'Nova poruka',
+    photo: '📷 Slika',
   },
   en: {
     client: 'Client',
@@ -155,6 +158,8 @@ const TEXT = {
     clientCancelledBody: 'The slot is free again.',
     trainerCancelledBody: 'Your trainer cancelled the session.',
     booked: (who) => `New session: ${who}`,
+    someone: 'New message',
+    photo: '📷 Photo',
   },
 };
 
@@ -172,6 +177,54 @@ export function buildMessage(kind, b, lang = 'sr') {
     return { title: t.cancelled(trainer), body: `${at} · ${place}. ${t.trainerCancelledBody}`, url: '/moji-termini', tag: b.id };
   }
   return { title: t.booked(who), body: `${at} · ${place}`, url: '/panel', tag: b.id };
+}
+
+// nova poruka u chatu → primalac (druga strana razgovora)
+async function sendMessagePush(messageId, rest, privateKey) {
+  const [m] = await rest(
+    `messages?id=eq.${messageId}&select=id,body,image_path,sender_id,conversation_id,sender:profiles!messages_sender_id_fkey(full_name),conv:conversations(trainer_id,client_id)`
+  ).then((r) => r.json());
+  if (!m?.conv) return new Response('no message');
+  const to = m.conv.trainer_id === m.sender_id ? m.conv.client_id : m.conv.trainer_id;
+  const lang = await langOf(rest, to);
+  const t = TEXT[lang] || TEXT.sr;
+  const text = (m.body || '').trim();
+  const message = {
+    title: m.sender?.full_name || t.someone,
+    body: text ? (text.length > 140 ? text.slice(0, 139) + '…' : text) : t.photo,
+    url: `/poruke?c=${m.conversation_id}`,
+    tag: `chat-${m.conversation_id}`,
+  };
+  const sent = await deliver(rest, to, message, privateKey);
+  return new Response(JSON.stringify({ sent }), { headers: { 'Content-Type': 'application/json' } });
+}
+
+function langOf(rest, to) {
+  return rest(`profiles?id=eq.${to}&select=language`)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => (rows?.[0]?.language === 'en' ? 'en' : 'sr'))
+    .catch(() => 'sr');
+}
+
+// pošalje obaveštenje na sve uređaje primaoca; odjavljene uređaje briše
+async function deliver(rest, to, message, privateKey) {
+  const subs = await rest(`push_subscriptions?user_id=eq.${to}&select=id,endpoint,p256dh,auth`).then((r) => r.json());
+  let sent = 0;
+  for (const sub of subs || []) {
+    try {
+      const res = await sendPush(sub, message, privateKey);
+      if (res.status === 404 || res.status === 410) {
+        await rest(`push_subscriptions?id=eq.${sub.id}`, { method: 'DELETE' }); // uređaj se odjavio
+      } else if (res.ok) {
+        sent++;
+      } else {
+        console.log('push odbijen', res.status, await res.text());
+      }
+    } catch (e) {
+      console.log('push greška', String(e));
+    }
+  }
+  return sent;
 }
 
 async function handle(req) {
@@ -192,11 +245,12 @@ async function handle(req) {
   // preuzmi događaj samo jednom
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const claimed = await rest(
-    `push_events?id=eq.${Number(event_id)}&sent_at=is.null&created_at=gte.${since}&select=booking_id,kind`,
+    `push_events?id=eq.${Number(event_id)}&sent_at=is.null&created_at=gte.${since}&select=booking_id,message_id,kind`,
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ sent_at: new Date().toISOString() }) }
   ).then((r) => r.json());
   const ev = Array.isArray(claimed) ? claimed[0] : null;
   if (!ev) return new Response('nothing to send');
+  if (ev.kind === 'message') return sendMessagePush(ev.message_id, rest, privateKey);
 
   const [booking] = await rest(
     `bookings?id=eq.${ev.booking_id}&select=id,trainer_id,client_id,place:gyms(name),slots(starts_at,gyms(name)),client:profiles!bookings_client_id_fkey(full_name),trainer:trainers(profiles!trainers_id_fkey(full_name))`
@@ -237,3 +291,4 @@ async function handle(req) {
 }
 
 if (typeof Deno !== 'undefined') Deno.serve(handle);
+

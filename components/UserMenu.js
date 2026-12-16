@@ -12,9 +12,11 @@ import {
   FiLogOut,
   FiShield,
   FiHelpCircle,
+  FiMessageCircle,
 } from 'react-icons/fi';
 import Avatar from './Avatar';
 import LangSwitch from './LangSwitch';
+import { useUnreadMessages } from '@/lib/chat';
 import { getSupabase } from '@/lib/supabase';
 import { useT } from '@/lib/i18n';
 
@@ -29,6 +31,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
   const pathname = usePathname();
   const router = useRouter();
   const isTrainer = profile?.role === 'trainer';
+  const unreadMsgs = useUnreadMessages(user.id);
   const name = profile?.full_name || user.email;
 
   // slika trenera + broj novih zahteva vežbača
@@ -74,6 +77,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
         { href: '/?pogled=raspored', label: L('Moji termini', 'My sessions'), icon: FiBookmark },
       ];
   // uputstvo sa telefonom (za one koji ne znaju kako se koristi)
+  items.push({ href: '/poruke', label: L('Poruke', 'Messages'), icon: FiMessageCircle, badge: unreadMsgs });
   items.push({ href: '/uputstvo', label: L('Uputstvo', 'Guide'), icon: FiHelpCircle, hint: L('kako se koristi', 'how it works') });
   if (profile?.is_admin) items.push({ href: '/admin', label: L('Administracija', 'Admin'), icon: FiShield, hint: L('odobravanje trenera', 'trainer approvals'), badge: pending });
 
@@ -97,7 +101,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
         aria-label={L('Moj nalog', 'My account')}
       >
         <Avatar url={avatar} name={name} size="sm" />
-        {pending > 0 && <span className="user-menu-dot" aria-hidden="true" />}
+        {(pending > 0 || unreadMsgs > 0) && <span className="user-menu-dot" aria-hidden="true" />}
       </button>
 
       <div className="user-menu-list" role="menu">
