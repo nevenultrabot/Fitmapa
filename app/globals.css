@@ -1,5 +1,4 @@
 :root {
-import { useT } from '@/lib/i18n';
   --bg: #f4f4ef;
   --surface: #ffffff;
   --ink: #14161a;
