@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { FiBell, FiCheck } from 'react-icons/fi';
 import { getSupabase } from '@/lib/supabase';
 import {
-  pushState, enablePush, disablePush, accountHasPush, setAppBadge, clearShownNotifications, PUSH_EVENT,
+  pushState, enablePush, disablePush, accountHasPush, claimPush, setAppBadge, clearShownNotifications, PUSH_EVENT,
 } from '@/lib/push';
 import { formatDayShort, formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -106,9 +106,13 @@ export default function NotificationsBell({ userId, role }) {
       setElsewhere(st !== 'on' && (await accountHasPush().catch(() => false)));
     };
     check();
+    // uključena obaveštenja na ovom uređaju idu nalogu koji je sada prijavljen (ne prethodnom)
+    pushState()
+      .then((st) => st === 'on' && claimPush())
+      .catch(() => {});
     window.addEventListener(PUSH_EVENT, check);
     return () => window.removeEventListener(PUSH_EVENT, check);
-  }, []);
+  }, [userId]);
 
   useEffect(() => setOpen(false), [pathname]);
 
