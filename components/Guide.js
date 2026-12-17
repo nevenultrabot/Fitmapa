@@ -46,7 +46,7 @@ export const GUIDES = {
       },
       {
         title: ['Izaberite trenera', 'Choose a trainer'],
-        text: ['U teretani izaberite trenera sa kojim želite da trenirate. Svaki trener ima svoj profil kao na društvenoj mreži: slike, opis, cenu i iskustvo.', 'At the gym, choose the trainer you want to train with. Every trainer has a profile like on a social network: photos, bio, price and experience.'],
+        text: ['U teretani izaberite trenera sa kojim želite da trenirate. Svaki trener ima svoj profil kao na društvenoj mreži: slike, opis i slobodne termine.', 'At the gym, choose the trainer you want to train with. Every trainer has a profile like on a social network: photos, bio and free slots.'],
         screen: 'trainer',
       },
       {
@@ -67,7 +67,7 @@ export const GUIDES = {
     steps: [
       {
         title: ['Napravite profil', 'Create your profile'],
-        text: ['Dodajte sliku, opis, specijalnosti, cenu i teretane u kojima radite. Kad admin odobri profil, vide vas svi vežbači.', 'Add a photo, bio, specialties, price and the gyms where you work. Once an admin approves your profile, all clients can see you.'],
+        text: ['Dodajte sliku, opis i teretane u kojima radite. Kad admin odobri profil, vide vas svi vežbači.', 'Add a photo, a bio and the gyms where you work. Once an admin approves your profile, all clients can see you.'],
         screen: 't-profile',
       },
       {

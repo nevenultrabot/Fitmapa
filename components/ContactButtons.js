@@ -21,8 +21,8 @@ export default function ContactButtons({ trainer, size = 'md', messageHref = nul
   return (
     <div className={`contact-icons contact-${size}`}>
       {messageHref && (
-        <Link href={messageHref} className="contact-icon ci-msg" aria-label={L('Pošalji poruku', 'Send a message')} title={L('Pošalji poruku', 'Send a message')}>
-          <FiMessageCircle />
+        <Link href={messageHref} className="contact-msg-btn">
+          <FiMessageCircle aria-hidden="true" /> {L('Pošalji poruku', 'Send a message')}
         </Link>
       )}
       {items.map(({ key, label, href, Icon }) => (

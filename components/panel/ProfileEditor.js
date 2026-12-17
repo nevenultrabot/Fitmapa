@@ -15,10 +15,7 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
   const [form, setForm] = useState({
     full_name: profile.full_name || '',
     bio: trainer.bio || '',
-    specialties: (trainer.specialties || []).join(', '),
-    years_experience: trainer.years_experience ?? '',
     certificates: trainer.certificates || '',
-    price_per_session: trainer.price_per_session ?? '',
     price_note: trainer.price_note || '',
     instagram: trainer.instagram || '',
     whatsapp: trainer.whatsapp || '',
@@ -41,12 +38,6 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
     setSaving(true);
     setMessage(null);
     const supabase = getSupabase();
-    const specialties = form.specialties
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 12);
-    const toNum = (v) => (v === '' || v === null ? null : Number(v));
 
     const [p, t] = await Promise.all([
       supabase.from('profiles').update({ full_name: form.full_name.trim() }).eq('id', userId),
@@ -54,10 +45,7 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
         .from('trainers')
         .update({
           bio: form.bio.trim(),
-          specialties,
-          years_experience: toNum(form.years_experience),
           certificates: form.certificates.trim(),
-          price_per_session: toNum(form.price_per_session),
           price_note: form.price_note.trim(),
           instagram: form.instagram.trim() || null,
           whatsapp: form.whatsapp.trim() || null,
@@ -147,13 +135,13 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
           <span>Bio</span>
           <textarea
             className="input"
-            rows={3}
-            maxLength={300}
+            rows={5}
+            maxLength={600}
             value={form.bio}
             onChange={set('bio')}
-            placeholder={L('Kratko, kao na Instagramu. Npr: Treniram ljude 8 godina 💪 Snaga · gubitak kilograma · prvi koraci u teretani', 'Short, like on Instagram. E.g.: Training people for 8 years 💪 Strength · weight loss · first steps in the gym')}
+            placeholder={L('Npr: Treniram ljude 8 godina 💪 Snaga · gubitak kilograma · ishrana. Trening 1.500 RSD, paket 12 treninga 15.000 RSD.', 'E.g.: Training people for 8 years 💪 Strength · weight loss · nutrition. Session 1,500 RSD, 12-session package 15,000 RSD.')}
           />
-          <span className="small muted">{form.bio.length}/300 · prikazuje se odmah ispod tvog imena</span>
+          <span className="small muted">{form.bio.length}/600 · {L('ovde napiši iskustvo, čime se baviš i cene', 'write your experience, what you do and your prices here')}</span>
         </label>
         <p className="small muted optional-note">
           {L('Polja ispod su', 'The fields below are')} <strong>{L('opciona', 'optional')}</strong>{' '}
@@ -162,20 +150,7 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
             '— fill in only what you want clients to see. Empty fields are not shown on your profile.'
           )}
         </p>
-        <label className="field">
-          <span>{L('Specijalnosti (odvoji zarezom)', 'Specialties (comma separated)')} <span className="field-opt">{L('nije obavezno', 'optional')}</span></span>
-          <input className="input" value={form.specialties} onChange={set('specialties')} placeholder={L('Snaga, Mršavljenje, Rehabilitacija', 'Strength, Weight loss, Rehabilitation')} />
-        </label>
-        <div className="row">
-          <label className="field">
-            <span>{L('Godine iskustva', 'Years of experience')} <span className="field-opt">{L('nije obavezno', 'optional')}</span></span>
-            <input className="input" type="number" min="0" max="70" value={form.years_experience} onChange={set('years_experience')} />
-          </label>
-          <label className="field">
-            <span>{L('Cena po treningu (RSD)', 'Price per session (RSD)')} <span className="field-opt">{L('nije obavezno', 'optional')}</span></span>
-            <input className="input" type="number" min="0" step="100" value={form.price_per_session} onChange={set('price_per_session')} />
-          </label>
-        </div>
+        {/* specijalnosti, godine iskustva i cena po treningu su sklonjeni — trener to piše u opis */}
         <label className="field">
           <span>{L('Paketi i napomena o ceni', 'Packages and price note')} <span className="field-opt">{L('nije obavezno', 'optional')}</span></span>
           <textarea className="input" rows={2} value={form.price_note} onChange={set('price_note')} placeholder={L('Npr. paket 12 treninga — 30.000 RSD', 'E.g. 12-session package — 30,000 RSD')} />
@@ -404,8 +379,8 @@ function GymPicker({ userId, myGyms, isAdmin, onChanged }) {
         ) : (
           <p className="small muted gym-missing">
             {L(
-              'Tvoje teretane nema na listi? Pošalji nam njen naziv i adresu preko chata dole desno — dodaćemo je.',
-              'Your gym isn’t listed? Send us its name and address via the chat in the bottom right — we’ll add it.'
+              'Tvoje teretane nema na listi? Pošalji nam njen naziv i adresu preko kontakata u dnu stranice — dodaćemo je.',
+              'Your gym isn’t listed? Send us its name and address via the contacts at the bottom of the page — we’ll add it.'
             )}
           </p>
         ))}

@@ -11,8 +11,8 @@ import { useSession } from '@/lib/useSession';
 import { useWeek } from '@/lib/useWeek';
 import WeekNav from '@/components/WeekNav';
 import ContactButtons from '@/components/ContactButtons';
-import { useTrainerClients, AddTrainerButton, ClientsModal } from '@/components/TrainerClients';
-import { dayKey, formatDateTime, formatPrice, formatTime } from '@/lib/format';
+import { useTrainerClients, AddTrainerButton } from '@/components/TrainerClients';
+import { dayKey, formatDateTime, formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 export default function TrainerProfilePage() {
@@ -25,7 +25,6 @@ export default function TrainerProfilePage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const week = useWeek(weekOffset);
   const clients = useTrainerClients(id, user);
-  const [showClients, setShowClients] = useState(false);
 
   const [trainer, setTrainer] = useState(undefined);
   const [slots, setSlots] = useState([]);
@@ -160,13 +159,6 @@ export default function TrainerProfilePage() {
           <Avatar url={trainer.avatar_url} name={name} size="xl" />
           <div className="hero2-info">
             <h1 className="profile-name">{name}</h1>
-            {trainer.specialties?.length > 0 && (
-              <div className="chips">
-                {trainer.specialties.map((s) => (
-                  <span key={s} className="chip">{s}</span>
-                ))}
-              </div>
-            )}
             {/* Poruka treneru — uvek dostupna (gost se prvo prijavi); trener je ne vidi na svom profilu */}
             <ContactButtons
               trainer={trainer}
@@ -195,29 +187,7 @@ export default function TrainerProfilePage() {
 
         {trainer.bio && <p className="hero2-bio">{trainer.bio}</p>}
 
-        <div className="hero2-stats">
-          <div>
-            <strong>{formatPrice(trainer.price_per_session) || L('Dogovor', 'On request')}</strong>
-            <span>{L('po treningu', 'per session')}</span>
-          </div>
-          {trainer.years_experience !== null && (
-            <div>
-              <strong>
-                {trainer.years_experience} {L('god.', 'yrs')}
-              </strong>
-              <span>{L('iskustva', 'experience')}</span>
-            </div>
-          )}
-          <div>
-            <strong>{gyms.length}</strong>
-            <span>{gyms.length === 1 ? L('teretana', 'gym') : L('teretane', 'gyms')}</span>
-          </div>
-          <button type="button" className="hero2-stat-btn" onClick={() => setShowClients(true)}>
-            <strong>{clients.list.length}</strong>
-            <span>{clients.list.length === 1 ? L('vežbač', 'client') : L('vežbača', 'clients')}</span>
-          </button>
-        </div>
-
+        {/* cena, iskustvo, broj teretana i vežbača više se ne prikazuju — trener to piše u bio */}
         {(trainer.price_note || trainer.certificates) && (
           <div className="hero2-extra">
             {trainer.price_note && <p className="prewrap">{trainer.price_note}</p>}
@@ -387,13 +357,6 @@ export default function TrainerProfilePage() {
           )}
         </aside>
       </div>
-
-      {showClients && <ClientsModal
-          name={name}
-          list={clients.list}
-          canSeeNames={isOwn || Boolean(profile?.is_admin)}
-          onClose={() => setShowClients(false)}
-        />}
 
       {picked && (
         <BookingDialog slot={picked} gyms={gyms} trainerName={name} onClose={() => setPicked(null)} onBooked={() => loadSlots()} />

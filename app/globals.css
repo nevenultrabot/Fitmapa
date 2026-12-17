@@ -521,7 +521,6 @@ textarea.input { resize: vertical; }
 .ci-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
 .ci-tel { background: var(--dark); font-size: 1.05rem; }
 .ci-mail { background: #5b6170; font-size: 1.05rem; }
-.ci-msg { background: var(--accent); color: var(--on-accent, #14161a); font-size: 1.3rem; } /* poruka u FitMapi */
 
 /* Teretane: slika ili zamena */
 .gym-cover-img { object-fit: cover; }
@@ -3620,3 +3619,19 @@ html.is-standalone .app-back {
 html.is-standalone .app-back:active { background: rgba(255, 255, 255, 0.08); }
 /* u razgovoru je ova strelica dovoljna — skloni dupliranu strelicu iz zaglavlja razgovora */
 html.is-standalone .chat-back { display: none; }
+
+/* profil trenera: kontakt ikonice u jednoj boji (kao u footer-u) + veće dugme za poruku */
+.contact-icons { align-items: center; gap: 10px; }
+.contact-icons .contact-icon {
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--ink); font-size: 1.15rem;
+}
+.contact-icons .contact-icon:hover { filter: none; border-color: var(--accent); color: var(--accent); background: rgba(255, 255, 255, 0.1); }
+.contact-msg-btn {
+  flex-basis: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent, #14161a);
+  font-weight: 700; font-size: 1rem; text-decoration: none; transition: filter 0.15s, transform 0.12s;
+}
+.contact-msg-btn svg { font-size: 1.2rem; }
+.contact-msg-btn:hover { filter: brightness(1.06); }
+.contact-msg-btn:active { transform: scale(0.98); }
+@media (min-width: 721px) { .contact-msg-btn { flex-basis: auto; } }
