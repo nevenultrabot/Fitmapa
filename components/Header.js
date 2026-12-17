@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FiCalendar, FiMenu, FiMessageCircle, FiX } from 'react-icons/fi';
 import Logo from './Logo';
+import AppBack from './AppBack';
 import UserMenu from './UserMenu';
 import NotificationsBell from './NotificationsBell';
 import LangSwitch from './LangSwitch';
@@ -89,6 +90,7 @@ export default function Header() {
 
   return (
     <header className="header">
+      <AppBack />
       <Link href="/" className="logo" aria-label={L('FitMapa — početna', 'FitMapa — home')}>
         <Logo size={30} />
       </Link>

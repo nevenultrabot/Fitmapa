@@ -3608,3 +3608,14 @@ html.is-app .hdr-msg { display: none; }
 @media (max-width: 430px) {
   html:not(.is-app) .hdr-cal + .hdr-msg { display: none; }
 }
+
+/* aplikacija: strelica „Nazad” gore levo (pregledač tamo nema svoje dugme) */
+.app-back { display: none; }
+html.is-standalone .app-back {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 38px; height: 38px; margin: 0 -4px 0 -10px; border: 0; border-radius: 50%;
+  background: none; color: var(--ink); font-size: 1.7rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html.is-standalone .app-back:active { background: rgba(255, 255, 255, 0.08); }
+/* u razgovoru je ova strelica dovoljna — skloni dupliranu strelicu iz zaglavlja razgovora */
+html.is-standalone .chat-back { display: none; }

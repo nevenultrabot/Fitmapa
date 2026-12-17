@@ -33,7 +33,9 @@ export default function AppNavBar() {
   }, []);
 
   useEffect(() => {
-    if (!standalone) document.documentElement.classList.remove('is-app');
+    const root = document.documentElement;
+    root.classList.toggle('is-standalone', standalone); // strelica „Nazad” gore levo (i za goste)
+    if (!standalone) root.classList.remove('is-app');
   }, [standalone]);
 
   return standalone ? (
