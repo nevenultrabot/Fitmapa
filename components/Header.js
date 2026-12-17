@@ -128,15 +128,6 @@ export default function Header() {
           <FiCalendar aria-hidden="true" />
         </Link>
       )}
-      {/* aplikacija (sa početnog ekrana): nema ☰ menija, pa gost ovde bira jezik i prijavljuje se */}
-      {!loading && !user && (
-        <div className="hdr-app-guest">
-          <LangSwitch />
-          <Link href="/prijava" className="btn btn-small btn-accent">
-            {L('Prijava', 'Sign in')}
-          </Link>
-        </div>
-      )}
       {/* Poruke (chat) sa brojem nepročitanih — u aplikaciji su u donjoj traci */}
       {!loading && user && (
         <Link

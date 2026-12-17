@@ -33,7 +33,7 @@ export default function AppNavBar() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('is-app', standalone);
+    if (!standalone) document.documentElement.classList.remove('is-app');
   }, [standalone]);
 
   return standalone ? (
@@ -50,6 +50,14 @@ function AppTabs() {
   const { loading, user, profile } = useSession();
   const params = useSearchParams();
   const unread = useUnreadMessages(user?.id);
+
+  // traka postoji samo za prijavljene; gost u aplikaciji ima ☰ meni gore, kao na telefonu u pregledaču
+  // (klasa is-app sakriva ☰ i ostavlja mesto za traku; dok se sesija učitava, pretpostavi da je prijavljen)
+  const show = loading || Boolean(user);
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-app', show);
+    return () => document.documentElement.classList.remove('is-app');
+  }, [show]);
 
   const isTrainer = profile?.role === 'trainer';
   const poruke = {
@@ -78,6 +86,8 @@ function AppTabs() {
         },
         poruke,
       ];
+
+  if (!user) return null;
 
   return (
     <nav className="appbar" aria-label={L('Glavni meni aplikacije', 'App navigation')}>

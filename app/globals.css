@@ -3470,9 +3470,6 @@ html.is-app { --appbar: calc(58px + env(safe-area-inset-bottom, 0px)); }
 .appbar-tab:active { opacity: 0.6; }
 html.is-app .nav-toggle, html.is-app .header .nav, html.is-app .hdr-cal { display: none !important; }
 html.is-app .header .logo { margin-right: auto; }
-.hdr-app-guest { display: none; }
-html.is-app .hdr-app-guest { display: flex; align-items: center; gap: 10px; }
-html.is-app .hdr-app-guest .lang-switch { margin: 0; }
 .user-menu-lang { display: none; }
 html.is-app .user-menu-lang { display: flex; padding: 8px 12px 4px; border-top: 1px solid var(--line); margin-top: 4px; }
 .appbar button:disabled { color: rgba(255, 255, 255, 0.3); }
