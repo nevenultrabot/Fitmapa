@@ -167,7 +167,11 @@ export default function TrainerProfilePage() {
                 ))}
               </div>
             )}
-            <ContactButtons trainer={trainer} />
+            {/* Poruka treneru — uvek dostupna (gost se prvo prijavi); trener je ne vidi na svom profilu */}
+            <ContactButtons
+              trainer={trainer}
+              messageHref={isOwn ? null : user ? `/poruke?t=${trainer.id}` : `/prijava?next=${encodeURIComponent(`/poruke?t=${trainer.id}`)}`}
+            />
             {isOwn && (
               <div className="owner-actions">
                 <Link href="/panel?tab=profile" className="btn btn-small btn-primary">
