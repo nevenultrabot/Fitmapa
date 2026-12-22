@@ -3635,3 +3635,6 @@ html.is-standalone .chat-back { display: none; }
 .contact-msg-btn:hover { filter: brightness(1.06); }
 .contact-msg-btn:active { transform: scale(0.98); }
 @media (min-width: 721px) { .contact-msg-btn { flex-basis: auto; } }
+
+/* mapa: pinovi gosta su crni (bela boja gosta se ne vidi na svetloj mapi) */
+html.theme-guest .gym-pin:not(.selected) .gym-pin-dot { background: #14161a; border-color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
