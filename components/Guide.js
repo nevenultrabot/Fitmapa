@@ -1,24 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  FiAlertCircle,
-  FiBell,
-  FiCalendar,
-  FiCheck,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronsLeft,
-  FiChevronsRight,
-  FiClock,
-  FiMapPin,
-  FiNavigation,
-  FiPlus,
-  FiUserPlus,
-  FiUsers,
-} from 'react-icons/fi';
+import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronsLeft, FiChevronsRight, FiUsers } from 'react-icons/fi';
 import { MdSwipe } from 'react-icons/md';
-import { LogoMark } from './Logo';
+import GuidePhone from './GuidePhone';
 import AudCta from './AudCta';
 import { useSession } from '@/lib/useSession';
 import { useT } from '@/lib/i18n';
@@ -27,11 +12,11 @@ import { useT } from '@/lib/i18n';
    Uputstvo: levo koraci, desno telefon sa ekranom za izabrani korak.
    - Neprijavljeni: dve strane, Vežbači (levo, zelena) i Treneri (desno, plava).
      Menjaju se prevlačenjem (sadržaj ili prekidač), klikom na prekidač,
-     a ako niko ništa ne dira, same na svakih 8 sekundi.
+     a ako niko ništa ne dira, same posle poslednjeg koraka.
    - Prijavljen vežbač vidi samo uputstvo za vežbače, trener samo za trenere.
    --------------------------------------------------------------------- */
 
-const AUD_MS = 8000; // smena Vežbači ↔ Treneri
+const STEP_MS = 3200; // gosti: koliko traje jedan korak (da stigne da se vidi šta se dodiruje)
 const LOCKED_STEP_MS = 4000; // prijavljeni: koliko traje jedan korak
 const RESUME_MS = 10000; // posle dodira/klika, auto smena se vraća posle 10 s mirovanja
 
@@ -40,50 +25,59 @@ export const GUIDES = {
     label: ['Vežbači', 'Clients'],
     steps: [
       {
-        title: ['Izaberite svoju teretanu', 'Choose your gym'],
-        text: ['Ako ste potpuno novi, kliknite „Teretane oko mene” na mapi. Videćete koliko je svaka teretana udaljena i put do nje preko Google mapa. Ako već imate personalnog trenera, samo ga pronađite po imenu na stranici Treneri.', 'If you are completely new, tap “Gyms near me” on the map. You will see how far each gym is and the route there in Google Maps. If you already have a personal trainer, just find them by name on the Trainers page.'],
+        title: ['Pronađite teretanu', 'Find a gym'],
+        text: ['Otvorite Mapu i dodirnite „Teretane oko mene”. Dobijate spisak najbližih teretana, koliko su udaljene i koliko trenera imaju.', 'Open the Map and tap “Gyms near me”. You get a list of the closest gyms, how far they are and how many trainers they have.'],
         screen: 'map',
       },
       {
         title: ['Izaberite trenera', 'Choose a trainer'],
-        text: ['U teretani izaberite trenera sa kojim želite da trenirate. Svaki trener ima svoj profil kao na društvenoj mreži: slike, opis i slobodne termine.', 'At the gym, choose the trainer you want to train with. Every trainer has a profile like on a social network: photos, bio and free slots.'],
+        text: ['Dodirnite trenera u teretani ili na stranici Treneri. Na profilu su opis, kontakt i slobodni termini.', 'Tap a trainer at the gym or on the Trainers page. The profile has the bio, contact and free slots.'],
         screen: 'trainer',
       },
       {
         title: ['Zakažite termin', 'Book a session'],
-        text: ['Izaberite dan i termin koji vam odgovara. Trener je raspored već napravio, vi samo uskočite gde vam najviše odgovara.', 'Choose the day and time that suit you. The trainer has already made the schedule — you just jump in where it fits you best.'],
+        text: ['Izaberite dan, dodirnite slobodan termin i potvrdite na „Zakaži”. Plaćate treneru na licu mesta.', 'Pick a day, tap a free slot and confirm with “Book”. You pay the trainer in person.'],
         screen: 'book',
       },
       {
         title: ['Pratite svoje termine', 'Track your sessions'],
-        text: ['Svoje termine proverite jednim klikom na kalendar pored obaveštenja. Tu su i svi vaši prethodni treninzi.', 'Check your sessions with one tap on the calendar next to notifications. All your past sessions are there too.'],
+        text: ['Svi treninzi su u kartici Termini, u donjoj traci aplikacije. Na sajtu je to kalendar gore, pored zvonceta.', 'All your sessions are in the Sessions tab at the bottom of the app. On the website it is the calendar at the top, next to the bell.'],
         screen: 'mine',
+      },
+      {
+        title: ['Pišite treneru', 'Message your trainer'],
+        text: ['Dodirnite „Pošalji poruku” na profilu trenera ili otvorite Poruke. Razgovor vidite samo vas dvoje.', 'Tap “Send a message” on the trainer’s profile or open Messages. Only the two of you can see the chat.'],
+        screen: 'chat',
       },
     ],
   },
-  // PRIVREMENI TEKST — zameniti tekstom koji pošalje Neven
   trainer: {
     label: ['Treneri', 'Trainers'],
     steps: [
       {
         title: ['Napravite profil', 'Create your profile'],
-        text: ['Dodajte sliku, opis i teretane u kojima radite. Kad admin odobri profil, vide vas svi vežbači.', 'Add a photo, a bio and the gyms where you work. Once an admin approves your profile, all clients can see you.'],
+        text: ['U kartici Profil dodajte teretane u kojima radite, sliku i opis. Kad admin odobri profil, vide vas svi vežbači.', 'In the Profile tab add the gyms where you work, a photo and a bio. Once an admin approves your profile, all clients can see you.'],
         screen: 't-profile',
       },
       {
-        title: ['Postavite raspored', 'Set your schedule'],
-        text: ['Aplikacija sama napravi sve termine do 22h, mesec dana unapred — vi samo blokirate pojedinačne termine ili cele dane kad ne radite. Ako želite, termine možete da pravite i ručno.', 'The app creates all your slots until 22:00, a month ahead — you just block single slots or whole days when you don’t work. If you prefer, you can create slots manually.'],
+        title: ['Sredite raspored', 'Set your schedule'],
+        text: ['Aplikacija sama pravi termine do 22h, mesec dana unapred. Vi samo dodirnete „Blokiraj” ili „Ne radim ovaj dan” kad ne radite.', 'The app creates your slots until 22:00, a month ahead. You just tap “Block” or “Not working this day” when you don’t work.'],
         screen: 't-schedule',
       },
       {
         title: ['Vežbači zakazuju sami', 'Clients book themselves'],
-        text: ['Vežbači biraju slobodne termine, a vama stiže obaveštenje za svaki novi ili otkazan trening.', 'Clients pick free slots, and you get a notification for every new or cancelled session.'],
+        text: ['Dodirnite zvonce i uključite obaveštenja. Za svaki novi ili otkazan trening stiže vam poruka na telefon.', 'Tap the bell and turn on notifications. Every new or cancelled session then reaches your phone.'],
         screen: 't-notify',
       },
       {
-        title: ['Pratite vežbače', 'Track your clients'],
-        text: ['Svi vežbači i prethodni treninzi su na jednom mestu. Označite koji je trening plaćen, a ko vam još duguje.', 'All your clients and past sessions in one place. Mark which sessions are paid and who still owes you.'],
+        title: ['Pratite vežbače i uplate', 'Track clients and payments'],
+        text: ['U kartici Vežbači prihvatate nove vežbače i dodirom na trening označite da li je plaćen ili vam neko duguje.', 'In the Clients tab you accept new clients, and tapping a session marks it as paid or still owed.'],
         screen: 't-clients',
+      },
+      {
+        title: ['Dopisujte se', 'Message your clients'],
+        text: ['Svi razgovori su u kartici Poruke. Kad vam vežbač piše, stiže obaveštenje sa njegovim imenom.', 'All your chats are in the Messages tab. When a client writes, you get a notification with their name.'],
+        screen: 't-chat',
       },
     ],
   },
@@ -117,7 +111,7 @@ export default function Guide({ id = 'uputstvo' }) {
 
   const current = locked || aud;
   const steps = GUIDES[current].steps;
-  const stepMs = locked ? LOCKED_STEP_MS : AUD_MS / steps.length;
+  const stepMs = locked ? LOCKED_STEP_MS : STEP_MS;
   const running = visible && !paused && !reduced;
 
   // prijavljeni: uvek svoja strana
@@ -337,7 +331,7 @@ export default function Guide({ id = 'uputstvo' }) {
           {locked ? (
             <p className="guide-sub">
               {locked === 'trainer' ? L('Uputstvo za trenere', 'Guide for trainers') : L('Uputstvo za vežbače', 'Guide for clients')} —{' '}
-              {L('četiri koraka.', 'four steps.')}
+              {L('pet koraka.', 'five steps.')}
             </p>
           ) : (
             <>
@@ -423,41 +417,7 @@ export default function Guide({ id = 'uputstvo' }) {
                   </ol>
 
                   <div className="guide-phone-wrap">
-                    <div className="guide-phone">
-                      <div className="gp-status">
-                        <span>9:41</span>
-                        <span className="gp-island" />
-                        <span className="gp-status-r">
-                          <i /><i /><i />
-                        </span>
-                      </div>
-                      <div className="gp-appbar">
-                        <span className="gp-logo">
-                          <LogoMark size={16} /> Fit<b>Mapa</b>
-                        </span>
-                        <span className="gp-appbar-r">
-                          {a === 'client' && (
-                            <span className={`gp-ico${list[active].screen === 'mine' ? ' hot' : ''}`}>
-                              <FiCalendar />
-                            </span>
-                          )}
-                          <span className={`gp-ico${list[active].screen === 't-notify' ? ' hot' : ''}`}>
-                            <FiBell />
-                            {a === 'trainer' && <em>2</em>}
-                          </span>
-                        </span>
-                      </div>
-                      <div className="gp-screens">
-                        {list.map((s, i) => (
-                          <div key={s.screen} className={`gp-screen${i === active ? ' on' : ''}`}>
-                            {/* svi ekrani su iscrtani, pa se stari i novi pretapaju (telefon nikad nije prazan);
-                                aktivni se iznova postavi (key), da mu animacija krene ispočetka */}
-                            <Screen key={i === active ? 'on' : 'off'} name={s.screen} />
-                          </div>
-                        ))}
-                      </div>
-                      <span className="gp-home" />
-                    </div>
+                    <GuidePhone aud={a} steps={list} active={active} />
                     <div className="guide-nav">
                     <button
                       type="button"
@@ -511,226 +471,4 @@ export default function Guide({ id = 'uputstvo' }) {
 
     </section>
   );
-}
-
-/* ---------------- Ekrani u telefonu (ilustracija, nisu prava aplikacija) ---------------- */
-
-function Screen({ name }) {
-  const L = useT();
-  switch (name) {
-    case 'map':
-      return (
-        <div className="gp-map">
-          <svg className="gp-streets" viewBox="0 0 260 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path d="M-10 300 C 60 270, 120 330, 280 250 L 280 300 C 130 370, 70 320, -10 350 Z" fill="#cfe3f1" />
-            <g stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round">
-              <path d="M-10 90 L 280 150" />
-              <path d="M70 -10 L 120 430" />
-              <path d="M200 -10 L 160 430" />
-              <path d="M-10 210 L 280 200" />
-            </g>
-            <g stroke="#fff" strokeWidth="4" fill="none" opacity="0.8">
-              <path d="M-10 40 L 280 60" />
-              <path d="M20 -10 L 40 430" />
-              <path d="M250 -10 L 235 430" />
-              <path d="M-10 150 L 120 160" />
-            </g>
-          </svg>
-          <span className="gp-pin" style={{ left: '30%', top: '24%' }} />
-          <span className="gp-pin sel" style={{ left: '56%', top: '38%' }} />
-          <span className="gp-pin" style={{ left: '74%', top: '22%' }} />
-          <span className="gp-pin" style={{ left: '22%', top: '52%' }} />
-          <span className="gp-me" style={{ left: '48%', top: '47%' }} />
-          <span className="gp-chip gp-tap">
-            <FiNavigation /> {L('Teretane oko mene', 'Gyms near me')}
-          </span>
-          <div className="gp-sheet gp-in d2">
-            <span className="gp-sheet-handle" />
-            <div className="gp-row">
-              <span className="gp-gym">T</span>
-              <span className="gp-row-t">
-                <b>Teretana Centar</b>
-                <small>{L('0,6 km · 3 trenera', '0.6 km · 3 trainers')}</small>
-              </span>
-              <span className="gp-dir">
-                <FiMapPin /> {L('Put', 'Route')}
-              </span>
-            </div>
-            <div className="gp-row">
-              <span className="gp-gym alt">L</span>
-              <span className="gp-row-t">
-                <b>Teretana Liman</b>
-                <small>{L('1,4 km · 2 trenera', '1.4 km · 2 trainers')}</small>
-              </span>
-            </div>
-          </div>
-        </div>
-      );
-    case 'trainer':
-      return (
-        <div className="gp-page">
-          <div className="gp-prof gp-in">
-            <span className="gp-avatar">MP</span>
-            <span className="gp-row-t">
-              <b>Marko Petrović</b>
-              <small>{L('Snaga · Mršavljenje', 'Strength · Weight loss')}</small>
-            </span>
-          </div>
-          <div className="gp-stats gp-in d1">
-            <span><b>1.500</b><small>{L('po treningu', 'per session')}</small></span>
-            <span><b>{L('6 god.', '6 yrs')}</b><small>{L('iskustva', 'experience')}</small></span>
-            <span><b>24</b><small>{L('vežbača', 'clients')}</small></span>
-          </div>
-          <span className="gp-btn gp-in d1 gp-tap">
-            <FiUserPlus /> {L('Dodaj trenera', 'Add trainer')}
-          </span>
-          <div className="gp-gallery gp-in d2">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <i key={i} />
-            ))}
-          </div>
-        </div>
-      );
-    case 'book':
-      return (
-        <div className="gp-page">
-          <b className="gp-h gp-in">{L('Zakaži termin', 'Book a session')}</b>
-          <div className="gp-days gp-in d1">
-            {(L('PON UTO SRE ČET PET SUB NED', 'MON TUE WED THU FRI SAT SUN')).split(' ').map((d, i) => (
-              <span key={d} className={i === 3 ? 'on' : i < 2 ? 'off' : ''}>
-                {d}
-                <b>{8 + i}</b>
-              </span>
-            ))}
-          </div>
-          <div className="gp-slots gp-in d2">
-            <span>08:00</span>
-            <span>09:30</span>
-            <span className="taken">{L('Zauzeto', 'Taken')}</span>
-            <span className="gp-tap pick">16:30</span>
-            <span>18:00</span>
-            <span>19:30</span>
-          </div>
-          <div className="gp-toast">
-            <FiCheck /> {L('Termin je zakazan', 'Session booked')}
-          </div>
-        </div>
-      );
-    case 'mine':
-      return (
-        <div className="gp-page">
-          <b className="gp-h gp-in">{L('Moji termini', 'My sessions')}</b>
-          <div className="gp-card gp-in d1">
-            <small>{L('Sledeći trening', 'Next session')}</small>
-            <b>{L('Čet, 10. 12. · 16:30', 'Thu, 10 Dec · 16:30')}</b>
-            <small>Marko Petrović · Teretana Centar</small>
-          </div>
-          <b className="gp-h2 gp-in d2">{L('Prethodni treninzi', 'Past sessions')}</b>
-          <div className="gp-list gp-in d2">
-            {[
-              [L('Pon, 7. 12.', 'Mon, 7 Dec'), '18:00'],
-              [L('Čet, 3. 12.', 'Thu, 3 Dec'), '16:30'],
-              [L('Pon, 30. 11.', 'Mon, 30 Nov'), '18:00'],
-            ].map(([d, t]) => (
-              <span key={d}>
-                <b>{d}</b>
-                <small>{t} · Marko Petrović</small>
-                <FiCheck />
-              </span>
-            ))}
-          </div>
-        </div>
-      );
-    case 't-profile':
-      return (
-        <div className="gp-page">
-          <div className="gp-prof gp-in">
-            <span className="gp-avatar t">
-              <FiPlus />
-            </span>
-            <span className="gp-row-t">
-              <b>{L('Moj profil', 'My profile')}</b>
-              <small>{L('Dodaj sliku', 'Add photo')}</small>
-            </span>
-          </div>
-          <div className="gp-field gp-in d1"><small>{L('Ime', 'Name')}</small><b>Marko Petrović</b></div>
-          <div className="gp-field gp-in d1"><small>{L('Cena po treningu', 'Price per session')}</small><b>1.500 RSD</b></div>
-          <div className="gp-chips gp-in d2">
-            <span className="on">Teretana Centar</span>
-            <span className="on">Liman</span>
-            <span>{L('+ dodaj', '+ add')}</span>
-          </div>
-          <span className="gp-btn gp-in d2 gp-tap">{L('Sačuvaj profil', 'Save profile')}</span>
-        </div>
-      );
-    case 't-schedule':
-      return (
-        <div className="gp-page">
-          <b className="gp-h gp-in">{L('Dodaj termine', 'Add time slots')}</b>
-          <div className="gp-chips days gp-in d1">
-            {(L('P U S Č P S N', 'M T W T F S S')).split(' ').map((d, i) => (
-              <span key={i} className={i < 5 ? 'on' : ''}>{d}</span>
-            ))}
-          </div>
-          <div className="gp-field gp-in d1"><small>{L('Od – do', 'From – to')}</small><b>08:00 – 20:00</b></div>
-          <div className="gp-field gp-in d1"><small>{L('Trajanje', 'Duration')}</small><b>60 min</b></div>
-          <div className="gp-week gp-in d2">
-            {Array.from({ length: 35 }).map((_, i) => (
-              <i key={i} className={i % 7 < 5 ? (i % 4 === 1 ? 'b' : 'f') : ''} />
-            ))}
-          </div>
-          <span className="gp-btn gp-in d2 gp-tap">{L('Napravi termine', 'Create slots')}</span>
-        </div>
-      );
-    case 't-notify':
-      return (
-        <div className="gp-page gp-lock">
-          <b className="gp-clock gp-in">9:41</b>
-          <div className="gp-push gp-in d1">
-            <span className="gp-push-ico"><LogoMark size={14} /></span>
-            <span className="gp-row-t">
-              <b>{L('Novi termin', 'New booking')}</b>
-              <small>{L('Ana Jović zakazala je trening sutra u 18:00.', 'Ana Jović booked a session tomorrow at 18:00.')}</small>
-            </span>
-          </div>
-          <div className="gp-push gp-in d2">
-            <span className="gp-push-ico"><LogoMark size={14} /></span>
-            <span className="gp-row-t">
-              <b>{L('Otkazan termin', 'Cancelled session')}</b>
-              <small>{L('Nikola otkazao je trening u petak u 9:30.', 'Nikola cancelled the session on Friday at 9:30.')}</small>
-            </span>
-          </div>
-        </div>
-      );
-    case 't-clients':
-      return (
-        <div className="gp-page">
-          <b className="gp-h gp-in">
-            {L('Prethodni treninzi', 'Past sessions')} <em className="gp-owes">{L('duguje 1', '1 owes')}</em>
-          </b>
-          <div className="gp-list pay gp-in d1">
-            {[
-              ['Ana Jović', L('Pon, 7. 12.', 'Mon, 7 Dec'), 'paid'],
-              ['Nikola Ilić', L('Sub, 5. 12.', 'Sat, 5 Dec'), 'unpaid'],
-              ['Ana Jović', L('Čet, 3. 12.', 'Thu, 3 Dec'), 'paid'],
-              ['Mila Kos', L('Sre, 2. 12.', 'Wed, 2 Dec'), 'paid'],
-            ].map(([n, d, st]) => (
-              <span key={n + d}>
-                <b>{n}</b>
-                <small>{d}</small>
-                <em className={`gp-pay ${st}`}>
-                  {st === 'paid' ? <FiCheck /> : <FiAlertCircle />}
-                  {st === 'paid' ? L('Plaćeno', 'Paid') : L('Duguje', 'Owes')}
-                </em>
-              </span>
-            ))}
-          </div>
-          <span className="gp-note gp-in d2">
-            <FiClock /> {L('Dodirni trening da ga označiš', 'Tap a session to mark it')}
-          </span>
-        </div>
-      );
-    default:
-      return null;
-  }
 }
