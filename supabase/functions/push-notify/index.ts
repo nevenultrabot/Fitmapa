@@ -147,7 +147,6 @@ const TEXT = {
     trainerCancelledBody: 'Trener je otkazao termin.',
     booked: (who) => `Novi trening: ${who}`,
     someone: 'Nova poruka',
-    photo: '📷 Slika',
   },
   en: {
     client: 'Client',
@@ -159,7 +158,6 @@ const TEXT = {
     trainerCancelledBody: 'Your trainer cancelled the session.',
     booked: (who) => `New session: ${who}`,
     someone: 'New message',
-    photo: '📷 Photo',
   },
 };
 
@@ -182,16 +180,15 @@ export function buildMessage(kind, b, lang = 'sr') {
 // nova poruka u chatu → primalac (druga strana razgovora)
 async function sendMessagePush(messageId, rest, privateKey) {
   const [m] = await rest(
-    `messages?id=eq.${messageId}&select=id,body,image_path,sender_id,conversation_id,sender:profiles!messages_sender_id_fkey(full_name),conv:conversations(trainer_id,client_id)`
+    `messages?id=eq.${messageId}&select=id,sender_id,conversation_id,sender:profiles!messages_sender_id_fkey(full_name),conv:conversations(trainer_id,client_id)`
   ).then((r) => r.json());
   if (!m?.conv) return new Response('no message');
   const to = m.conv.trainer_id === m.sender_id ? m.conv.client_id : m.conv.trainer_id;
   const lang = await langOf(rest, to);
   const t = TEXT[lang] || TEXT.sr;
-  const text = (m.body || '').trim();
   const message = {
     title: m.sender?.full_name || t.someone,
-    body: text ? (text.length > 140 ? text.slice(0, 139) + '…' : text) : t.photo,
+    body: t.someone, // poruke su end-to-end šifrovane (SQL 019): server ne zna šta piše
     url: `/poruke?c=${m.conversation_id}`,
     tag: `chat-${m.conversation_id}`,
   };

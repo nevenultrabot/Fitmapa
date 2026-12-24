@@ -3,17 +3,21 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FiArrowLeft, FiEdit, FiImage, FiSearch, FiSend, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiEdit, FiImage, FiKey, FiLock, FiSearch, FiSend, FiX } from 'react-icons/fi';
 import Avatar from '@/components/Avatar';
 import Lightbox from '@/components/Lightbox';
+import ChatGate, { CodeModal } from '@/components/ChatGate';
+import ChatInfo from '@/components/ChatInfo';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { loadTrainers } from '@/lib/data';
 import { chatImageUrl, uploadChatImage } from '@/lib/chat';
+import { decryptMessage, encryptMessage, keyState, linksIn, refreshKeys, savedCode, syncWaiting } from '@/lib/e2e';
 import { useT } from '@/lib/i18n';
 
 // Poruke: lista razgovora levo, razgovor desno (na telefonu jedno pa drugo).
 // /poruke?c=<razgovor> otvara razgovor, /poruke?t=<trener> započinje razgovor sa trenerom.
+// Poruke su end-to-end šifrovane (lib/e2e.js): baza čuva samo nečitljiv zapis.
 export default function PorukePage() {
   const L = useT();
   return (
@@ -24,6 +28,8 @@ export default function PorukePage() {
 }
 
 const PAGE = 40; // koliko poruka se učita odjednom
+const COLS = 'id, conversation_id, kind, ciphertext, iv, image_path, sender_id, sender_key, recipient_key, created_at';
+const openAll = (rows) => Promise.all((rows || []).map(decryptMessage));
 
 function Poruke() {
   const L = useT();
@@ -35,23 +41,47 @@ function Poruke() {
   const [convs, setConvs] = useState(null);
   const [picker, setPicker] = useState(false);
   const [err, setErr] = useState('');
+  const [gate, setGate] = useState(null); // stanje ključa na ovom uređaju
+  const [codeOpen, setCodeOpen] = useState(null);
+  const userId = user?.id;
+  const ready = gate?.state === 'ready';
+
+  const checkKey = useCallback(async () => {
+    try {
+      setGate(await keyState(userId));
+    } catch (e) {
+      setGate({ state: 'error', text: errorMessage(e) });
+    }
+  }, [userId]);
+  useEffect(() => {
+    if (userId) checkKey();
+  }, [userId, checkKey]);
+  // ekran sa kodom: kad se korisnik vrati u aplikaciju, proveri da li je administrator u međuvremenu resetovao ključ
+  const waitingForCode = gate?.state === 'locked';
+  useEffect(() => {
+    if (!waitingForCode) return undefined;
+    const again = () => document.visibilityState === 'visible' && checkKey();
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  }, [waitingForCode, checkKey]);
 
   const loadConvs = useCallback(async () => {
-    const { data, error } = await getSupabase().rpc('my_conversations');
+    const [{ data, error }] = await Promise.all([getSupabase().rpc('my_conversations'), refreshKeys().catch(() => {})]);
     if (error) setErr(errorMessage(error));
-    setConvs(data || []);
+    // pregled poslednje poruke otključava uređaj
+    setConvs(await Promise.all((data || []).map(async (c) => ({ ...c, last: c.last_message ? await decryptMessage(c.last_message) : null }))));
   }, []);
 
   useEffect(() => {
-    if (!user) return undefined;
+    if (!userId || !ready) return undefined;
     loadConvs();
     const supabase = getSupabase();
     const channel = supabase
-      .channel(`convs-${user.id}`)
+      .channel(`convs-${userId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => loadConvs())
       .subscribe();
     return () => supabase.removeChannel(channel);
-  }, [user, loadConvs]);
+  }, [userId, ready, loadConvs]);
 
   const open = useCallback(
     async (otherId) => {
@@ -67,8 +97,8 @@ function Poruke() {
 
   // /poruke?t=<trener> (npr. sa profila trenera)
   useEffect(() => {
-    if (user && startWith) open(startWith);
-  }, [user, startWith, open]);
+    if (ready && startWith) open(startWith);
+  }, [ready, startWith, open]);
 
   if (loading) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   if (!user)
@@ -80,6 +110,17 @@ function Poruke() {
       </div>
     );
 
+  if (!gate) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
+  if (gate.state === 'error')
+    return (
+      <div className="page narrow chat-guest">
+        <h1>{L('Poruke', 'Messages')}</h1>
+        <p className="form-error">{gate.text}</p>
+        <button type="button" className="btn btn-accent" onClick={checkKey}>{L('Pokušaj ponovo', 'Try again')}</button>
+      </div>
+    );
+  if (!ready) return <ChatGate key={gate.state} userId={user.id} info={gate} onReady={checkKey} />;
+
   const isTrainer = profile?.role === 'trainer';
   const active = convs?.find((c) => c.id === activeId) || null;
 
@@ -89,6 +130,15 @@ function Poruke() {
         <aside className="chat-list" aria-label={L('Razgovori', 'Conversations')}>
           <div className="chat-list-head">
             <h1>{L('Poruke', 'Messages')}</h1>
+            <button
+              type="button"
+              className="chat-icon-btn chat-key-btn"
+              onClick={async () => setCodeOpen({ code: await savedCode(user.id).catch(() => null) })}
+              aria-label={L('Kod za oporavak', 'Recovery code')}
+              title={L('Kod za oporavak', 'Recovery code')}
+            >
+              <FiKey aria-hidden="true" />
+            </button>
             <button type="button" className="btn btn-small btn-accent" onClick={() => setPicker(true)}>
               <FiEdit aria-hidden="true" /> {L('Nova poruka', 'New message')}
             </button>
@@ -117,7 +167,7 @@ function Poruke() {
                       </span>
                       <span className="chat-conv-last">
                         {c.last_sender === user.id ? L('Ti: ', 'You: ') : ''}
-                        {c.last_message === '📷' ? L('📷 Slika', '📷 Photo') : c.last_message || L('Započet razgovor', 'Conversation started')}
+                        {preview(c.last, L)}
                       </span>
                     </span>
                     {c.unread > 0 && <span className="tab-badge">{c.unread}</span>}
@@ -135,6 +185,7 @@ function Poruke() {
               convId={activeId}
               conv={active}
               me={user.id}
+              onStale={checkKey}
               onBack={() => router.push('/poruke', { scroll: false })}
             />
           ) : (
@@ -146,12 +197,28 @@ function Poruke() {
       </div>
 
       {picker && <Picker isTrainer={isTrainer} me={user.id} onPick={open} onClose={() => setPicker(false)} />}
+      {codeOpen && (
+        <CodeModal
+          userId={user.id}
+          code={codeOpen.code}
+          oldLocked={gate.oldLocked}
+          onClose={() => setCodeOpen(null)}
+          onUnlocked={() => window.location.reload()}
+        />
+      )}
     </div>
   );
 }
 
 // ───────────── jedan razgovor ─────────────
-function Thread({ convId, conv, me, onBack }) {
+function preview(m, L) {
+  if (!m) return L('Započet razgovor', 'Conversation started');
+  if (m.state === 'waiting') return L('🔒 Čeka da se otključa', '🔒 Waiting to be unlocked');
+  if (m.state === 'locked') return L('🔒 Zaključana poruka', '🔒 Locked message');
+  return m.image ? L('📷 Slika', '📷 Photo') : m.text;
+}
+
+function Thread({ convId, conv, me, onBack, onStale }) {
   const L = useT();
   const [msgs, setMsgs] = useState(null);
   const [more, setMore] = useState(false);
@@ -160,6 +227,8 @@ function Thread({ convId, conv, me, onBack }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [zoom, setZoom] = useState(null);
+  const [info, setInfo] = useState(false); // Pretraga / Mediji / Linkovi
+  const [flash, setFlash] = useState(null); // poruka nađena pretragom
   const scroller = useRef(null);
   const inner = useRef(null);
   const fileRef = useRef(null);
@@ -179,8 +248,10 @@ function Thread({ convId, conv, me, onBack }) {
 
   const add = useCallback((list) => {
     setMsgs((cur) => {
-      const seen = new Set((cur || []).map((m) => m.id));
-      return [...(cur || []), ...list.filter((m) => !seen.has(m.id))].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+      const byId = new Map((cur || []).map((m) => [m.id, m]));
+      // nova verzija iste poruke (otključana kasnije) menja staru; već otključana ostaje
+      for (const m of list) if (byId.get(m.id)?.state !== 'ok' || m.state === 'ok') byId.set(m.id, m);
+      return [...byId.values()].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     });
   }, []);
 
@@ -189,26 +260,35 @@ function Thread({ convId, conv, me, onBack }) {
     let alive = true;
     supabase
       .from('messages')
-      .select('id, body, image_path, sender_id, created_at')
+      .select(COLS)
       .eq('conversation_id', convId)
       .order('created_at', { ascending: false })
       .limit(PAGE)
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
+        const list = await openAll(data);
         if (!alive) return;
         if (error) setErr(errorMessage(error));
-        setMsgs((data || []).reverse());
+        add(list); // ne setMsgs: u međuvremenu je mogla da stigne nova
         setMore((data || []).length === PAGE);
         markRead();
       });
 
     const channel = supabase
       .channel(`chat-${convId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, ({ new: m }) => {
-        add([m]);
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, async ({ new: m }) => {
+        const list = await openAll([m]);
+        if (!alive) return;
+        add(list);
         if (m.sender_id !== me) markRead();
+      })
+      // poruka koja je čekala moj ključ: pošiljalac ju je sada zaključao za mene
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, async ({ new: m }) => {
+        const list = await openAll([m]);
+        if (alive) add(list);
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversations', filter: `id=eq.${convId}` }, ({ new: c }) => {
         setOtherRead(c.trainer_id === me ? c.client_read_at : c.trainer_read_at);
+        syncWaiting(me);
       })
       .subscribe();
     const onVisible = () => document.visibilityState === 'visible' && markRead();
@@ -254,48 +334,86 @@ function Thread({ convId, conv, me, onBack }) {
     const before = el ? el.scrollHeight : 0;
     const { data } = await getSupabase()
       .from('messages')
-      .select('id, body, image_path, sender_id, created_at')
+      .select(COLS)
       .eq('conversation_id', convId)
       .lt('created_at', msgs[0].created_at)
       .order('created_at', { ascending: false })
       .limit(PAGE);
     stick.current = false;
-    add(data || []);
+    add(await openAll(data));
     setMore((data || []).length === PAGE);
     requestAnimationFrame(() => el && (el.scrollTop = el.scrollHeight - before));
   }
 
-  async function send(imagePath = null) {
+  // cela istorija razgovora, otključana na uređaju (za Pretragu / Medije / Linkove)
+  async function loadAll() {
+    const all = [];
+    let before = null;
+    for (;;) {
+      let query = getSupabase().from('messages').select(COLS).eq('conversation_id', convId);
+      if (before) query = query.lt('created_at', before);
+      const { data, error } = await query.order('created_at', { ascending: false }).limit(500);
+      if (error) throw error;
+      all.push(...(await openAll(data)));
+      if (data.length < 500) break;
+      before = data[data.length - 1].created_at;
+    }
+    return all.reverse();
+  }
+
+  // skok na poruku iz pretrage: učitaj sve od nje do danas, pa skroluj i kratko je istakni
+  async function jumpTo(target) {
+    setInfo(false);
+    stick.current = false;
+    if (!msgs?.some((m) => m.id === target.id)) {
+      add(await loadAll());
+      setMore(false);
+    }
+    setFlash(target.id);
+    setTimeout(() => document.getElementById(`msg-${target.id}`)?.scrollIntoView({ block: 'center' }), 60);
+    setTimeout(() => setFlash(null), 2200);
+  }
+
+  async function post(content) {
+    const attempt = async () =>
+      getSupabase().from('messages').insert(await encryptMessage(convId, conv.other_id, content)).select(COLS).single();
+    let { data, error } = await attempt();
+    if (error?.message?.includes('stale_key')) {
+      await refreshKeys(); // druga strana je u međuvremenu napravila (nov) ključ
+      ({ data, error } = await attempt());
+      if (error?.message?.includes('stale_key')) onStale(); // moj ključ je resetovan
+    }
+    if (error) throw error;
+    stick.current = true;
+    add(await openAll([data]));
+  }
+
+  async function send() {
     const body = text.trim();
-    if ((!body && !imagePath) || busy) return;
+    if (!body || busy || !conv) return;
     setBusy(true);
     setErr('');
-    const { data, error } = await getSupabase()
-      .from('messages')
-      .insert({ conversation_id: convId, body: imagePath ? null : body, image_path: imagePath })
-      .select('id, body, image_path, sender_id, created_at')
-      .single();
+    try {
+      await post({ text: body });
+      setText('');
+    } catch (error) {
+      setErr(errorMessage(error));
+    }
     setBusy(false);
-    if (error) return setErr(errorMessage(error));
-    if (!imagePath) setText('');
-    stick.current = true;
-    add([data]);
   }
 
   async function pickImage(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!file || !conv) return;
     setBusy(true);
     setErr('');
     try {
-      const path = await uploadChatImage(convId, file);
-      setBusy(false);
-      await send(path);
+      await post({ image: await uploadChatImage(convId, file) });
     } catch (error) {
-      setBusy(false);
       setErr(errorMessage(error));
     }
+    setBusy(false);
   }
 
   const onKey = (e) => {
@@ -307,6 +425,16 @@ function Thread({ convId, conv, me, onBack }) {
   };
 
   const lastMine = useMemo(() => [...(msgs || [])].reverse().find((m) => m.sender_id === me), [msgs, me]);
+  const keyChanges = useMemo(() => {
+    const out = new Set();
+    let last = null;
+    for (const m of msgs || []) {
+      const theirs = m.sender_id === me ? m.recipient_key : m.sender_key;
+      if (theirs && last && theirs !== last) out.add(m.id);
+      if (theirs) last = theirs;
+    }
+    return out;
+  }, [msgs, me]);
   const otherIsTrainer = conv && !iAmTrainer;
 
   return (
@@ -323,10 +451,16 @@ function Thread({ convId, conv, me, onBack }) {
           )}
           {conv && iAmTrainer && <span className="muted">{L('Vežbač', 'Client')}</span>}
         </div>
+        <button type="button" className="chat-icon-btn chat-info-btn" onClick={() => setInfo(true)} aria-label={L('Pretraga, mediji i linkovi', 'Search, media and links')} title={L('Pretraga, mediji i linkovi', 'Search, media and links')}>
+          <FiSearch aria-hidden="true" />
+        </button>
       </header>
 
       <div className="chat-msgs" ref={scroller} onScroll={onScroll}>
         <div ref={inner}>
+        {!more && msgs !== null && (
+          <p className="chat-e2e"><FiLock aria-hidden="true" /> {L('Poruke su zaključane. Čitate ih samo vas dvoje, ne i FitMapa.', 'Messages are locked. Only the two of you can read them, not FitMapa.')}</p>
+        )}
         {more && (
           <button type="button" className="chat-older" onClick={loadOlder}>
             {L('Učitaj starije poruke', 'Load older messages')}
@@ -341,19 +475,25 @@ function Thread({ convId, conv, me, onBack }) {
             const mine = m.sender_id === me;
             const day = dayLabel(m.created_at, L);
             const showDay = i === 0 || dayLabel(msgs[i - 1].created_at, L) !== day;
+            // ključ druge strane se razlikuje od prethodnog poznatog → javi (reset ili nov nalog za poruke)
+            const newKey = keyChanges.has(m.id);
             return (
-              <div key={m.id} className="chat-row-wrap">
+              <div key={m.id} id={`msg-${m.id}`} className={`chat-row-wrap${flash === m.id ? ' flash' : ''}`}>
                 {showDay && <div className="chat-day"><span>{day}</span></div>}
+                {newKey && <p className="chat-e2e"><FiKey aria-hidden="true" /> {L(`${conv?.other_name || 'Druga strana'}: ključ za poruke je promenjen.`, `${conv?.other_name || 'The other person'}: message key changed.`)}</p>}
                 <div className={`chat-row${mine ? ' mine' : ''}`}>
-                  <div className={`chat-bubble${m.image_path ? ' has-img' : ''}`}>
-                    {m.image_path && <ChatImage path={m.image_path} onOpen={setZoom} onLoad={toBottomIfStuck} />}
-                    {m.body && <span className="chat-text">{m.body}</span>}
+                  <div className={`chat-bubble${m.image ? ' has-img' : ''}`}>
+                    {m.image && <ChatImage image={m.image} onOpen={setZoom} onLoad={toBottomIfStuck} />}
+                    {m.text && <ChatText text={m.text} />}
+                    {m.state === 'waiting' && <span className="chat-text chat-locked"><FiLock aria-hidden="true" /> {L(`Poslato pre nego što su ti poruke bile uključene. Otključaće se kad ${conv?.other_name || 'pošiljalac'} sledeći put otvori FitMapu.`, `Sent before you turned on messages. It unlocks the next time ${conv?.other_name || 'the sender'} opens FitMapa.`)}</span>}
+                    {m.state === 'locked' && <span className="chat-text chat-locked"><FiLock aria-hidden="true" /> {L('Zaključano starim ključem.', 'Locked with an old key.')}</span>}
                     <time>{hhmm(m.created_at)}</time>
                   </div>
                 </div>
                 {mine && lastMine?.id === m.id && (
                   <div className="chat-seen">
                     {otherRead && Date.parse(otherRead) >= Date.parse(m.created_at) ? L('Pročitano', 'Read') : L('Poslato', 'Sent')}
+                    {!m.recipient_key && ` · ${L('čeka da uključi poruke', 'waiting for them to turn on messages')}`}
                   </div>
                 )}
               </div>
@@ -364,6 +504,11 @@ function Thread({ convId, conv, me, onBack }) {
       </div>
 
       {err && <p className="form-error chat-err">{err}</p>}
+      {conv && !conv.other_has_key && (
+        <p className="chat-nokey">
+          {L(`${conv.other_name || 'Druga strana'} još nije uključio/la poruke. Piši slobodno: poruke će se otključati kad ih uključi i kad ti posle toga otvoriš FitMapu.`, `${conv.other_name || 'The other person'} has not turned on messages yet. Write anyway: your messages unlock once they do and you open FitMapa after that.`)}
+        </p>
+      )}
       <form
         className="chat-compose"
         onSubmit={(e) => {
@@ -389,20 +534,50 @@ function Thread({ convId, conv, me, onBack }) {
         </button>
       </form>
 
+      {info && (
+        <ChatInfo
+          loadAll={loadAll}
+          me={me}
+          otherName={conv?.other_name || ''}
+          when={(iso) => shortWhen(iso, L)}
+          ImageView={ChatImage}
+          onJump={jumpTo}
+          onZoom={setZoom}
+          onClose={() => !zoom && setInfo(false)}
+        />
+      )}
       {zoom && <Lightbox src={zoom} onClose={() => setZoom(null)} />}
     </div>
   );
 }
 
-function ChatImage({ path, onOpen, onLoad }) {
+// tekst poruke sa klikabilnim linkovima (samo http/https)
+function ChatText({ text }) {
+  const parts = [];
+  let rest = text;
+  for (const url of linksIn(text)) {
+    const at = rest.indexOf(url);
+    parts.push(rest.slice(0, at), <a key={parts.length} href={url} target="_blank" rel="noopener noreferrer">{url}</a>);
+    rest = rest.slice(at + url.length);
+  }
+  return <span className="chat-text">{parts}{rest}</span>;
+}
+
+function ChatImage({ image, onOpen, onLoad }) {
+  const L = useT();
   const [url, setUrl] = useState(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
-    chatImageUrl(path).then((u) => alive && setUrl(u));
+    chatImageUrl(image).then(
+      (u) => alive && setUrl(u),
+      () => alive && setFailed(true)
+    );
     return () => {
       alive = false;
     };
-  }, [path]);
+  }, [image]);
+  if (failed) return <span className="chat-img chat-img-wait chat-img-bad">{L('Slika nije učitana', 'Photo did not load')}</span>;
   if (!url) return <span className="chat-img chat-img-wait" />;
   return (
     <button type="button" className="chat-img" onClick={() => onOpen(url)}>

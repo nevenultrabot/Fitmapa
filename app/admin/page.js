@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FiCheck, FiX, FiExternalLink, FiMail, FiPhone } from 'react-icons/fi';
 import Avatar from '@/components/Avatar';
+import ChatKeys from '@/components/admin/ChatKeys';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { useSession } from '@/lib/useSession';
 import { formatDate } from '@/lib/format';
@@ -129,6 +130,8 @@ export default function AdminPage() {
           ))}
         </ul>
       )}
+
+      <ChatKeys />
 
       <h2 className="section-title admin-gyms-title">{L('Teretane', 'Gyms')}</h2>
       <p className="small muted">
