@@ -7,6 +7,7 @@ import GymCover from '@/components/GymCover';
 import GymDetails from '@/components/GymDetails';
 import { getSupabase } from '@/lib/supabase';
 import { FOCUS_GYM_EVENT, withGymFields } from '@/lib/data';
+import { fold } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 function distanceKm(a, b) {
@@ -68,8 +69,8 @@ export default function MapExplorer({ embedded = false }) {
   }, []);
 
   const visibleGyms = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let list = gyms.filter((g) => !q || g.name.toLowerCase().includes(q) || (g.address || '').toLowerCase().includes(q));
+    const q = fold(query.trim());
+    let list = gyms.filter((g) => !q || fold(`${g.name} ${g.address || ''}`).includes(q));
     if (userPoint) {
       list = list.map((g) => ({ ...g, distance: distanceKm(userPoint, g) })).sort((a, b) => a.distance - b.distance);
     }
@@ -191,7 +192,7 @@ export default function MapExplorer({ embedded = false }) {
           {selectedGym ? (
             <>
               <button className="link-back" onClick={() => setSelectedId(null)}>
-                ← Sve teretane
+                ← {L('Sve teretane', 'All gyms')}
               </button>
               <GymDetails gym={selectedGym} showPageLink />
             </>
@@ -200,7 +201,7 @@ export default function MapExplorer({ embedded = false }) {
               <div className="sheet-title-row">
                 <h2 className="sheet-title">{L('Teretane', 'Gyms')}</h2>
               </div>
-              <p className="muted small">{L('Izaberi teretanu na mapi ili sa liste da vidiš njene personalne trenere.', 'Pick a gym on the map or from the list to see its personal trainers.')}</p>
+              <p className="muted small">{L('Izaberi teretanu i vidi ko u njoj trenira.', 'Pick a gym and see who trains there.')}</p>
               <input
                 className="input"
                 placeholder={L('Pretraži po nazivu ili adresi…', 'Search by name or address…')}

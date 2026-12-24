@@ -1,7 +1,7 @@
 import Guide from '@/components/Guide';
 
 export const metadata = {
-  title: 'Uputstvo — FitMapa',
+  title: 'Kako radi | FitMapa',
   description: 'Kako se koristi FitMapa: uputstvo za vežbače i za personalne trenere.',
 };
 

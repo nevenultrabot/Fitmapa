@@ -17,7 +17,6 @@ import {
   FiX,
 } from 'react-icons/fi';
 import MapExplorer from './MapExplorer';
-import GymBrowse from './GymBrowse';
 import GymCover from './GymCover';
 import Avatar from './Avatar';
 import Guide from './Guide';
@@ -327,8 +326,8 @@ export default function TrainerHome({ user, profile }) {
               <div className="ch-week-empty">
                 <span>
                   {L(
-                    'Klikni na trening za detalje. Termine praviš, blokiraš i brišeš u panelu — do mesec dana unapred.',
-                    'Tap a session for details. Create, block and delete slots in your dashboard — up to a month ahead.'
+                    'Dodirni trening za detalje.',
+                    'Tap a session for details.'
                   )}
                 </span>
                 <Link href="/panel" className="ch-link">
@@ -412,7 +411,7 @@ export default function TrainerHome({ user, profile }) {
               <p className="ch-empty">{L('Učitavam…', 'Loading…')}</p>
             ) : myGyms.length === 0 ? (
               <div className="ch-empty">
-                <p>{L('Dodaj teretane u kojima radiš — tako te vežbači pronalaze na mapi.', 'Add the gyms where you work — that is how clients find you on the map.')}</p>
+                <p>{L('Dodaj teretane u kojima radiš. Tako te nađu na mapi.', 'Add the gyms where you work. That’s how clients find you on the map.')}</p>
                 <Link href="/panel?tab=profile" className="ch-btn ch-btn-main ch-btn-sm">
                   <FiPlus aria-hidden="true" /> {L('Dodaj teretanu', 'Add gym')}
                 </Link>
@@ -493,7 +492,6 @@ export default function TrainerHome({ user, profile }) {
       <section className={`home-map ch-map${glowCls('map')}`} ref={refs.map} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
-      <GymBrowse />
 
       {openBooking && (
         <TrainerSessionDialog

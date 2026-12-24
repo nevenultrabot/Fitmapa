@@ -13,8 +13,9 @@ import { LogoMark } from './Logo';
 import HeroMap from './HeroMap';
 import AudCta from './AudCta';
 import MapExplorer from './MapExplorer';
-import GymBrowse from './GymBrowse';
 import HomeGyms from './HomeGyms';
+import HomeTrainers from './HomeTrainers';
+import HomeEnd from './HomeEnd';
 import Guide, { GUIDE_EVENT } from './Guide';
 import { useSession } from '@/lib/useSession';
 import { tr, useT } from '@/lib/i18n';
@@ -23,8 +24,9 @@ import { tr, useT } from '@/lib/i18n';
    Početna stranica
    1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → veliki logo i kratak uvod, pa brzo
       jedna za drugom dve kartice (za vežbače i za trenere) + „Registruj se”
-   2. UPUTSTVO (components/Guide.js) odmah ispod uvoda (izlazi preko njega kao zavesa)
-   3. MAPA (+ na telefonu pretraga i slajder teretana)
+   2. TRENERI sa prvim slobodnim terminom (components/HomeTrainers.js)
+   3. UPUTSTVO (components/Guide.js)   4. TERETANE (components/HomeGyms.js)   5. MAPA   6. POZIV (components/HomeEnd.js)
+   Redosled je namerno: šta je ovo → ima li koga → kako radi → gde je → napravi nalog.
    (Sekcija „Put ka preokretu…” sa koracima i stickmanima je skinuta 15.12. — sačuvana na Desktop-u
     u folderu „fitmapa stvari van upotrebe”.)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
@@ -110,8 +112,9 @@ export default function Intro() {
   const scrollToEl = (el) => {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
   };
-  // strelica dole vodi na sledeću sekciju — Uputstvo
   const goAnim = useCallback(() => scrollToEl(document.getElementById('uputstvo')), []);
+  // strelica dole vodi na sledeću sekciju
+  const goNext = useCallback(() => scrollToEl(document.querySelector('.htr')), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
   // gost klikne karticu „Za vežbače” / „Za trenere” → spusti se na uputstvo, na tu stranu
   const goGuide = useCallback(
@@ -213,30 +216,33 @@ export default function Intro() {
         </div>
         {phase === 'welcome' && (
           <div className="home-intro-foot">
-            <button className="home-arrow" onClick={goAnim} aria-label={L('Nastavi dole', 'Scroll down')}>
+            <button className="home-arrow" onClick={goNext} aria-label={L('Nastavi dole', 'Scroll down')}>
               <FiChevronDown aria-hidden="true" />
             </button>
           </div>
         )}
       </section>
 
-      {/* 2. UPUTSTVO odmah ispod uvoda: Vežbači / Treneri (prevlačenje, sama se menja na 8 s) */}
+      {/* 2. TRENERI sa prvim slobodnim terminom (dokaz da ovde ima koga da se zakaže) */}
+      <HomeTrainers />
+
+      {/* 3. UPUTSTVO: Vežbači / Treneri (prevlačenje, strane se menjaju same) */}
       <Guide />
 
       {/* „produžetak”: uputstvo ostaje na mestu još pola ekrana skrolovanja, da se ne preskoči odmah */}
       <div className="hs-dwell" aria-hidden="true" />
 
-      {/* 3. TERETANE: slajder na 3D ploči + stikman na konopcu */}
+      {/* 4. TERETANE: slajder na 3D ploči + stikman na konopcu */}
       <HomeGyms />
 
       </div>
 
-      {/* 4. MAPA (obična, bez zavese) — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 5. MAPA (obična, bez zavese) — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
-      {/* telefon: pretraga i slajder teretana ispod mape */}
-      <GymBrowse />
+      {/* 6. poslednji poziv: registracija */}
+      <HomeEnd />
 
     </div>
   );
@@ -352,12 +358,12 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
         <h1 className="hs-intro-title">
           {aud === 'client' ? (
             <span key="c" className="hs-swap">
-              {L('Pronađi trenera.', 'Find a trainer.')} <span className="onb-accent">{L('Zakaži trening.', 'Book a session.')}</span>
+              {L('Nađi trenera.', 'Find a trainer.')} <span className="onb-accent">{L('Zakaži trening.', 'Book a session.')}</span>
             </span>
           ) : (
             <span key="t" className="hs-swap">
-              {L('Napravi raspored.', 'Set your schedule.')}{' '}
-              <span className="onb-accent">{L('Klijenti zakazuju sami.', 'Clients book themselves.')}</span>
+              {L('Ti treniraš.', 'You train.')}{' '}
+              <span className="onb-accent">{L('Vežbači zakazuju sami.', 'Clients book themselves.')}</span>
             </span>
           )}
         </h1>
@@ -365,12 +371,12 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           <span key={aud} className="hs-swap">
           {aud === 'client'
             ? L(
-                'Klikni na teretanu, pogledaj trenere i rezerviši slobodan termin — bez poziva i dopisivanja.',
-                'Pick a gym, see its trainers and book a free slot — no calls or messages.'
+                'Vidiš ko je slobodan i uzmeš termin. Bez zvanja i dogovaranja.',
+                'See who is free and take a slot. No calls, no back-and-forth.'
               )
             : L(
-                'Tvoji termini i istorija svakog klijenta — sve na jednom mestu.',
-                'Your slots and every client’s history — all in one place.'
+                'Raspored, vežbači i uplate na jednom mestu.',
+                'Schedule, clients and payments in one place.'
               )}
           </span>
         </p>
@@ -389,11 +395,11 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
             <FiUser aria-hidden="true" /> {L('Za vežbače', 'For clients')}
           </span>
           <h2>
-            {L('Tvoj trener je', 'Your trainer is')}{' '}
-            <span className="onb-accent">{L('bliže nego što misliš', 'closer than you think')}</span>
+            {L('Treneri u tvojoj teretani,', 'Trainers at your gym,')}{' '}
+            <span className="onb-accent">{L('termini na dlanu', 'slots at a glance')}</span>
           </h2>
           <p>
-            {L('Uporedi trenere u svojoj teretani i zakaži u par klikova.', 'Compare the trainers at your gym and book in a few taps.')}
+            {L('Uporedi ih, izaberi dan i zakaži za minut.', 'Compare them, pick a day and book in a minute.')}
           </p>
         </article>
 
@@ -409,10 +415,10 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
             <FiCalendar aria-hidden="true" /> {L('Za trenere', 'For trainers')}
           </span>
           <h2>
-            {L('Manje dogovaranja,', 'Less arranging,')} <span className="onb-accent">{L('više treninga', 'more training')}</span>
+            {L('Manje dopisivanja,', 'Less texting,')} <span className="onb-accent">{L('više treninga', 'more training')}</span>
           </h2>
           <p>
-            {L('Raspored napraviš jednom — klijenti sami biraju termin.', 'Set your schedule once — clients pick a slot themselves.')}
+            {L('Termini se prave sami. Ti samo blokiraš kad ne radiš.', 'Slots are created for you. You just block the times you’re off.')}
           </p>
         </article>
       </div>

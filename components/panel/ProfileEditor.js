@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { FaStar, FaRegStar } from 'react-icons/fa';
 import Avatar from '@/components/Avatar';
 import GymForm from '@/components/GymForm';
 import { getSupabase, errorMessage } from '@/lib/supabase';
 import { uploadPhoto } from '@/lib/upload';
+import { fold } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 const MAX_PHOTOS = 8;
@@ -144,10 +145,10 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
           <span className="small muted">{form.bio.length}/600 · {L('ovde napiši iskustvo, čime se baviš i cene', 'write your experience, what you do and your prices here')}</span>
         </label>
         <p className="small muted optional-note">
-          {L('Polja ispod su', 'The fields below are')} <strong>{L('opciona', 'optional')}</strong>{' '}
+          {L('Polja ispod su', 'The fields below are')} <strong>{L('opciona', 'optional')}</strong>
           {L(
-            '— popuni samo ono što želiš da klijenti vide. Prazna polja se na tvom profilu ne prikazuju.',
-            '— fill in only what you want clients to see. Empty fields are not shown on your profile.'
+            '. Prazna polja se ne prikazuju.',
+            '. Empty fields are not shown.'
           )}
         </p>
         {/* specijalnosti, godine iskustva i cena po treningu su sklonjeni — trener to piše u opis */}
@@ -192,7 +193,7 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
             <strong>{L('Profil je javan', 'Profile is public')}</strong>
             <span className="small muted">
               {' '}
-              {L('— klijenti te vide na mapi i mogu da zakazuju.', '— clients see you on the map and can book.')}{' '}
+              {L('— vežbači te vide na mapi i mogu da zakazuju.', '— clients see you on the map and can book.')}{' '}
               {trainer.is_approved
                 ? ''
                 : L('Novi profil prvo pregleda administrator; postaje vidljiv čim ga odobri.', 'A new profile is reviewed by an admin first; it becomes visible once approved.')}
@@ -200,7 +201,7 @@ export default function ProfileEditor({ userId, profile, trainer, myGyms, onSave
           </span>
         </label>
         {form.is_published && myGyms.length === 0 && (
-          <p className="alert alert-warn">{L('Izaberi bar jednu teretanu iznad, inače te klijenti neće videti na mapi.', 'Choose at least one gym above, otherwise clients won’t see you on the map.')}</p>
+          <p className="alert alert-warn">{L('Izaberi bar jednu teretanu iznad, inače te vežbači neće videti na mapi.', 'Choose at least one gym above, otherwise clients won’t see you on the map.')}</p>
         )}
 
         <button className="btn btn-primary btn-block" disabled={saving}>
@@ -236,26 +237,26 @@ function GymPicker({ userId, myGyms, isAdmin, onChanged }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const allGyms = useRef(null);
   const [editing, setEditing] = useState(null); // null | 'new' | gym
   const [error, setError] = useState('');
   const myIds = new Set(myGyms.map((g) => g.id));
 
   // Pretraga teretana po nazivu ili adresi (sa malim zakašnjenjem dok kucaš)
   useEffect(() => {
-    const q = query.trim().replace(/[,()%*]/g, ' ');
+    const q = fold(query.trim());
     if (q.length < 2) {
       setResults([]);
       return;
     }
     setSearching(true);
     const t = setTimeout(async () => {
-      const { data } = await getSupabase()
-        .from('gyms')
-        .select('id, name, address')
-        .or(`name.ilike.%${q}%,address.ilike.%${q}%`)
-        .order('name')
-        .limit(8);
-      setResults(data || []);
+      // spisak je kratak, pa se učita jednom i pretražuje ovde (i bez kvačica: „smek” nađe „Šmek”)
+      if (!allGyms.current) {
+        const { data } = await getSupabase().from('gyms').select('id, name, address').order('name');
+        allGyms.current = data || [];
+      }
+      setResults(allGyms.current.filter((g) => fold(`${g.name} ${g.address || ''}`).includes(q)).slice(0, 8));
       setSearching(false);
     }, 250);
     return () => clearTimeout(t);
@@ -294,12 +295,8 @@ function GymPicker({ userId, myGyms, isAdmin, onChanged }) {
     <section className="card">
       <h2 className="section-title">{L('Teretane u kojima radim', 'Gyms where I work')}</h2>
       <p className="small muted">
-        {L('Klijenti te pronalaze preko ovih teretana na mapi. Zvezdicom označi', 'Clients find you through these gyms on the map. Use the star to mark your')}{' '}
-        <strong>{L('primarnu', 'primary')}</strong>
-        {L(
-          ': tamo ti se prave automatski termini, a treninge u ostalim teretanama klijenti šalju kao zahtev koji ti potvrđuješ.',
-          ' gym: automatic slots are created there, and sessions at your other gyms are sent by clients as requests you confirm.'
-        )}
+        {L('Zvezdicom označi', 'Use the star to mark your')} <strong>{L('primarnu', 'primary')}</strong>
+        {L(': tu se prave tvoji termini. Trening u drugoj teretani potvrđuješ ti.', ' gym: your slots are created there. Sessions at another gym need your OK.')}
       </p>
       {noPrimary && <p className="alert alert-warn">{L('Označi zvezdicom svoju primarnu teretanu.', 'Mark your primary gym with the star.')}</p>}
 
@@ -323,7 +320,7 @@ function GymPicker({ userId, myGyms, isAdmin, onChanged }) {
               <span className="my-gyms-text">
                 <strong>
                   {g.name}
-                  {g.is_primary && <span className="pill pill-primary">primarna</span>}
+                  {g.is_primary && <span className="pill pill-primary">{L('primarna', 'primary')}</span>}
                   {g.is_approved === false && <span className="pill pill-warn">{L('čeka odobrenje', 'awaiting approval')}</span>}
                 </strong>
                 {g.address && <span className="small muted">{g.address}</span>}
@@ -379,8 +376,8 @@ function GymPicker({ userId, myGyms, isAdmin, onChanged }) {
         ) : (
           <p className="small muted gym-missing">
             {L(
-              'Tvoje teretane nema na listi? Pošalji nam njen naziv i adresu preko kontakata u dnu stranice — dodaćemo je.',
-              'Your gym isn’t listed? Send us its name and address via the contacts at the bottom of the page — we’ll add it.'
+              'Nema tvoje teretane? Redovno dodajemo nove. Do tada izaberi najbližu.',
+              'Your gym isn’t listed? We add new ones regularly. Until then, pick the nearest one.'
             )}
           </p>
         ))}

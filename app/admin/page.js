@@ -45,8 +45,8 @@ export default function AdminPage() {
   const approveTrainer = (t, yes) =>
     run(t.id, () => getSupabase().rpc('approve_trainer', { p_trainer_id: t.id, p_approve: yes }),
       yes
-        ? L(`${t.full_name || 'Trener'} je odobren i sada je vidljiv klijentima.`, `${t.full_name || 'Trainer'} is approved and now visible to clients.`)
-        : L(`${t.full_name || 'Trener'} više nije vidljiv klijentima.`, `${t.full_name || 'Trainer'} is no longer visible to clients.`));
+        ? L(`${t.full_name || 'Trener'} je odobren i sada je vidljiv vežbačima.`, `${t.full_name || 'Trainer'} is approved and now visible to clients.`)
+        : L(`${t.full_name || 'Trener'} više nije vidljiv vežbačima.`, `${t.full_name || 'Trainer'} is no longer visible to clients.`));
 
   if (loading || !user || !profile) return <div className="page"><p className="muted">{L('Učitavam…', 'Loading…')}</p></div>;
   if (!profile.is_admin) {
@@ -68,7 +68,7 @@ export default function AdminPage() {
     <div className="page admin-page">
       <h1>{L('Administracija', 'Admin')}</h1>
       <p className="small muted">
-        {L('Novi treneri su vidljivi klijentima tek kad ih odobriš.', 'New trainers become visible to clients only once you approve them.')}
+        {L('Novi treneri su vidljivi vežbačima tek kad ih odobriš.', 'New trainers become visible to clients only once you approve them.')}
       </p>
       {message && <p className={`alert alert-${message.type}`} onClick={() => setMessage(null)}>{message.text}</p>}
 

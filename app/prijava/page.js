@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { MIN_PASSWORD, safeNext } from '@/lib/auth';
 import { getSupabase, errorMessage, getRememberMe, setRememberMe } from '@/lib/supabase';
 import { useT } from '@/lib/i18n';
@@ -23,6 +24,7 @@ export default function LoginPage() {
   const [info, setInfo] = useState('');
   const [next, setNext] = useState(null);
   const [remember, setRemember] = useState(true);
+  const [showPass, setShowPass] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -124,8 +126,25 @@ export default function LoginPage() {
     }
   }
 
+  // naslov prati zašto je čovek ovde: bira termin, registruje se kao trener ili se samo prijavljuje
+  const picking = Boolean(next && next.startsWith('/trener/') && next.includes('termin='));
+  const head =
+    mode === 'signup'
+      ? role === 'trainer'
+        ? [L('Otvori svoj raspored', 'Open your schedule'), L('Vežbači zakazuju sami, a ti potvrđuješ samo izuzetke.', 'Clients book themselves. You only confirm the exceptions.')]
+        : picking
+          ? [L('Još nalog i termin je tvoj', 'One account and the slot is yours'), L('Vraćamo te pravo na izabrani termin.', 'We’ll take you straight back to your slot.')]
+          : [L('Napravi nalog', 'Create an account'), L('Besplatno je i traje manje od minuta.', 'It’s free and takes less than a minute.')]
+      : [L('Prijavi se', 'Sign in'), picking ? L('Vraćamo te pravo na izabrani termin.', 'We’ll take you straight back to your slot.') : L('Tvoji treninzi te čekaju.', 'Your sessions are waiting.')];
+
   return (
     <div className="page narrow auth-neutral">
+      {mode !== 'forgot' && (
+        <header className="auth-head">
+          <h1>{head[0]}</h1>
+          <p className="muted">{head[1]}</p>
+        </header>
+      )}
       <div className="card">
         <div className="tabs">
           <button className={mode !== 'signup' ? 'tab active' : 'tab'} onClick={() => switchMode('login')}>
@@ -163,7 +182,7 @@ export default function LoginPage() {
             </label>
             {resetStep === 2 && !showCode && (
               <button type="button" className="link-btn" onClick={() => setShowCode(true)}>
-                U emailu imam kod umesto linka
+                {L('U emailu imam kod umesto linka', 'My email has a code instead of a link')}
               </button>
             )}
             {resetStep === 2 && showCode && (
@@ -233,11 +252,13 @@ export default function LoginPage() {
               </fieldset>
               <label className="field">
                 <span>{L('Ime i prezime', 'Full name')}</span>
-                <input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                <input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required maxLength={80} autoComplete="name" />
               </label>
               <label className="field">
-                <span>{L('Telefon', 'Phone')}</span>
-                <input className="input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06x xxx xxxx" />
+                <span>
+                  {L('Telefon', 'Phone')} <span className="field-opt">{L('nije obavezno', 'optional')}</span>
+                </span>
+                <input className="input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06x xxx xxxx" maxLength={30} autoComplete="tel" inputMode="tel" />
               </label>
             </>
           )}
@@ -247,9 +268,10 @@ export default function LoginPage() {
           </label>
           <label className="field">
             <span>{L('Lozinka', 'Password')}</span>
+            <span className="pass-wrap">
             <input
               className="input"
-              type="password"
+              type={showPass ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -257,6 +279,10 @@ export default function LoginPage() {
               placeholder={mode === 'login' ? undefined : L(`Najmanje ${MIN_PASSWORD} znakova`, `At least ${MIN_PASSWORD} characters`)}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             />
+            <button type="button" className="pass-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? L('Sakrij lozinku', 'Hide password') : L('Prikaži lozinku', 'Show password')}>
+              {showPass ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+            </button>
+            </span>
           </label>
           <div className="login-extra">
             <label className="remember-me">

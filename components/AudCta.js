@@ -33,13 +33,19 @@ export default function AudCta({ aud = 'client', role = null, onFind, login = fa
   } else {
     btn = (
       <Link href={aud === 'trainer' ? '/prijava?registracija=1&uloga=trener' : '/prijava?registracija=1'} className="aud-cta-main">
-        <FiUserPlus aria-hidden="true" /> {L('Registruj se', 'Sign up')}
+        <FiUserPlus aria-hidden="true" /> {L('Registruj se besplatno', 'Sign up for free')}
       </Link>
     );
   }
   return (
     <div className={`aud-cta ${className}`}>
       {btn}
+      {/* gost u uvodu: prvo može da razgleda, bez naloga */}
+      {login && !role && aud === 'client' && (
+        <Link href="/treneri" className="aud-cta-alt">
+          {L('Pogledaj ko je slobodan', 'See who is free')}
+        </Link>
+      )}
       {login && !role && (
         <span className="aud-cta-login">
           {L('Već imaš nalog?', 'Already have an account?')} <Link href="/prijava">{L('Prijavi se', 'Sign in')}</Link>

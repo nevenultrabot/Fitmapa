@@ -32,7 +32,7 @@ function gymCardHTML(gym) {
       <strong>${esc(gym.name)}</strong>
       ${gym.address ? `<span class="gym-hover-line">${esc(gym.address)}</span>` : ''}
       ${gym.opening_hours ? `<span class="gym-hover-line muted">${esc(gym.opening_hours)}</span>` : ''}
-      <span class="gym-hover-cta">${tr('Klikni za detalje i trenere →', 'Click for details and trainers →')}</span>
+      <span class="gym-hover-cta">${tr('Vidi trenere →', 'See trainers →')}</span>
     </div>
   </div>`;
 }
@@ -263,7 +263,7 @@ export default function MapView({
         setLocating(false);
         setNotice(
           err.code === 1
-            ? tr('Lokacija nije dozvoljena. Prikazujem Novi Sad — možeš je uključiti u podešavanjima pregledača.', 'Location is not allowed. Showing Novi Sad — you can turn it on in your browser settings.')
+            ? tr('Lokacija je isključena, pa prikazujem ceo Novi Sad.', 'Location is not allowed. Showing Novi Sad — you can turn it on in your browser settings.')
             : tr('Ne mogu da pronađem lokaciju (GPS isključen?). Prikazujem Novi Sad.', 'Cannot find your location (GPS off?). Showing Novi Sad.')
         );
         mapRef.current?.flyTo({ center: [NOVI_SAD.lng, NOVI_SAD.lat], zoom: 13 });

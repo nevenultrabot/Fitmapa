@@ -6,6 +6,7 @@ import { FiArrowRight, FiChevronLeft, FiChevronRight, FiMapPin, FiSearch } from 
 import GymCover from './GymCover';
 import { getSupabase } from '@/lib/supabase';
 import { FOCUS_GYM_EVENT, withGymFields } from '@/lib/data';
+import { fold } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 const AUTO_MS = 4000; // slajder se sam pomera na sledeću teretanu
@@ -37,8 +38,8 @@ export default function GymBrowse() {
   }, []);
 
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (gyms || []).filter((g) => !q || `${g.name} ${g.address || ''}`.toLowerCase().includes(q));
+    const q = fold(query.trim());
+    return (gyms || []).filter((g) => !q || fold(`${g.name} ${g.address || ''}`).includes(q));
   }, [gyms, query]);
 
   const go = useCallback(
@@ -156,11 +157,18 @@ export default function GymBrowse() {
                 <button type="button" onClick={() => step(-1)} aria-label={L('Prethodna teretana', 'Previous gym')}>
                   <FiChevronLeft aria-hidden="true" />
                 </button>
-                <div className="gym-slider-dots" aria-hidden="true">
-                  {list.map((g, i) => (
-                    <span key={g.id} className={i === index ? 'on' : ''} />
-                  ))}
-                </div>
+                {/* mnogo teretana: brojač umesto tačkica (tačkice bi izašle van ekrana) */}
+                {list.length > 10 ? (
+                  <span className="gym-slider-count">
+                    {index + 1} / {list.length}
+                  </span>
+                ) : (
+                  <div className="gym-slider-dots" aria-hidden="true">
+                    {list.map((g, i) => (
+                      <span key={g.id} className={i === index ? 'on' : ''} />
+                    ))}
+                  </div>
+                )}
                 <button type="button" onClick={() => step(1)} aria-label={L('Sledeća teretana', 'Next gym')}>
                   <FiChevronRight aria-hidden="true" />
                 </button>

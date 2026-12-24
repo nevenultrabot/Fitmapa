@@ -22,12 +22,12 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     Promise.all([
       self.registration.showNotification(data.title || 'FitMapa', {
-        body: data.body || 'Imaš novu rezervaciju.',
+        body: data.body || 'Imaš novo obaveštenje.',
         icon: '/icon-192.png',
         badge: '/badge-72.png',
         tag: data.tag,
         renotify: Boolean(data.tag),
-        data: { url: data.url || '/panel' },
+        data: { url: data.url || '/' },
       }),
       setBadge(data.badge),
       // otvorena aplikacija odmah osveži zvonce
@@ -40,7 +40,8 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || '/panel', self.location.origin).href;
+  let url = new URL(event.notification.data?.url || '/', self.location.origin);
+  url = (url.origin === self.location.origin ? url : new URL('/', self.location.origin)).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {

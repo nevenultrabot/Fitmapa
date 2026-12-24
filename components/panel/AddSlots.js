@@ -42,17 +42,17 @@ export default function AddSlots(props) {
           <>
             <p className="small">
               {L(
-                'Aplikacija sama pravi sve termine: svaki dan od 07 do 22h, po 60 minuta, mesec dana unapred, u tvojoj primarnoj teretani. Ti samo blokiraš termine ili cele dane kad ne radiš — u Rasporedu.',
-                'The app creates all slots for you: every day from 07:00 to 22:00, 60 minutes each, a month ahead, at your primary gym. You just block slots or whole days when you don’t work — in Schedule.'
+                'Svaki dan od 07 do 22h, po sat vremena, mesec dana unapred, u tvojoj primarnoj teretani. Kad ne radiš, blokiraš termin ili ceo dan u Rasporedu.',
+                'Every day from 07:00 to 22:00, one hour each, a month ahead, at your primary gym. When you’re off, block a slot or a whole day in Schedule.'
               )}
             </p>
             <button type="button" className="btn btn-primary" onClick={onDone}>
-              {L('Idi na raspored i blokiraj', 'Go to schedule and block')}
+              {L('Otvori raspored', 'Open schedule')}
             </button>
           </>
         ) : (
           <p className="small">
-            {L('Ručni režim: aplikacija ne pravi termine — praviš ih sam ispod.', 'Manual mode: the app doesn’t create slots — you create them below.')}
+            {L('Termine dodaješ sam, ispod.', 'You add the slots yourself, below.')}
           </p>
         )}
         {modeMsg && <p className={`alert alert-${modeMsg.type}`}>{modeMsg.text}</p>}
@@ -130,9 +130,9 @@ function ManualSlots({ gyms, week, weekOffset = 0, onWeekChange, presetDay, onDo
     if (error) {
       setMessage({ type: 'error', text: errorMessage(error) });
     } else if (data === 0) {
-      setMessage({ type: 'warn', text: L('Nije napravljen nijedan novi termin — već postoje u tom vremenu ili je to vreme prošlo.', 'No new slots were created — they already exist at that time or the time has passed.') });
+      setMessage({ type: 'warn', text: L('Nema novih termina. Već postoje ili je to vreme prošlo.', 'No new slots. They already exist or the time has passed.') });
     } else {
-      setMessage({ type: 'ok', text: L(`Napravljeno ${data} termina. Klijenti ih već vide.`, `Created ${data} slots. Clients can already see them.`) });
+      setMessage({ type: 'ok', text: L(`Napravljeno ${data} termina. Vežbači ih već vide.`, `Created ${data} slots. Clients can already see them.`) });
       setTimeout(onDone, 1200);
     }
   }
@@ -144,8 +144,8 @@ function ManualSlots({ gyms, week, weekOffset = 0, onWeekChange, presetDay, onDo
         {onWeekChange && <WeekNav offset={weekOffset} onChange={onWeekChange} week={week} className="addslots-week" />}
         <p className="small muted">
           {L(
-            'Izaberi nedelju, dane i radno vreme — termini se prave sami. Možeš da ih napraviš do mesec dana unapred (npr. za paket treninga). Za drugačije vreme po danima (npr. subotom ujutru) dodaj ih u dva navrata.',
-            'Choose the week, days and working hours — the slots are created automatically. You can create them up to a month ahead (e.g. for a session package). For different hours on some days (e.g. Saturday mornings), add them in two rounds.'
+            'Izaberi nedelju, dane i vreme. Za drugačije vreme subotom dodaj termine još jednom.',
+            'Choose the week, days and hours. For different Saturday hours, just add slots again.'
           )}
         </p>
       </div>

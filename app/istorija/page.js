@@ -96,7 +96,9 @@ export default function HistoryPage() {
     const lines = [...filtered]
       .reverse()
       .map((r) => [dayKey(r.start), formatTime(r.start), formatTime(r.end), r.personName, r.gym]);
-    const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    // ime koje počinje sa = + - @ Excel bi pročitao kao formulu → apostrof ispred ga pretvara u običan tekst
+    const cell = (v) => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+    const csv = [head, ...lines].map((l) => l.map(cell).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
@@ -116,7 +118,7 @@ export default function HistoryPage() {
       <h1>{L('Prethodni treninzi', 'Past sessions')}</h1>
       <p className="small muted history-private">
         <FiLock aria-hidden="true" />{' '}
-        {L('Vidiš je samo ti. Ovde su svi odrađeni treninzi, za evidenciju i obračun.', 'Only you can see this. All your completed sessions are here, for records and billing.')}
+        {L('Svi odrađeni treninzi. Vidiš ih samo ti.', 'All your completed sessions. Only you can see them.')}
       </p>
 
       {!isTrainer && myTrainers.length > 0 && (

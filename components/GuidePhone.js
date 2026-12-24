@@ -230,7 +230,7 @@ function Screen({ name, aud }) {
         <>
           <Frame aud={aud} tab="trainers" back>
             <div className="gp-scroll">
-              <span className="gp-link">← {L('Treneri', 'Trainers')}</span>
+              <span className="gp-link">← {L('Svi treneri', 'All trainers')}</span>
               <div className="gp-card gp-profile">
                 <span className="gp-av xl">MP</span>
                 <div className="gp-profile-r">
@@ -250,15 +250,17 @@ function Screen({ name, aud }) {
             <Frame aud={aud} tab="trainers">
               <div className="gp-scroll">
                 <b className="gp-title">{L('Personalni treneri', 'Personal trainers')}</b>
-                <p className="gp-lead">{L('Izaberi trenera i zakaži termin za ovu nedelju.', 'Pick a trainer and book a session for this week.')}</p>
+                <p className="gp-lead">{L('Vidi ko je slobodan i zakaži.', 'See who is free and book.')}</p>
                 <span className="gp-search"><FiSearch /> {L('Ime trenera ili teretana…', 'Trainer name or gym…')}</span>
-                {[['MP', M, L('Slobodno: pon, 14. 12. u 18:00', 'Available: Mon, 14 Dec at 18:00')], ['JS', 'Jelena Savić', L('Slobodno: uto, 15. 12. u 09:00', 'Available: Tue, 15 Dec at 09:00')]].map(([i, n, f], x) => (
+                {[['MP', M, L('pon, 14. 12. u 18:00', 'Mon, 14 Dec at 18:00')], ['JS', 'Jelena Savić', L('uto, 15. 12. u 09:00', 'Tue, 15 Dec at 09:00')], ['SN', 'Stefan Nikolić', L('sre, 16. 12. u 11:00', 'Wed, 16 Dec at 11:00')]].map(([i, n, f], x) => (
                   <div key={i} className="gp-card gp-tile">
-                    <span className="gp-av xl">{i}</span>
-                    <b>{n}</b>
-                    <span>Teretana Centar</span>
-                    <small>{f}</small>
-                    {x === 0 && <Tap />}
+                    <span className="gp-av md">{i}</span>
+                    <span className="gp-txt">
+                      <b>{n}</b>
+                      <small>Teretana Centar</small>
+                      <small className="free">{f}</small>
+                    </span>
+                    <span className="gp-btn">{L('Zakaži', 'Book')}{x === 0 && <Tap />}</span>
                   </div>
                 ))}
               </div>
@@ -363,7 +365,7 @@ function Screen({ name, aud }) {
             <PanelHead on={3} />
             <div className="gp-card">
               <b className="gp-h2">{L('Teretane u kojima radim', 'Gyms where I work')}</b>
-              <p className="gp-small">{L('Klijenti te pronalaze preko ovih teretana na mapi. Zvezdicom označi primarnu: tamo ti se prave automatski termini.', 'Clients find you through these gyms on the map. Star your primary one: that is where automatic slots are created.')}</p>
+              <p className="gp-small">{L('Zvezdicom označi primarnu: tu se prave tvoji termini. Trening u drugoj teretani potvrđuješ ti.', 'Use the star to mark your primary gym: your slots are created there. Sessions at another gym need your OK.')}</p>
               {[['Teretana Centar', 'Jevrejska 12', 1], ['Liman Fit', 'Fruškogorska 5', 0]].map(([n, a, st]) => (
                 <div key={n} className="gp-gymrow box sel">
                   <span className={`gp-star${st ? ' on' : ''}`}>{st ? <FaStar /> : <FaRegStar />}</span>
@@ -398,7 +400,7 @@ function Screen({ name, aud }) {
             <div className="gp-banner">
               <b className="gp-h2">{L('Raspored', 'Schedule')}</b>
               <WeekNav className="right" />
-              <p>{L('Automatski termini: aplikacija sama pravi sve termine svaki dan od 07 do 22h, mesec dana unapred. Blokiraj termine ili cele dane kad ne radiš.', 'Automatic slots: the app creates every slot each day from 07:00 to 22:00, a month ahead. Block slots or whole days when you don’t work.')}</p>
+              <p>{L('Termini se prave sami, od 07 do 22h, mesec dana unapred. Ti samo blokiraj kad ne radiš.', 'Slots are created for you, 07:00 to 22:00, a month ahead. Just block the times you’re off.')}</p>
             </div>
             <div className="gp-stats">
               <span><b>1</b>{L('zakazano', 'booked')}</span>
@@ -559,7 +561,7 @@ function BookCard({ days, tap }) {
           </span>
         ))}
       </div>
-      <small className="gp-small">{L('Plaćanje je na licu mesta, po dogovoru sa trenerom.', 'Payment is on site, as agreed with the trainer.')}</small>
+      <small className="gp-small">{L('Plaćaš treneru na licu mesta.', 'You pay the trainer in person.')}</small>
     </div>
   );
 }
@@ -571,7 +573,7 @@ function PanelHead({ on, badge }) {
       <b className="gp-h1">Marko Petrović</b>
       <p className="gp-small">{L('Profil je javan', 'Profile is public')} · <u>{L('Pogledaj kako ga drugi vide →', 'See how others see it →')}</u></p>
       <div className={`gp-tabs at-${on}`}>
-        {[L('Raspored', 'Schedule'), L('Pravljenje termina', 'Slot setup'), L('Vežbači', 'Clients'), L('Profil', 'Profile')].map((t, i) => (
+        {[L('Raspored', 'Schedule'), L('Termini', 'Slots'), L('Vežbači', 'Clients'), L('Profil', 'Profile')].map((t, i) => (
           <span key={t} className={i === on ? 'on' : ''}>
             {t}
             {badge && i === 2 && <em>1</em>}

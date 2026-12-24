@@ -34,7 +34,7 @@ export default function GymDetails({ gym, showPageLink = false, showTrainers = t
           <span className="gym-hero-cover">
             <GymCover gym={gym} className="gym-details-cover" />
             <span className="gym-hero-hint">
-              Otvori stranicu <FiArrowUpRight aria-hidden="true" />
+              {L('Otvori stranicu', 'Open page')} <FiArrowUpRight aria-hidden="true" />
             </span>
           </span>
           <h1 className="sheet-title gym-hero-title">

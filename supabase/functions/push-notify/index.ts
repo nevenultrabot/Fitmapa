@@ -102,7 +102,20 @@ export async function vapidHeader(endpoint, publicKey, privateKey, subject) {
   return `vapid t=${head}.${body}.${b64uEncode(sig)}, k=${publicKey}`;
 }
 
+// Adresu uređaja upisuje korisnik, pa se prihvataju samo pravi push servisi (Google, Apple, Mozilla, Microsoft).
+// Bez ovoga bi neko mogao da natera server da šalje zahteve na proizvoljnu adresu.
+const PUSH_HOSTS = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
+export function isPushEndpoint(endpoint) {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === 'https:' && !u.port && PUSH_HOSTS.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function sendPush(sub, message, privateKey) {
+  if (!isPushEndpoint(sub.endpoint)) return new Response(null, { status: 410 }); // 410 = pretplata se briše
   const body = await encryptPayload(enc.encode(JSON.stringify(message)), sub.p256dh, sub.auth);
   return fetch(sub.endpoint, {
     method: 'POST',

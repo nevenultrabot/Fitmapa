@@ -61,17 +61,17 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
 
   const setDay = (key, status) =>
     run(key, () => getSupabase().rpc('set_day_status', { p_day: key, p_status: status }),
-      status === 'blocked' ? L('Dan je blokiran — zakazani termini su ostali netaknuti.', 'Day blocked — booked sessions were left untouched.') : L('Dan je ponovo otvoren.', 'Day reopened.'));
+      status === 'blocked' ? L('Dan je blokiran. Zakazani treninzi ostaju.', 'Day blocked — booked sessions were left untouched.') : L('Dan je ponovo otvoren.', 'Day reopened.'));
 
   const respond = (booking, accept) =>
     run(booking.id, () => getSupabase().rpc('respond_booking', { p_booking_id: booking.id, p_accept: accept }),
-      accept ? L('Zahtev je prihvaćen — trening je potvrđen.', 'Request accepted — session confirmed.') : L('Zahtev je odbijen, termin je ponovo slobodan.', 'Request declined, the slot is free again.'));
+      accept ? L('Zahtev prihvaćen. Trening je potvrđen.', 'Request accepted — session confirmed.') : L('Zahtev je odbijen, termin je ponovo slobodan.', 'Request declined, the slot is free again.'));
 
   function confirmCancel(reopen) {
     const { booking } = cancelling;
     setCancelling(null);
     run(booking.id, () => getSupabase().rpc('cancel_booking', { p_booking_id: booking.id, p_reopen: reopen }),
-      L('Rezervacija je otkazana. Javi se klijentu da ga obavestiš.', 'Booking cancelled. Contact the client to let them know.'));
+      L('Rezervacija je otkazana. Javi se vežbaču da ga obavestiš.', 'Booking cancelled. Contact the client to let them know.'));
   }
 
   if (!week || slots === null) return <p className="muted">{L('Učitavam raspored…', 'Loading schedule…')}</p>;
@@ -99,12 +99,12 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
         <p className="small">
           {mode === 'auto'
             ? L(
-                'Automatski termini: aplikacija sama pravi sve termine svaki dan od 07 do 22h, mesec dana unapred. Blokiraj termine ili cele dane kad ne radiš — blokirani se ne vraćaju. Ručni režim uključuješ u kartici „Pravljenje termina”.',
-                'Automatic slots: the app creates every slot each day from 07:00 to 22:00, a month ahead. Block slots or whole days when you don’t work — blocked ones stay blocked. Switch to manual in the “Slot setup” tab.'
+                'Termini se prave sami, od 07 do 22h, mesec dana unapred. Ti samo blokiraj kad ne radiš.',
+                'Slots are created for you, 07:00 to 22:00, a month ahead. Just block the times you’re off.'
               )
             : L(
-                'Ručni režim: termine praviš sam u kartici „Pravljenje termina”, do mesec dana unapred. Obriši ili blokiraj termine kad ne radiš.',
-                'Manual mode: you create slots yourself in the “Slot setup” tab, up to a month ahead. Delete or block slots when you don’t work.'
+                'Ručni režim: termine dodaješ sam u kartici Termini.',
+                'Manual mode: you add slots yourself in the Slots tab.'
               )}
         </p>
       </div>
@@ -124,7 +124,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
               return (
                 <li key={b.id}>
                   <span>
-                    <strong>{b.client?.full_name || L('Klijent', 'Client')}</strong> · {formatDateTime(s.starts_at)} · {b.place?.name}
+                    <strong>{b.client?.full_name || L('Vežbač', 'Client')}</strong> · {formatDateTime(s.starts_at)} · {b.place?.name}
                     <span className="small muted"> ({L('ističe', 'expires')} {formatDateTime(b.expires_at)})</span>
                   </span>
                   <span className="requests-actions">
@@ -201,7 +201,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
               </div>
 
               {items.length === 0 ? (
-                <p className="small muted day-empty">{L('Nema termina — ovaj dan si nedostupan.', 'No slots — you are unavailable this day.')}</p>
+                <p className="small muted day-empty">{L('Nema termina ovog dana.', 'No slots — you are unavailable this day.')}</p>
               ) : (
                 <ul className="slot-rows">
                   {items.map((s) => {
@@ -222,7 +222,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
                               </span>
                               <div>
                               <strong>
-                                {booking.client?.full_name || L('Klijent', 'Client')}
+                                {booking.client?.full_name || L('Vežbač', 'Client')}
                                 {pending && <span className="pill pill-warn">{L('zahtev', 'request')}</span>}
                               </strong>
                               {booking.client?.phone && (
@@ -239,7 +239,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
                             </div>
                           ) : (
                             <span className={`status-label ${s.status}`}>
-                              {s.status === 'open' ? L('Slobodan', 'Free') : s.status === 'blocked' ? L('Blokiran (klijenti ga ne vide)', 'Blocked (clients can’t see it)') : L('Zauzet', 'Booked')}
+                              {s.status === 'open' ? L('Slobodan', 'Free') : s.status === 'blocked' ? L('Blokiran (vežbači ga ne vide)', 'Blocked (clients can’t see it)') : L('Zauzet', 'Booked')}
                             </span>
                           )}
                           <span className="small muted">
@@ -314,7 +314,7 @@ export default function Schedule({ userId, week, weekOffset = 0, onWeekChange, o
               <br />
               {formatDateTime(cancelling.slot.starts_at)}
             </p>
-            <p className="small muted">{L('Klijent će u aplikaciji videti da si otkazao. Preporuka: javi mu se i porukom.', 'The client will see in the app that you cancelled. Tip: send them a message too.')}</p>
+            <p className="small muted">{L('Vežbač će u aplikaciji videti da si otkazao. Preporuka: javi mu se i porukom.', 'The client will see in the app that you cancelled. Tip: send them a message too.')}</p>
             <div className="modal-actions column">
               <button className="btn btn-danger" onClick={() => confirmCancel(true)}>
                 {L('Otkaži i oslobodi termin za druge', 'Cancel and free the slot for others')}

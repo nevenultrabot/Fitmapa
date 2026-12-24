@@ -33,6 +33,7 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' }, // isto kao frame-ancestors, za starije pregledače
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }, // drugi sajt ne može da drži vezu sa otvorenom FitMapom
           { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=(), payment=(), usb=()' },
         ],
       },

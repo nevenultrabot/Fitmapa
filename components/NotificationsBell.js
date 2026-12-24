@@ -218,7 +218,7 @@ export default function NotificationsBell({ userId, role }) {
               <span>
                 <strong>
                   {isTrainer
-                    ? `${LABEL[b.status] ? L(...LABEL[b.status]) : L('Rezervacija', 'Booking')}: ${b.client?.full_name || L('Klijent', 'Client')}`
+                    ? `${LABEL[b.status] ? L(...LABEL[b.status]) : L('Rezervacija', 'Booking')}: ${b.client?.full_name || L('Vežbač', 'Client')}`
                     : `${L('Trener je otkazao trening', 'Your trainer cancelled')}: ${b.trainers?.profiles?.full_name || L('Trener', 'Trainer')}`}
                 </strong>
                 <small>{b.slots?.starts_at ? cap(`${formatDayShort(b.slots.starts_at)} ${L('u', 'at')} ${formatTime(b.slots.starts_at)}`) : ''}</small>

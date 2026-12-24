@@ -17,7 +17,6 @@ import {
   FiX,
 } from 'react-icons/fi';
 import MapExplorer from './MapExplorer';
-import GymBrowse from './GymBrowse';
 import GymCover from './GymCover';
 import Avatar from './Avatar';
 import Guide from './Guide';
@@ -383,7 +382,7 @@ export default function ClientHome({ user, profile }) {
             {ready && weekCount > 0 && (
               <p className="ch-week-hint">
                 {L(
-                  'Klikni na trening za detalje ili otkazivanje. Zakazati možeš do mesec dana unapred.',
+                  'Dodirni trening za detalje ili otkazivanje.',
                   'Tap a session for details or to cancel. You can book up to a month ahead.'
                 )}
               </p>
@@ -516,7 +515,6 @@ export default function ClientHome({ user, profile }) {
       <section className={`home-map ch-map${glowCls('map')}`} ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
-      <GymBrowse />
 
       {openBooking && (
         <SessionDialog

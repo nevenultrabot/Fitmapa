@@ -68,7 +68,7 @@ export default function UserMenu({ user, profile, onLogout, onNavigate }) {
   const items = isTrainer
     ? [
         { href: '/panel', label: L('Moj panel', 'My dashboard'), icon: FiCalendar, hint: L('raspored', 'schedule') },
-        { href: '/panel?tab=add', label: L('Pravljenje termina', 'Slot setup'), icon: FiPlusCircle },
+        { href: '/panel?tab=add', label: L('Podesi termine', 'Set up slots'), icon: FiPlusCircle },
         { href: '/panel?tab=clients', label: L('Vežbači', 'Clients'), icon: FiUsers, badge: requests },
         { href: profileHref, label: L('Moj profil', 'My profile'), icon: FiUser, hint: L('izmene i prethodni treninzi', 'edit and past sessions') },
       ]

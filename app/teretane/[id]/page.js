@@ -45,7 +45,7 @@ export default function GymPage() {
 
   return (
     <div className="page page-wide">
-      <Link href="/teretane" className="link-back">← Sve teretane</Link>
+      <Link href="/teretane" className="link-back">← {L('Sve teretane', 'All gyms')}</Link>
       <div className="gym-page">
         <div className="gym-page-main">
           <div className="card">
@@ -75,7 +75,8 @@ export default function GymPage() {
             )}
           </div>
 
-          {!editing && (
+          {/* prazna galerija se posetiocima ne prikazuje */}
+          {!editing && (canEdit || gym.photos?.length > 0) && (
             <section className="card">
               <h2 className="section-title section-title-lg">
                 {L('Galerija', 'Gallery')} {gym.photos?.length ? <span className="muted small">· {gym.photos.length}</span> : null}
@@ -85,7 +86,7 @@ export default function GymPage() {
               ) : (
                 <p className="muted">
                   {canEdit
-                    ? L('Galerija je prazna — dodaj slike preko „Uredi teretanu”.', 'The gallery is empty — add photos via “Edit gym”.')
+                    ? L('Galerija je prazna. Dodaj slike preko „Uredi teretanu”.', 'The gallery is empty. Add photos via “Edit gym”.')
                     : L('Teretana još nije dodala slike.', 'This gym has not added photos yet.')}
                 </p>
               )}

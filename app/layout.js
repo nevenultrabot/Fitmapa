@@ -10,8 +10,19 @@ import { LanguageProvider } from '@/lib/i18n';
 const manrope = Manrope({ subsets: ['latin', 'latin-ext'], display: 'swap' });
 
 export const metadata = {
-  title: 'FitMapa — personalni treneri u Novom Sadu',
-  description: 'Pronađi teretanu na mapi, izaberi personalnog trenera i zakaži termin.',
+  metadataBase: new URL('https://fitmapa.vercel.app'),
+  title: 'FitMapa | Personalni treneri u Novom Sadu',
+  description: 'Vidi koji je trener slobodan u tvojoj teretani i zakaži trening za minut. Bez zvanja i dogovaranja.',
+  // kako izgleda link kad ga neko pošalje na WhatsApp, Viber ili Instagram
+  openGraph: {
+    type: 'website',
+    siteName: 'FitMapa',
+    locale: 'sr_RS',
+    title: 'Nađi trenera. Zakaži trening.',
+    description: 'Vidi koji je trener slobodan u tvojoj teretani u Novom Sadu i zakaži za minut.',
+    images: [{ url: '/icon-192.png', width: 192, height: 192, alt: 'FitMapa' }],
+  },
+  twitter: { card: 'summary' },
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'FitMapa', statusBarStyle: 'black-translucent' },

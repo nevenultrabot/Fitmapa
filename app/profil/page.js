@@ -123,8 +123,8 @@ export default function MyProfilePage() {
         {trainers.length === 0 ? (
           <p className="small muted">
             {L(
-              'Još nemaš trenera. Dodaj ga sa njegovog profila ili zakaži trening — posle prvog treninga postaje tvoj trener automatski.',
-              'You have no trainer yet. Add one from their profile or book a session — after the first session they become your trainer automatically.'
+              'Još nemaš trenera. Posle prvog treninga pojaviće se ovde.',
+              'No trainer yet. After your first session they’ll show up here.'
             )}{' '}
             <Link href="/treneri">{L('Pogledaj trenere →', 'Browse trainers →')}</Link>
           </p>

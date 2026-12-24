@@ -13,6 +13,7 @@ import { useSession } from '@/lib/useSession';
 import { loadTrainers } from '@/lib/data';
 import { chatImageUrl, uploadChatImage } from '@/lib/chat';
 import { decryptMessage, encryptMessage, keyState, linksIn, refreshKeys, savedCode, syncWaiting } from '@/lib/e2e';
+import { fold } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 // Poruke: lista razgovora levo, razgovor desno (na telefonu jedno pa drugo).
@@ -620,7 +621,7 @@ function Picker({ isTrainer, me, onPick, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const shown = (list || []).filter((p) => (p.name || '').toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = (list || []).filter((p) => fold(p.name).includes(fold(q.trim())));
 
   return (
     <div className="chat-picker-bg" onClick={onClose}>

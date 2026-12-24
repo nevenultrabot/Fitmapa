@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { FiEdit3, FiClock, FiEye, FiChevronRight } from 'react-icons/fi';
@@ -12,7 +12,7 @@ import { useWeek } from '@/lib/useWeek';
 import WeekNav from '@/components/WeekNav';
 import ContactButtons from '@/components/ContactButtons';
 import { useTrainerClients, AddTrainerButton } from '@/components/TrainerClients';
-import { dayKey, formatDateTime, formatTime } from '@/lib/format';
+import { dayKey, formatDateTime, formatDayShort, formatTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 
 export default function TrainerProfilePage() {
@@ -22,12 +22,19 @@ export default function TrainerProfilePage() {
   const searchParams = useSearchParams();
   const { user, profile } = useSession();
   // vežbač može da zakaže do mesec dana unapred: 0 = ova nedelja … 4
-  const [weekOffset, setWeekOffset] = useState(0);
+  // ?termin=…&n=… : gost je izabrao termin pa se prijavio → vrati ga na istu nedelju i otvori potvrdu
+  const wanted = useRef(searchParams?.get('termin') || null);
+  const [weekOffset, setWeekOffset] = useState(() => Math.min(4, Math.max(0, Number(searchParams?.get('n')) || 0)));
   const week = useWeek(weekOffset);
   const clients = useTrainerClients(id, user);
 
   const [trainer, setTrainer] = useState(undefined);
   const [slots, setSlots] = useState([]);
+  const [slotsReady, setSlotsReady] = useState(false);
+  const [nextFree, setNextFree] = useState(null); // prvi slobodan termin uopšte (ne samo ove nedelje)
+  const [gone, setGone] = useState(false); // izabrani termin je neko uzeo dok se gost prijavljivao
+  const [calSeen, setCalSeen] = useState(true);
+  const calRef = useRef(null);
   const [activeDay, setActiveDay] = useState(null);
   const [gymFilter, setGymFilter] = useState('all');
   const [picked, setPicked] = useState(null);
@@ -45,6 +52,16 @@ export default function TrainerProfilePage() {
       .lt('starts_at', week.end)
       .order('starts_at');
     setSlots(data || []);
+    setSlotsReady(true);
+    const { data: first } = await getSupabase()
+      .from('slots')
+      .select('id, starts_at')
+      .eq('trainer_id', id)
+      .eq('status', 'open')
+      .gt('starts_at', new Date().toISOString())
+      .order('starts_at')
+      .limit(1);
+    setNextFree(first?.[0]?.starts_at || null);
   }, [id, week]);
 
   useEffect(() => {
@@ -71,6 +88,28 @@ export default function TrainerProfilePage() {
       supabase.removeChannel(channel);
     };
   }, [id, loadSlots]);
+
+  // posle prijave: otvori potvrdu za termin koji je gost izabrao
+  useEffect(() => {
+    if (!wanted.current || !slotsReady || !user || !profile || !trainer) return;
+    const slot = slots.find((s) => s.id === wanted.current);
+    wanted.current = null;
+    window.history.replaceState(null, '', `/trener/${id}`);
+    if (profile.role === 'trainer') return;
+    if (slot?.status === 'open') {
+      setActiveDay(dayKey(slot.starts_at));
+      setPicked(slot);
+    } else setGone(true);
+  }, [slots, slotsReady, user, profile, trainer, id]);
+
+  // telefon: traka „Zakaži” dole dok se kalendar ne vidi
+  useEffect(() => {
+    const el = calRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => setCalSeen(e.isIntersecting || e.boundingClientRect.top < 0), { rootMargin: '0px 0px -180px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [trainer]);
 
   const gyms = useMemo(() => (trainer?.trainer_gyms || []).map((tg) => tg.gyms).filter(Boolean), [trainer]);
   const filtered = useMemo(
@@ -110,15 +149,17 @@ export default function TrainerProfilePage() {
       return;
     }
     if (!user) {
-      router.push(`/prijava?next=/trener/${id}`);
+      const back = `/trener/${id}?termin=${slot.id}${weekOffset ? `&n=${weekOffset}` : ''}`;
+      router.push(`/prijava?registracija=1&next=${encodeURIComponent(back)}`);
       return;
     }
+    setGone(false);
     setPicked(slot);
   }
 
   return (
     <div className="page profile-page">
-      <Link href="/mapa" className="link-back">← {L('Mapa', 'Map')}</Link>
+      <Link href="/treneri" className="link-back">← {L('Svi treneri', 'All trainers')}</Link>
 
       {preview && (
         <div className="preview-bar">
@@ -141,7 +182,7 @@ export default function TrainerProfilePage() {
       {isOwn && trainer.is_published && !trainer.is_approved && (
         <p className="alert alert-warn">
           {L(
-            'Tvoj profil čeka odobrenje administratora. Do tada ga vidiš samo ti — klijenti ga ne vide.',
+            'Tvoj profil čeka odobrenje administratora. Do tada ga vidiš samo ti — vežbači ga ne vide.',
             'Your profile is waiting for admin approval. Until then only you can see it — clients cannot.'
           )}
         </p>
@@ -203,9 +244,9 @@ export default function TrainerProfilePage() {
       <div className="profile-grid">
         <div className="profile-main">
           {/* KALENDAR */}
-          <section className="card">
+          <section className="card cal-card" ref={calRef}>
             <div className="cal-head">
-              {/* trener na svom profilu vidi raspored kao klijenti, ali bez zakazivanja */}
+              {/* trener na svom profilu vidi raspored kao vežbači, ali bez zakazivanja */}
               <h2 className="section-title">{isOwn ? L('Moj raspored', 'My schedule') : L('Zakaži termin', 'Book a session')}</h2>
               {week && (
                 <WeekNav
@@ -224,6 +265,8 @@ export default function TrainerProfilePage() {
                 </Link>
               )}
             </div>
+
+            {gone && <p className="alert alert-warn">{L('Taj termin je u međuvremenu zauzet. Izaberi drugi.', 'That slot was just taken. Pick another one.')}</p>}
 
             {gyms.length > 1 && (
               <div className="chips">
@@ -311,8 +354,8 @@ export default function TrainerProfilePage() {
                 )}
                 <p className="small muted">
                   {isOwn
-                    ? L('Ovako klijenti vide tvoje termine. Menjaš ih u panelu.', 'This is how clients see your slots. You change them in the dashboard.')
-                    : L('Plaćanje je na licu mesta, po dogovoru sa trenerom.', 'Payment is on site, as agreed with the trainer.')}
+                    ? L('Ovako vežbači vide tvoje termine.', 'This is how clients see your slots.')
+                    : L('Plaćaš treneru na licu mesta.', 'You pay the trainer in person.')}
                 </p>
               </>
             )}
@@ -358,6 +401,24 @@ export default function TrainerProfilePage() {
         </aside>
       </div>
 
+      {/* telefon: prvi slobodan termin i dugme uvek pri ruci */}
+      {!isOwn && !preview && profile?.role !== 'trainer' && nextFree && !picked && (
+        <div className={`book-bar${calSeen ? '' : ' on'}`} aria-hidden={calSeen}>
+          <span>
+            <small>{L('Prvi slobodan', 'Next free')}</small>
+            <strong>{L(`${formatDayShort(nextFree)} u ${formatTime(nextFree)}`, `${formatDayShort(nextFree)} at ${formatTime(nextFree)}`)}</strong>
+          </span>
+          <button
+            type="button"
+            className="btn btn-primary"
+            tabIndex={calSeen ? -1 : 0}
+            onClick={() => calRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {L('Zakaži', 'Book')}
+          </button>
+        </div>
+      )}
+
       {picked && (
         <BookingDialog slot={picked} gyms={gyms} trainerName={name} onClose={() => setPicked(null)} onBooked={() => loadSlots()} />
       )}
@@ -383,6 +444,13 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
   const gymName = (id) => gyms.find((g) => g.id === id)?.name || slot.gyms?.name;
   // zahtev za drugu teretanu mora najkasnije 2h (+15 min) pre treninga
   const requestTooLate = new Date(slot.starts_at).getTime() - Date.now() < (2 * 60 + 15) * 60 * 1000;
+
+  // Esc zatvara prozor
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   async function confirm() {
     setBusy(true);
@@ -414,10 +482,10 @@ function BookingDialog({ slot, gyms, trainerName, onClose, onBooked }) {
             <p className="small muted">
               {result.status === 'pending'
                 ? L(
-                    'Trener treba da potvrdi trening u ovoj teretani. Odgovor stiže najkasnije za 12 sati (ili 2 sata pre treninga) — status pratiš u „Moji termini”.',
-                    'The trainer needs to confirm the session at this gym. You will get an answer within 12 hours (or 2 hours before the session) — track the status in “My sessions”.'
+                    'Trener potvrđuje trening u ovoj teretani, najkasnije za 12 sati. Odgovor pratiš u „Moji termini”.',
+                    'The trainer confirms sessions at this gym within 12 hours. Track the answer in “My sessions”.'
                   )
-                : L('Plaćanje je na licu mesta. Ako trener otkaže, videćeš to u „Moji termini”.', 'Payment is on site. If the trainer cancels, you will see it in “My sessions”.')}
+                : L('Plaćaš treneru na licu mesta. Ako nešto iskrsne, otkaži u „Moji termini”.', 'Payment is on site. If the trainer cancels, you will see it in “My sessions”.')}
             </p>
             <div className="modal-actions">
               <Link href="/?pogled=raspored" className="btn btn-primary">{L('Moji termini', 'My sessions')}</Link>

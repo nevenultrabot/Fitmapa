@@ -22,7 +22,7 @@ import { useT } from '@/lib/i18n';
   Uvod za goste: iskošena „ploča” koja lebdi (kao 3D mapa), iznad nje prekidač Vežbači | Treneri.
   Vežbači: na ploču padaju pinovi teretana (7 običnih), 8. padne poslednji i otvori brzi pregled
            teretane i trenera (linija od pina do pregleda).
-  Treneri: na ploči nedeljni raspored u koji padaju termini, pa istorija klijenta iz označenog termina.
+  Treneri: na ploči nedeljni raspored u koji padaju termini, pa istorija vežbača iz označenog termina.
   Miš: pin / rezervisan termin → njegov pregled; kad miš ode sa pina pregled stoji još 1,5 s,
        dok je miš na pregledu on stoji, kad ode sa pregleda — zatvara se i animacija nastavlja.
   PRIVATNOST: gost ne vidi prave ljude ni rasporede — imena trenera i vežbača i termini su uvek
@@ -479,7 +479,7 @@ function ClientBoard({ start, data, onHold }) {
       </div>
       <span className="hb-ground" aria-hidden="true" />
       <p className="hb-hint">
-        <FiMapPin aria-hidden="true" /> {L('Teretane Novog Sada — izaberi pin', 'Novi Sad gyms — pick a pin')}
+        <FiMapPin aria-hidden="true" /> {L('Dodirni pin i vidi ko je slobodan', 'Tap a pin to see who is free')}
       </p>
     </div>
   );
@@ -522,13 +522,13 @@ function BoardMap() {
 
 /* ---------------------------------- TRENERI ---------------------------------- */
 
-const PICK = 10; // rezervisan termin (subota 10h) iz kog animacija otvara istoriju klijenta
+const PICK = 10; // rezervisan termin (subota 10h) iz kog animacija otvara istoriju vežbača
 // [kolona (dan), red (vreme), rezervisan?]
 const SLOTS = [
   [0, 0], [0, 3, true], [1, 1], [1, 4], [2, 0, true], [2, 3], [3, 1], [3, 2, true], [4, 0], [4, 3], [5, 1, true], [6, 2],
 ];
 
-// izmišljeni klijenti za rezervisane termine + njihova istorija
+// izmišljeni vežbači za rezervisane termine + njihova istorija
 function fakeClients() {
   const booked = SLOTS.map((s, i) => (s[2] ? i : -1)).filter((i) => i >= 0);
   const names = fakeNames(booked.length);
@@ -621,7 +621,7 @@ function TrainerBoard({ start, onInteract, onHold }) {
   const times = ['08', '10', '12', '17', '19'];
   const steps = [
     { icon: <FiCalendar />, t: L('Napravi raspored', 'Build your schedule') },
-    { icon: <FiUsers />, t: L('Istorija klijenata', 'Client history') },
+    { icon: <FiUsers />, t: L('Istorija vežbača', 'Client history') },
   ];
 
   return (

@@ -111,8 +111,8 @@ export default function Header() {
         <div className="nav-account">
           <LangSwitch userId={user?.id} />
           {loading ? null : !user ? (
-            <Link href="/prijava" className="btn btn-small btn-accent" onClick={() => setOpen(false)}>
-              {L('Prijava', 'Sign in')}
+            <Link href="/prijava" className="nav-link nav-login" onClick={() => setOpen(false)}>
+              {L('Prijavi se', 'Sign in')}
             </Link>
           ) : null}
         </div>
@@ -146,6 +146,13 @@ export default function Header() {
       {!loading && user && profile && <NotificationsBell userId={user.id} role={profile.role} />}
       {!loading && user && (
         <UserMenu user={user} profile={profile} onLogout={logout} onNavigate={() => setOpen(false)} />
+      )}
+
+      {/* gost: registracija je uvek na dohvat ruke (i na telefonu, pored ☰) */}
+      {!loading && !user && !pathname.startsWith('/prijava') && (
+        <Link href="/prijava?registracija=1" className="btn btn-small btn-accent hdr-join" onClick={() => setOpen(false)}>
+          {L('Registruj se', 'Sign up')}
+        </Link>
       )}
 
       <button ref={toggleRef} className="nav-toggle" onClick={() => setOpen((o) => !o)} aria-label={open ? L('Zatvori meni', 'Close menu') : L('Otvori meni', 'Open menu')}>
