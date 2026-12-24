@@ -1,5 +1,6 @@
 'use client';
 
+import { MIN_PASSWORD } from '@/lib/auth';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -81,7 +82,7 @@ export default function NewPasswordPage() {
 
         {status === 'ready' && (
           <form className="form" onSubmit={submit}>
-            <p className="small muted">{L('Izaberi novu lozinku (bar 6 karaktera).', 'Choose a new password (at least 6 characters).')}</p>
+            <p className="small muted">{L('Izaberi novu lozinku (najmanje 8 znakova).', 'Choose a new password (at least 8 characters).')}</p>
             <label className="field">
               <span>{L('Nova lozinka', 'New password')}</span>
               <input
@@ -90,7 +91,7 @@ export default function NewPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD}
                 autoComplete="new-password"
               />
             </label>
@@ -102,7 +103,7 @@ export default function NewPasswordPage() {
                 value={password2}
                 onChange={(e) => setPassword2(e.target.value)}
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD}
                 autoComplete="new-password"
               />
             </label>

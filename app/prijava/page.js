@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { MIN_PASSWORD, safeNext } from '@/lib/auth';
 import { getSupabase, errorMessage, getRememberMe, setRememberMe } from '@/lib/supabase';
 import { useT } from '@/lib/i18n';
 
@@ -25,8 +26,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const n = params.get('next');
-    if (n && n.startsWith('/')) setNext(n);
+    setNext(safeNext(params.get('next')));
     // /prijava?registracija=1 (dugme „Registruj se” na početnoj) → odmah kartica Registracija
     if (params.get('registracija')) setMode('signup');
     if (params.get('uloga') === 'trener') setRole('trainer');
@@ -190,7 +190,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={MIN_PASSWORD}
                     autoComplete="new-password"
                   />
                 </label>
@@ -253,7 +253,8 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={mode === 'login' ? undefined : MIN_PASSWORD}
+              placeholder={mode === 'login' ? undefined : L(`Najmanje ${MIN_PASSWORD} znakova`, `At least ${MIN_PASSWORD} characters`)}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             />
           </label>
