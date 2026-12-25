@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { tr, useT } from '@/lib/i18n';
 
 export const NOVI_SAD = { lng: 19.8335, lat: 45.2551 };
+// Ceo grad: Novo naselje – Petrovaradin, Liman – Klisa ([zapad, jug], [istok, sever])
+const CITY_BOUNDS = [[19.778, 45.222], [19.886, 45.296]];
 // Besplatne mape bez API ključa (OpenStreetMap podaci)
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -14,6 +16,7 @@ const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
  * - onMapClick({lng, lat}) + pickedPoint: za biranje lokacije nove teretane
  * - onLocated({lng, lat}, { manual }): kad se pronađe lokacija korisnika (manual = klik na dugme)
  * - sheetFraction: deo visine mape koji pokriva donji panel na telefonu (0–1), centar mape se pomera iznad njega
+ * - cityOnPhone: na telefonu se mapa otvara odzumirana, tako da se vidi ceo grad (mapa na Početnoj)
  * - hoverCards: na računaru prelaz mišem preko pina otvara mini profil teretane (klik otvara panel)
  */
 
@@ -50,6 +53,7 @@ export default function MapView({
   autoLocate = false,
   ctrlZoom = false,
   hoverCards = false,
+  cityOnPhone = false,
   className = '',
 }) {
   const containerRef = useRef(null);
@@ -68,6 +72,8 @@ export default function MapView({
   const [notice, setNotice] = useState('');
   const L = useT();
 
+  const wholeCity = () => cityOnPhone && window.matchMedia('(max-width: 899px)').matches;
+
   // 1) Pravljenje mape (jednom)
   useEffect(() => {
     let cancelled = false;
@@ -80,8 +86,7 @@ export default function MapView({
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: MAP_STYLE,
-        center: [center.lng, center.lat],
-        zoom,
+        ...(wholeCity() ? { bounds: CITY_BOUNDS } : { center: [center.lng, center.lat], zoom }),
         attributionControl: false,
         dragRotate: false,   // bez rotiranja mape
         pitchWithRotate: false,
@@ -266,7 +271,8 @@ export default function MapView({
             ? tr('Lokacija je isključena, pa prikazujem ceo Novi Sad.', 'Location is not allowed. Showing Novi Sad — you can turn it on in your browser settings.')
             : tr('Ne mogu da pronađem lokaciju (GPS isključen?). Prikazujem Novi Sad.', 'Cannot find your location (GPS off?). Showing Novi Sad.')
         );
-        mapRef.current?.flyTo({ center: [NOVI_SAD.lng, NOVI_SAD.lat], zoom: 13 });
+        if (wholeCity()) mapRef.current?.fitBounds(CITY_BOUNDS);
+        else mapRef.current?.flyTo({ center: [NOVI_SAD.lng, NOVI_SAD.lat], zoom: 13 });
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
