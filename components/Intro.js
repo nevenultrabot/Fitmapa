@@ -114,11 +114,12 @@ export default function Intro() {
   };
   const goAnim = useCallback(() => scrollToEl(document.getElementById('uputstvo')), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
-  // gost klikne karticu „Za vežbače” / „Za trenere” → spusti se na uputstvo, na tu stranu
+  // gost klikne karticu „Za vežbače” / „Za trenere” → uputstvo pređe na tu stranu;
+  // telefon: i spusti se do njega (ploča je iznad kartica, pa se promena tamo ne bi videla)
   const goGuide = useCallback(
     (a) => {
       window.dispatchEvent(new CustomEvent(GUIDE_EVENT, { detail: a }));
-      goAnim();
+      if (window.matchMedia('(max-width: 899px)').matches) setTimeout(goAnim, 80); // tek kad se naslov promeni, jer je druge visine
     },
     [goAnim]
   );
@@ -243,7 +244,7 @@ export default function Intro() {
   );
 }
 
-// gost: prelaz preko kartice boji logo, sjaj i naslov (zeleno = vežbači, plavo = treneri)
+// gost: izabrana strana boji logo, sjaj i naslov (zeleno = vežbači, plavo = treneri)
 function setBrand(b) {
   const html = document.documentElement;
   if (b) html.dataset.brand = b;
@@ -256,8 +257,13 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
   const L = useT();
   const isTrainer = profile?.role === 'trainer';
   const logo = phase === 'logo';
-  // neprijavljeni: cela kartica je dugme ka uputstvu (na tu stranu)
+  // cela kartica je dugme: SAMO KLIK menja stranu (naslov, boja, ploča); prelaz mišem ne menja ništa
   const pickable = !user && Boolean(onPick);
+  const choose = (a) => {
+    setAud(a);
+    setPicked((n) => n + 1);
+    onPick(a);
+  };
   const cardProps = (a) =>
     pickable
       ? {
@@ -265,30 +271,23 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
           tabIndex: 0,
           onClick: (e) => {
             if (e.target.closest('a')) return;
-            onPick(a);
+            choose(a);
           },
           onKeyDown: (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              onPick(a);
+              choose(a);
             }
           },
         }
       : {};
   const [aud, setAud] = useState('client'); // prekidač iznad ploče: vežbači | treneri (smenjuju se sami)
-  const [hold, setHold] = useState(false); // miš na kartici → ta strana stoji
+  const [picked, setPicked] = useState(0); // klik na karticu → animacija te strane kreće od početka
   // boja prati stranu: logo, naslov, sjaj i dugme su zeleni (vežbači) ili plavi (treneri)
   useEffect(() => {
     setBrand(phase === 'welcome' ? aud : null);
   }, [phase, aud]);
   useEffect(() => () => setBrand(null), []);
-  const hover = (a) => ({
-    onMouseEnter: () => {
-      setAud(a);
-      setHold(true);
-    },
-    onMouseLeave: () => setHold(false),
-  });
   // okvir kartice „Za vežbače” / „Za trenere” se puni ukrug dok traje animacija te strane (druga je prazna)
   const ringRefs = useRef({ client: null, trainer: null });
   const onProg = useCallback((p, side) => {
@@ -341,7 +340,7 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
 
       {/* desno (telefon: odmah posle loga): iskošena ploča — pinovi teretana ili animacija za trenere */}
       <div className="hs-stage">
-        <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} hold={hold} onProg={onProg} />
+        <HeroMap start={phase === 'welcome'} aud={aud} onAud={setAud} picked={picked} onProg={onProg} />
       </div>
 
       {/* telefon: dugmad odmah ispod ploče, pre naslova (da se primete) */}
@@ -380,7 +379,6 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
       <div className="hs-cards">
         <article
           className={`hs-card hs-card-client${pickable ? ' hs-card-link' : ''}${aud === 'client' ? ' is-on' : ''}`}
-          {...hover('client')}
           {...cardProps('client')}
         >
           <svg className="hs-card-ring" aria-hidden="true">
@@ -400,7 +398,6 @@ function Welcome({ phase, instant, user, profile, onFind, onPick }) {
 
         <article
           className={`hs-card hs-card-trainer${pickable ? ' hs-card-link' : ''}${aud === 'trainer' ? ' is-on' : ''}`}
-          {...hover('trainer')}
           {...cardProps('trainer')}
         >
           <svg className="hs-card-ring" aria-hidden="true">

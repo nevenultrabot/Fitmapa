@@ -69,14 +69,12 @@ function fakeDate(days) {
 const fmtDay = (L, d) => L(`${DAY_SR[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.`, `${DAY_EN[d.getDay()]} ${d.getDate()} ${MON_EN[d.getMonth()]}`);
 const fmtTime = (d) => `${String(d.getHours()).padStart(2, '0')}:00`;
 
-export default function HeroMap({ start = true, aud = 'client', onAud, hold = false, onProg }) {
+export default function HeroMap({ start = true, aud = 'client', onAud, picked = 0, onProg }) {
   const L = useT();
   const label = (a) => (a === 'client' ? L('Vežbači', 'Clients') : L('Treneri', 'Trainers'));
   const [data, setData] = useState(null); // teretane + broj trenera (učita se jednom)
   const pausedUntil = useRef(0);
   const elapsed = useRef(0);
-  const holdRef = useRef(hold);
-  holdRef.current = hold;
   const boardHold = useRef(false); // miš na pinu / terminu / pregledu
   const audRef = useRef(aud);
   audRef.current = aud;
@@ -102,7 +100,8 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
   }, []);
 
   // smenjuju se same: vežbači → treneri → vežbači … (kao uputstvo);
-  // staje dok je miš na kartici levo ili na pinu/terminu/pregledu, posle klika na prekidač/korak i kad je tab skriven
+  // staje dok je miš na pinu/terminu/pregledu, posle klika na prekidač/korak i kad je tab skriven;
+  // klik na karticu levo (picked) pokreće tu stranu od početka
   // onProg(0 → 1, strana): koliko je prošlo od animacije te strane — okvir kartice levo se puni ukrug
   const progRef = useRef(onProg);
   progRef.current = onProg;
@@ -110,12 +109,12 @@ export default function HeroMap({ start = true, aud = 'client', onAud, hold = fa
     elapsed.current = 0;
     boardHold.current = false;
     progRef.current?.(0, aud);
-  }, [aud]);
+  }, [aud, picked]);
   useEffect(() => {
     if (!start) return undefined;
     const dur = aud === 'client' ? CLIENT_MS : TRAINER_MS;
     const t = setInterval(() => {
-      if (holdRef.current || boardHold.current || document.hidden || Date.now() < pausedUntil.current) return;
+      if (boardHold.current || document.hidden || Date.now() < pausedUntil.current) return;
       elapsed.current += 250;
       progRef.current?.(Math.min(1, elapsed.current / dur), aud);
       if (elapsed.current >= dur) {
