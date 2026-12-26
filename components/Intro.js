@@ -14,7 +14,6 @@ import HeroMap from './HeroMap';
 import AudCta from './AudCta';
 import MapExplorer from './MapExplorer';
 import HomeGyms from './HomeGyms';
-import HomeTrainers from './HomeTrainers';
 import HomeEnd from './HomeEnd';
 import Guide, { GUIDE_EVENT } from './Guide';
 import { useSession } from '@/lib/useSession';
@@ -24,9 +23,10 @@ import { tr, useT } from '@/lib/i18n';
    Početna stranica
    1. UVOD: logo se zavrti (stranica se ne skroluje dok traje) → veliki logo i kratak uvod, pa brzo
       jedna za drugom dve kartice (za vežbače i za trenere) + „Registruj se”
-   2. TRENERI sa prvim slobodnim terminom (components/HomeTrainers.js)
-   3. UPUTSTVO (components/Guide.js)   4. TERETANE (components/HomeGyms.js)   5. MAPA   6. POZIV (components/HomeEnd.js)
-   Redosled je namerno: šta je ovo → ima li koga → kako radi → gde je → napravi nalog.
+   2. UPUTSTVO (components/Guide.js)   3. TERETANE (components/HomeGyms.js)   4. MAPA   5. POZIV (components/HomeEnd.js)
+   Redosled je namerno: šta je ovo → kako radi → gde je → napravi nalog.
+   (Sekcija sa pravim trenerima je skinuta 26.12: ne žele svi treneri da budu istaknuti na početnoj.
+    Sačuvana je na Desktop-u u folderu „fitmapa stvari van upotrebe”. Ne vraćati bez pristanka trenera.)
    (Sekcija „Put ka preokretu…” sa koracima i stickmanima je skinuta 15.12. — sačuvana na Desktop-u
     u folderu „fitmapa stvari van upotrebe”.)
    Animacije se puštaju jednom po sesiji; posle toga sve odmah u završnom stanju.
@@ -113,8 +113,6 @@ export default function Intro() {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_PX, behavior: 'smooth' });
   };
   const goAnim = useCallback(() => scrollToEl(document.getElementById('uputstvo')), []);
-  // strelica dole vodi na sledeću sekciju
-  const goNext = useCallback(() => scrollToEl(document.querySelector('.htr')), []);
   const goMap = useCallback(() => scrollToEl(mapRef.current), []);
   // gost klikne karticu „Za vežbače” / „Za trenere” → spusti se na uputstvo, na tu stranu
   const goGuide = useCallback(
@@ -216,32 +214,29 @@ export default function Intro() {
         </div>
         {phase === 'welcome' && (
           <div className="home-intro-foot">
-            <button className="home-arrow" onClick={goNext} aria-label={L('Nastavi dole', 'Scroll down')}>
+            <button className="home-arrow" onClick={goAnim} aria-label={L('Nastavi dole', 'Scroll down')}>
               <FiChevronDown aria-hidden="true" />
             </button>
           </div>
         )}
       </section>
 
-      {/* 2. TRENERI sa prvim slobodnim terminom (dokaz da ovde ima koga da se zakaže) */}
-      <HomeTrainers />
-
-      {/* 3. UPUTSTVO: Vežbači / Treneri (prevlačenje, strane se menjaju same) */}
+      {/* 2. UPUTSTVO: Vežbači / Treneri (prevlačenje, strane se menjaju same) */}
       <Guide />
 
       {/* „produžetak”: uputstvo ostaje na mestu još pola ekrana skrolovanja, da se ne preskoči odmah */}
       <div className="hs-dwell" aria-hidden="true" />
 
-      {/* 4. TERETANE: slajder na 3D ploči + stikman na konopcu */}
+      {/* 3. TERETANE: slajder na 3D ploči + stikman na konopcu */}
       <HomeGyms />
 
       </div>
 
-      {/* 5. MAPA (obična, bez zavese) — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
+      {/* 4. MAPA (obična, bez zavese) — učitava se odmah (u pozadini), da prelaz bude bez kašnjenja */}
       <section className="home-map" ref={mapRef} aria-label={L('Mapa teretana', 'Gym map')}>
         <MapExplorer embedded />
       </section>
-      {/* 6. poslednji poziv: registracija */}
+      {/* 5. poslednji poziv: registracija */}
       <HomeEnd />
 
     </div>
