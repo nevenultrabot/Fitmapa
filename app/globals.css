@@ -3915,11 +3915,20 @@ h1, h2 { text-wrap: balance; } /* poslednja reč naslova ne ostaje sama u redu *
   .trainer-tile-go { width: auto; margin: 0; padding: 0 14px; flex: none; }
 }
 /* teretana bez slike: mala oznaka umesto velikog praznog polja */
-.gym-card.no-img { flex-direction: row; align-items: center; padding: 14px; gap: 14px; }
+/* sve kartice iste veličine (kao one sa slikom), sadržaj kreće od vrha */
+.gym-grid { grid-auto-rows: 1fr; }
+.gym-card { min-height: 300px; }
+.gym-card.no-img { flex-direction: row; align-items: flex-start; padding: 16px; gap: 14px; }
 .gym-card.no-img .gym-card-cover { width: 56px; height: 56px; flex: none; border-radius: 14px; overflow: hidden; }
 .gym-card.no-img .gym-card-cover span { display: none; }
 .gym-card.no-img .gym-card-cover svg { width: 28px; height: 28px; }
-.gym-card.no-img .gym-card-body { flex: 1; min-width: 0; padding: 0; gap: 3px; }
+.gym-card.no-img .gym-card-body { flex: 1; min-width: 0; padding: 0; }
+@media (max-width: 720px) {
+  /* telefon: svaka teretana je red iste visine, slika je mala levo */
+  .gym-card, .gym-card.no-img { flex-direction: row; align-items: flex-start; min-height: 0; padding: 14px; gap: 14px; }
+  .gym-card .gym-card-cover, .gym-card.no-img .gym-card-cover { width: 64px; height: 64px; flex: none; border-radius: 14px; overflow: hidden; }
+  .gym-card .gym-card-body, .gym-card.no-img .gym-card-body { flex: 1; min-width: 0; padding: 0; gap: 4px; }
+}
 .empty-note-box { padding: 28px 18px; text-align: center; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); }
 .empty-note-box p { margin: 0 0 12px; }
 
